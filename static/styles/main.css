@@ -355,6 +355,43 @@ button {
   opacity: 0;
 }
 
+/* The screen before the gift, when the browser blocks the music until the first click. */
+.welcome {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 28px;
+  padding: 24px;
+  background: radial-gradient(circle at 50% 45%, #4a1a0c, var(--night) 70%);
+  color: #ffdc9c;
+  text-align: center;
+  cursor: pointer;
+}
+
+.welcome h1 {
+  font: 400 clamp(38px, 7vw, 64px) / 1.1 var(--font-hand);
+  text-wrap: balance;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.welcome button {
+  padding: 14px 44px;
+  border: 1px solid rgba(233, 196, 106, 0.55);
+  border-radius: 999px;
+  background: var(--red);
+  color: #fff8ea;
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.welcome button:hover {
+  background: #8c0f18;
+}
+
 @media (max-width: 760px) {
   .card {
     left: 16px;

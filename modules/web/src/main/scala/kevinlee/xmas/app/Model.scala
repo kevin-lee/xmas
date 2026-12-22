@@ -76,9 +76,24 @@ enum RoomState derives Eq, Show {
   case Missing
 }
 
+/** The welcome screen before the gift. It is there only to get the first click of the visitor,
+  * because a browser can block the music until then.
+  */
+enum Welcome derives Eq, Show {
+
+  /** The browser did not block the music so far. */
+  case NotNeeded
+  case Shown
+
+  /** The visitor came in. The welcome screen does not come back. */
+  case Done
+}
+
 final case class Model(
   base: String,
   page: Page,
+  sent: Option[SharedLink],
+  welcome: Welcome,
   form: GiftForm,
   capabilities: Option[Capabilities],
   room: RoomState,
@@ -97,6 +112,9 @@ final case class Model(
     case Page.Gift(card, _, _) => card.some
     case Page.Ask(_) | Page.Share(_) => none[GiftCard]
   }
+
+  /** The link of the gift on the page, when the sender looks at their own gift. */
+  def preview: Option[SharedLink] = giftCard.flatMap(card => sent.filter(_.card === card))
 
   /** The name on the tag of the gift box. While the sender types, the tag shows the name so far. */
   def receiver: Option[PersonName] = page match {
@@ -120,6 +138,8 @@ object Model {
   def initial(base: String, route: Route): Model = Model(
     base = base,
     page = pageOf(route),
+    sent = none[SharedLink],
+    welcome = Welcome.NotNeeded,
     form = GiftForm.Empty,
     capabilities = none[Capabilities],
     room = RoomState.Loading,

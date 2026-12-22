@@ -29,6 +29,7 @@ object PageView {
       (model.page match {
         case Page.Ask(broken) => ask(model.form, broken).setKey("ask")
         case Page.Share(link) => share(link, model.capabilities.exists(_.canShare)).setKey("share")
+        case Page.Gift(card, _, _) if model.welcome === Welcome.Shown => welcome(card).setKey("welcome")
         case Page.Gift(card, box, settled) => gift(model, card, box, settled, flat).setKey("gift")
       }),
     )
@@ -163,12 +164,21 @@ object PageView {
 
   // --- the gift ----------------------------------------------------------------------------------------
 
+  /** The first click of the visitor, anywhere on this screen, starts the music and shows the room. */
+  private def welcome(card: GiftCard): Html[Msg] =
+    div(cls := "welcome", onClick(Msg.EnterRoom))(
+      h1(text(Texts.giftFor(card))),
+      button(attribute("type", "button"))(text("Enter")),
+    )
+
   private def gift(model: Model, card: GiftCard, box: GiftBox, settled: Boolean, flat: Boolean): Html[Msg] = {
     val lines = MessageLine.of(card).map(_.text)
     val done  = box.isOpen && settled
     div(cls := "gift")(
       tag("nav")(cls := "menu", attribute("aria-label", "Menu"))(
-        button(attribute("type", "button"), onClick(Msg.SendYourOwn))(text("Send your own message"))
+        if (model.preview.isDefined)
+          button(attribute("type", "button"), onClick(Msg.BackToLink))(text("Back to the link"))
+        else button(attribute("type", "button"), onClick(Msg.SendYourOwn))(text("Send your own message"))
       ) ::
         PlayerView.view(model).toList ++ List[Html[Msg]](
           // The letters are pictures in the 3D room, so a screen reader gets the message from here. With
@@ -179,7 +189,7 @@ object PageView {
             else Nil
           ),
           tag("nav")(cls := "bar")(
-            button(attribute("type", "button"), onClick(Msg.ToggleGift))(
+            button(id := Ids.GiftButton, attribute("type", "button"), onClick(Msg.ToggleGift))(
               text(if (box.isOpen) "Put the message back" else "Open the gift")
             )
           ),

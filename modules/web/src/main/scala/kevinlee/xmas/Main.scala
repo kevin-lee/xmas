@@ -57,6 +57,7 @@ object Main extends TyrianIOApp[Msg, Model] {
       if (model.room === RoomState.Ready) sceneEvents else Sub.None,
       Sub.fromEvent[IO, jsdom.Event, Msg]("timeupdate", audio)(progress),
       Sub.fromEvent[IO, jsdom.Event, Msg]("durationchange", audio)(progress),
+      Sub.fromEvent[IO, jsdom.Event, Msg](MusicService.Blocked, audio)(_ => Msg.MusicBlocked.some),
       Sub.fromEvent[IO, jsdom.Event, Msg]("ended", audio)(_ => Msg.MusicNext.some),
       Sub.fromEvent[IO, jsdom.KeyboardEvent, Msg]("keydown", jsdom.document)(arrowKey),
     )
