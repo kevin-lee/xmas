@@ -30,6 +30,24 @@ object Update {
     Effect.Play(model.wantedTrack),
   )
 
+  private def linkOn(page: Page): Option[SharedLink] = page match {
+    case Page.Share(link) => link.some
+    case Page.Ask(_) | Page.Gift(_, _, _) => none[SharedLink]
+  }
+
+  private def openRoute(model: Model, route: Route): Result = {
+    // The form and the link have the same address. The sender who comes back from the gift gets the link.
+    val link    = route match {
+      case Route.Home => model.preview.map(_.copy(copy = LinkCopy.Ready)).orElse(linkOn(model.page))
+      case Route.Gift(_) | Route.BrokenGift => none[SharedLink]
+    }
+    val updated = model.copy(page = link.fold(Model.pageOf(route))(Page.Share.apply))
+    val back    = link.toList.flatMap { shared =>
+      Effect.Focus(Ids.ShareTitle) :: Option.when(shared.qr.isEmpty)(Effect.DrawQr(shared.url)).toList
+    }
+    (updated, pageEffects(updated) ++ back)
+  }
+
   private def withForm(model: Model, form: GiftForm): Result = {
     val updated = model.copy(form = form)
     // The tag of the gift box shows the name while the sender types it.
@@ -84,8 +102,7 @@ object Update {
     case Msg.RoomFailed => only(model.copy(room = RoomState.Missing))
 
     case Msg.RouteChanged(route) =>
-      val updated = model.copy(page = Model.pageOf(route))
-      (updated, pageEffects(updated))
+      openRoute(model, route)
 
     case Msg.FromTyped(text) => withForm(model, model.form.copy(from = text))
     case Msg.ToTyped(text) => withForm(model, model.form.copy(to = text))
@@ -105,7 +122,8 @@ object Update {
 
     case Msg.SaveQr => withLink(model)(link => (link, List(Effect.SaveQr(link.url))))
     case Msg.ShareLink => withLink(model)(link => (link, List(Effect.ShareLink(link.card, link.url))))
-    case Msg.VisitGift => withLink(model)(link => (link, List(Effect.Go(Route.Gift(link.card)))))
+    case Msg.VisitGift =>
+      withLink(model.copy(sent = linkOn(model.page)))(link => (link, List(Effect.Go(Route.Gift(link.card)))))
 
     case Msg.ChangeNames =>
       (model.copy(page = Page.Ask(broken = false)), List(Effect.Focus(Ids.From)))
@@ -113,10 +131,17 @@ object Update {
     case Msg.ToggleGift =>
       model.page match {
         case Page.Gift(card, box, _) =>
-          val next = box.toggled
+          val next  = box.toggled
+          // The message needs the place of the player, so a player that the visitor opened folds again.
+          val panel =
+            if (next.isOpen && model.recordPlayer === RecordPlayerPanel.Open) RecordPlayerPanel.Auto
+            else model.recordPlayer
           // Without the room there are no letters on a way, so the message is there at once.
           (
-            model.copy(page = Page.Gift(card, next, settled = model.room === RoomState.Missing)),
+            model.copy(
+              page = Page.Gift(card, next, settled = model.room === RoomState.Missing),
+              recordPlayer = panel,
+            ),
             List(Effect.TurnGift(next)),
           )
         case Page.Ask(_) | Page.Share(_) => only(model)
@@ -130,6 +155,8 @@ object Update {
       }
 
     case Msg.SendYourOwn => (model.copy(form = GiftForm.Empty), List(Effect.Go(Route.Home)))
+    case Msg.BackToLink => (model, List(Effect.Go(Route.Home)))
+    case Msg.EnterRoom => (model.copy(welcome = Welcome.Done), List(Effect.Focus(Ids.GiftButton)))
     case Msg.ArrowPressed(steps) => (model, List(Effect.TurnCamera(steps)))
 
     case Msg.LampsLoaded(lamps) => (model.copy(lamps = lamps), List(Effect.RestoreLamps(lamps)))
@@ -137,6 +164,11 @@ object Update {
     case Msg.LampPressed(lamp) =>
       val lamps = model.lamps.toggled(lamp)
       (model.copy(lamps = lamps), List(Effect.SetLamps(lamps), Effect.StoreLamp(lamp, lamps.of(lamp))))
+
+    case Msg.MusicBlocked =>
+      // The sender already clicked, and a visitor who opened the box is already in the room.
+      val outside = model.welcome === Welcome.NotNeeded && model.preview.isEmpty && boxOf(model).exists(!_.isOpen)
+      only(if (outside) model.copy(welcome = Welcome.Shown) else model)
 
     case Msg.MusicLoaded(player) =>
       val updated = model.copy(music = player.some)

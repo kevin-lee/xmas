@@ -26,7 +26,9 @@ object UpdateSpec extends Properties {
     example("the box closes when another gift opens", otherGift),
     example("the music plays only on the gift page", musicOnlyOnGiftPage),
     example("Previous plays the track again after 3 seconds, and goes back before that", previous),
-    example("the player makes room for the message, but not when the visitor opened it", playerMakesRoom),
+    example("the player folds each time the gift opens, also after the visitor opened it", playerMakesRoom),
+    example("the welcome screen shows once, and only to a visitor whose browser blocks the music", welcomes),
+    example("the sender comes back from the gift to the same link", backToLink),
     example("a click on a lamp turns it and keeps the choice", lamp),
     example("Send your own starts with an empty form", sendYourOwn),
     example("a refused clipboard selects the link, and the button gets its text back", copyLink),
@@ -229,12 +231,60 @@ object UpdateSpec extends Properties {
       gift.shownPlayer ==== RecordPlayerPanel.Auto,
       after(gift, Msg.ToggleGift).shownPlayer ==== RecordPlayerPanel.Collapsed,
       after(gift, Msg.ToggleGift, Msg.ToggleGift).shownPlayer ==== RecordPlayerPanel.Auto,
-      after(gift, Msg.OpenPlayer, Msg.ToggleGift).shownPlayer ==== RecordPlayerPanel.Open,
+      after(gift, Msg.OpenPlayer, Msg.ToggleGift).shownPlayer ==== RecordPlayerPanel.Collapsed,
+      after(gift, Msg.CollapsePlayer, Msg.OpenPlayer, Msg.ToggleGift).shownPlayer ==== RecordPlayerPanel.Collapsed,
+      after(gift, Msg.CollapsePlayer, Msg.ToggleGift, Msg.ToggleGift).shownPlayer ==== RecordPlayerPanel.Collapsed,
+      // The visitor can open it while the message shows, and it folds again the next time.
+      after(gift, Msg.ToggleGift, Msg.OpenPlayer).shownPlayer ==== RecordPlayerPanel.Open,
+      after(gift, Msg.ToggleGift, Msg.OpenPlayer, Msg.ToggleGift, Msg.ToggleGift).shownPlayer ====
+        RecordPlayerPanel.Collapsed,
       // A click on the turntable while the player made room opens it.
       after(gift, Msg.ToggleGift, Msg.TogglePlayer(small = false)).shownPlayer ==== RecordPlayerPanel.Open,
       effects(home, Msg.TurntablePressed) ==== Nil,
     )
   )
+
+  def welcomes: Result = {
+    val blocked = after(gift, Msg.MusicBlocked)
+    val inside  = Update(blocked, Msg.EnterRoom)
+    val preview = after(shared, Msg.VisitGift, Msg.RouteChanged(Route.Gift(card)))
+    Result.all(
+      List(
+        gift.welcome ==== Welcome.NotNeeded,
+        blocked.welcome ==== Welcome.Shown,
+        inside._1.welcome ==== Welcome.Done,
+        inside._2 ==== List(Effect.Focus(Ids.GiftButton)),
+        after(inside._1, Msg.MusicBlocked).welcome ==== Welcome.Done,
+        after(gift, Msg.ToggleGift, Msg.MusicBlocked).welcome ==== Welcome.NotNeeded,
+        after(preview, Msg.MusicBlocked).welcome ==== Welcome.NotNeeded,
+        after(home, Msg.MusicBlocked).welcome ==== Welcome.NotNeeded,
+      )
+    )
+  }
+
+  def backToLink: Result = {
+    val visit          = List(Msg.VisitGift, Msg.RouteChanged(Route.Gift(card)))
+    val drawn          = after(shared, Msg.QrDrawn(linkOf(shared).fold("")(_.url), "picture"))
+    val (model, asked) = Update(Update.all(drawn, visit)._1, Msg.RouteChanged(Route.Home))
+    val noPicture      = Update(Update.all(shared, visit)._1, Msg.RouteChanged(Route.Home))._2
+    val url            = linkOf(shared).fold("")(_.url)
+    Result.all(
+      List(
+        Update.all(drawn, visit)._1.preview ==== linkOf(drawn),
+        gift.preview ==== none[SharedLink],
+        effects(gift, Msg.BackToLink) ==== List(Effect.Go(Route.Home)),
+        model.page ==== drawn.page,
+        Result.assert(asked.contains(Effect.Focus(Ids.ShareTitle))),
+        // The browser can tell the same address twice.
+        after(model, Msg.RouteChanged(Route.Home)).page ==== drawn.page,
+        // The sender left before the picture was ready.
+        Result.assert(noPicture.contains(Effect.DrawQr(url))),
+        Result.assert(!asked.contains(Effect.DrawQr(url))),
+        // A visitor has no link to go back to.
+        after(gift, Msg.RouteChanged(Route.Home)).page ==== Page.Ask(broken = false),
+      )
+    )
+  }
 
   def lamp: Result = {
     val (model, asked) = Update(gift, Msg.LampPressed(RoomLamp.Floor))

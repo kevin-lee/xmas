@@ -11,6 +11,9 @@ object Ids {
   val ShareTitle: String = "share-title"
   val ShareUrl: String   = "share-url"
 
+  /** The button that opens and closes the gift. */
+  val GiftButton: String = "gift-button"
+
   /** The music player: the record button that opens it, the key that collapses it, and its body. */
   val PlayerTab: String  = "player-tab"
   val PlayerFold: String = "player-fold"

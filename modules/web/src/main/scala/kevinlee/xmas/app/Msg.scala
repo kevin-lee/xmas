@@ -30,11 +30,14 @@ enum Msg {
   case ToggleGift
   case LettersSettled(box: GiftBox)
   case SendYourOwn
+  case BackToLink
+  case EnterRoom
   case ArrowPressed(steps: Int)
 
   // the lamps and the music
   case LampsLoaded(lamps: RoomLamps)
   case LampPressed(lamp: RoomLamp)
+  case MusicBlocked
   case MusicLoaded(player: MusicPlayer)
   case ToggleMusic
   case MusicNext

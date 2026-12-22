@@ -14,10 +14,14 @@ import scala.scalajs.js
   * pure state of the player is `MusicPlayer` in the core module.
   *
   * A browser can block audio until the visitor clicks or presses a key. The service then waits
-  * for the first click, tap or key press and tries again. It also pauses the music while the
+  * for the first click, tap or key press and tries again, and tells the application with the event
+  * [[MusicService.Blocked]] on the audio element. It also pauses the music while the
   * browser tab is hidden.
   */
 object MusicService {
+
+  /** The event on [[element]] when the browser blocks the music. */
+  val Blocked: String = "xmas-blocked"
 
   private val PlayingKey = "xmas.music"
   private val ModeKey    = "xmas.music.mode"
@@ -96,32 +100,34 @@ object MusicService {
         }
     }
 
-  private val onPlayed: js.Function1[Unit, Unit | js.Thenable[Unit]] = _ => ()
+  private val onPlayed: js.Function1[Unit, Unit | js.Thenable[Unit]] = _ => stopWaitingForGesture()
 
   private val onPlayFailed: js.Function1[Any, Unit | js.Thenable[Unit]] = {
     // The browser blocks audio until the visitor clicks or presses a key.
-    case e: dom.DOMException if e.name == "NotAllowedError" => waitForGesture()
+    case e: dom.DOMException if e.name == "NotAllowedError" =>
+      waitForGesture()
+      val _ = element.dispatchEvent(new dom.Event(Blocked))
     // A newer `pause()` or a new file cancels a pending `play()`. Nothing must happen then.
     case _ => ()
   }
 
-  private val onGesture: js.Function1[dom.Event, Unit] = _ => {
-    stopWaitingForGesture()
-    sync()
-  }
+  /** The events that a browser takes as an action of the visitor. For a finger, `pointerdown` is not
+    * one of them. The service listens until the music plays, because browsers differ.
+    */
+  private val Gestures: List[String] = List("pointerup", "touchend", "click", "keydown")
+
+  private val onGesture: js.Function1[dom.Event, Unit] = _ => sync()
 
   private def waitForGesture(): Unit =
     if (!waitingForGesture) {
       waitingForGesture = true
-      dom.window.addEventListener("pointerdown", onGesture, useCapture = true)
-      dom.window.addEventListener("keydown", onGesture, useCapture = true)
+      Gestures.foreach(name => dom.window.addEventListener(name, onGesture, useCapture = true))
     }
 
   private def stopWaitingForGesture(): Unit =
     if (waitingForGesture) {
       waitingForGesture = false
-      dom.window.removeEventListener("pointerdown", onGesture, useCapture = true)
-      dom.window.removeEventListener("keydown", onGesture, useCapture = true)
+      Gestures.foreach(name => dom.window.removeEventListener(name, onGesture, useCapture = true))
     }
 
   private val onVisibilityChange: js.Function1[dom.Event, Unit] = _ => sync()
