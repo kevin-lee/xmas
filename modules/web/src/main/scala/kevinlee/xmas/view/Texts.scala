@@ -1,6 +1,8 @@
 package kevinlee.xmas.view
 
-/** The texts of the music player. The site is in English only. */
+import kevinlee.xmas.model.GiftCard
+
+/** The texts of the music player, and the texts with the name of the receiver. The site is in English only. */
 object Texts {
   val MusicPlayer: String   = "Music player"
   val MusicPlay: String     = "Play"
@@ -13,6 +15,18 @@ object Texts {
   val MusicSeek: String     = "Track position"
   val MusicUnfold: String   = "Show the music player"
   val MusicFold: String     = "Fold the music player"
+
+  private def receiverOf(card: GiftCard): String = card.to.fold("you")(_.name.value)
+
+  /** The title of the gift page. */
+  def giftFor(card: GiftCard): String = "A gift for " + receiverOf(card)
+
+  /** The title of the link in the share sheet of the device. */
+  def christmasGiftFor(card: GiftCard): String = "A Christmas gift for " + receiverOf(card)
+
+  /** The title of the page with the link. The sender reads it. */
+  def ready(card: GiftCard): String =
+    card.to.fold("Your gift is ready")(to => "The gift for " + to.name.value + " is ready")
 
   def openPlaylist(title: String): String = "Open the playlist " + title + " in a new tab"
 }

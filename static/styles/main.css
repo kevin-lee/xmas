@@ -192,6 +192,13 @@ button {
   white-space: nowrap;
 }
 
+.greet p {
+  grid-column: 1 / -1;
+  padding: 9px 2px;
+  color: var(--soft);
+  font: 400 21px / 1.25 var(--font-hand);
+}
+
 .greet input:checked + span {
   border-color: var(--red);
   background: #fffaf0;
@@ -296,6 +303,15 @@ button {
   gap: 12px;
 }
 
+/* The way to the home page. The music player has the other corner. */
+.menu {
+  position: fixed;
+  left: 28px;
+  top: 28px;
+  z-index: 20;
+}
+
+.menu button,
 .bar button {
   padding: 11px 20px;
   border: 1px solid rgba(233, 196, 106, 0.55);
@@ -306,6 +322,7 @@ button {
   font-weight: 600;
 }
 
+.menu button:hover,
 .bar button:hover {
   background: rgba(80, 20, 14, 0.9);
 }
@@ -361,6 +378,11 @@ button {
     width: 176px;
     height: 176px;
     margin-top: 12px;
+  }
+
+  .menu {
+    left: 16px;
+    top: max(16px, env(safe-area-inset-top));
   }
 
   .bar {

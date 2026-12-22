@@ -5,7 +5,7 @@ import kevinlee.xmas.message.GiftBox
 import kevinlee.xmas.model.{GiftCard, Route}
 import kevinlee.xmas.music.MusicPlayer
 import kevinlee.xmas.room.RecordPlayerPanel
-import kevinlee.xmas.view.Ids
+import kevinlee.xmas.view.{Ids, Texts}
 
 /** The decisions of the application, as pure functions. */
 object Update {
@@ -16,7 +16,7 @@ object Update {
 
   /** The title of the page in the browser. */
   def titleOf(page: Page): String = page match {
-    case Page.Gift(card, _, _) => "A gift for " + card.to.value
+    case Page.Gift(card, _, _) => Texts.giftFor(card)
     case Page.Ask(_) | Page.Share(_) => "Send a Christmas message"
   }
 
@@ -63,11 +63,10 @@ object Update {
       // The form keeps the names as the receiver will see them.
       (
         model.copy(page = Page.Share(link), form = GiftForm.of(card)),
-        List(Effect.DrawQr(url), Effect.WriteGift(card.to.some, none[GiftCard]), Effect.Focus(Ids.ShareTitle)),
+        List(Effect.DrawQr(url), Effect.WriteGift(card.to.map(_.name), none[GiftCard]), Effect.Focus(Ids.ShareTitle)),
       )
     case None =>
-      val missing = if (model.form.sender.isEmpty) Ids.From else Ids.To
-      (model.copy(form = model.form.copy(checked = true)), List(Effect.Focus(missing)))
+      (model.copy(form = model.form.copy(checked = true)), List(Effect.Focus(Ids.From)))
   }
 
   def apply(model: Model, msg: Msg): Result = msg match {

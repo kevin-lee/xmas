@@ -4,17 +4,18 @@ import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
 import kevinlee.xmas.message.GiftBox
-import kevinlee.xmas.model.{GiftCard, Greeting, Motion, PersonName, Route}
+import kevinlee.xmas.model.{GiftCard, Greeting, Motion, PersonName, Receiver, Route}
 import kevinlee.xmas.music.{MusicPlayer, PlayMode, Track}
 import kevinlee.xmas.room.{RecordPlayerPanel, RoomLamp}
-import kevinlee.xmas.view.Ids
+import kevinlee.xmas.view.{Ids, Texts}
 
 object UpdateSpec extends Properties {
 
   override def tests: List[Test] = List(
     property("the names and the greeting of the form come back from the shared link", wrapsGift),
     example("a name typed with separate accents or Korean letters gives the same link", composedNames),
-    example("an empty name keeps the form, shows what is missing and moves the focus there", missingNames),
+    example("a gift with no receiver is for anyone", noReceiver),
+    example("an empty sender keeps the form, shows what is missing and moves the focus there", missingNames),
     example("the tag of the gift box shows the name while the sender types it", tagFollowsTyping),
     example("the picture of an older link does not replace the picture of the new link", lateQr),
     example("a gift link opens the gift page with a closed box", opensGiftPage),
@@ -34,7 +35,7 @@ object UpdateSpec extends Properties {
   private val base: String = "https://xmas.kevinly.dev/"
 
   private val card: GiftCard =
-    GiftCard(PersonName.unsafeFrom("Kevin"), PersonName.unsafeFrom("Emma"), Greeting.Dear)
+    GiftCard(PersonName.unsafeFrom("Kevin"), Receiver(PersonName.unsafeFrom("Emma"), Greeting.Dear).some)
 
   private val home: Model = Model.initial(base, Route.Home)
   private val gift: Model = Model.initial(base, Route.Gift(card))
@@ -63,7 +64,7 @@ object UpdateSpec extends Properties {
             List(
               Result.assert(link.url.startsWith(base + "#/m/")).log(link.url),
               Route.parse(link.url.stripPrefix(base)) ====
-                Route.Gift(GiftCard(PersonName.unsafeFrom(from), PersonName.unsafeFrom(to), greeting)),
+                Route.Gift(GiftCard(PersonName.unsafeFrom(from), Receiver(PersonName.unsafeFrom(to), greeting).some)),
             )
           )
         case Page.Ask(_) | Page.Gift(_, _, _) => Result.failure.log(model.show)
@@ -88,13 +89,37 @@ object UpdateSpec extends Properties {
 
   def missingNames: Result = {
     val both = Update(home, Msg.WrapGift)
-    val one  = Update.all(home, List(Msg.FromTyped("Kevin"), Msg.ToTyped("  "), Msg.WrapGift))
+    val one  = Update.all(home, List(Msg.FromTyped("  "), Msg.ToTyped("Emma"), Msg.WrapGift))
     Result.all(
       List(
         both._1.form.checked ==== true,
         both._1.page ==== Page.Ask(broken = false),
         both._2 ==== List(Effect.Focus(Ids.From)),
-        one._2.lastOption ==== Effect.Focus(Ids.To).some,
+        one._1.page ==== Page.Ask(broken = false),
+        one._2.lastOption ==== Effect.Focus(Ids.From).some,
+      )
+    )
+  }
+
+  def noReceiver: Result = {
+    val generic        = GiftCard(PersonName.unsafeFrom("Kevin"), none[Receiver])
+    val (model, asked) =
+      Update.all(
+        home,
+        List(Msg.FromTyped("Kevin"), Msg.ToTyped("  "), Msg.GreetingChosen(Greeting.NameOnly), Msg.WrapGift)
+      )
+    val opened         = Update(model, Msg.RouteChanged(Route.Gift(generic)))
+    Result.all(
+      List(
+        linkOf(model).map(_.card) ==== generic.some,
+        linkOf(model).map(_.url) ==== (base + Route.render(Route.Gift(generic))).some,
+        Result.assert(asked.contains(Effect.WriteGift(none, none))),
+        Result.assert(opened._2.contains(Effect.WriteGift(none, generic.some))),
+        Update.titleOf(opened._1.page) ==== "A gift for you",
+        Texts.christmasGiftFor(generic) ==== "A Christmas gift for you",
+        Texts.christmasGiftFor(card) ==== "A Christmas gift for Emma",
+        Texts.ready(generic) ==== "Your gift is ready",
+        Texts.ready(card) ==== "The gift for Emma is ready",
       )
     )
   }
@@ -125,7 +150,7 @@ object UpdateSpec extends Properties {
       List(
         effects(shared, Msg.VisitGift) ==== List(Effect.Go(Route.Gift(card))),
         model.page ==== Page.Gift(card, GiftBox.Closed, settled = true),
-        Result.assert(asked.contains(Effect.WriteGift(card.to.some, card.some))),
+        Result.assert(asked.contains(Effect.WriteGift(card.to.map(_.name), card.some))),
         Result.assert(asked.contains(Effect.SetTitle("A gift for Emma"))),
       )
     )
@@ -175,7 +200,7 @@ object UpdateSpec extends Properties {
   }
 
   def otherGift: Result = {
-    val other = card.copy(to = PersonName.unsafeFrom("Noah"))
+    val other = card.copy(to = Receiver(PersonName.unsafeFrom("Noah"), Greeting.Dear).some)
     Update.boxOf(after(gift, Msg.ToggleGift, Msg.RouteChanged(Route.Gift(other)))) ==== GiftBox.Closed.some
   }
 

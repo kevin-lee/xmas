@@ -7,7 +7,7 @@ import kevinlee.xmas.model.Route
 import kevinlee.xmas.room.{ChristmasEvent, ChristmasQuality}
 import kevinlee.xmas.three.ChristmasScene
 import kevinlee.xmas.util.{Browser, LampService, MusicService, NewTabLinks, QrCode}
-import kevinlee.xmas.view.{Ids, PageView}
+import kevinlee.xmas.view.{Ids, PageView, Texts}
 import org.scalajs.dom as jsdom
 import tyrian.*
 
@@ -108,7 +108,7 @@ object Main extends TyrianIOApp[Msg, Model] {
       quiet(QrCode.picture(url, QrCode.InFile).flatMap(Browser.download("christmas-message-qr.png", _)))
     case Effect.CopyLink(url) => Cmd.Run(Browser.copy(url, Ids.ShareUrl).map(Msg.LinkCopied.apply))
     case Effect.ResetCopy => Cmd.Run(IO.sleep(1800.millis).as(Msg.LinkCopied(LinkCopy.Ready)))
-    case Effect.ShareLink(card, url) => quiet(Browser.share("A Christmas gift for " + card.to.value, url))
+    case Effect.ShareLink(card, url) => quiet(Browser.share(Texts.christmasGiftFor(card), url))
     case Effect.Play(track) =>
       Cmd.Batch[IO, Msg](quiet(MusicService.play(track)), inScene(_.setMusic(track.isDefined)))
     case Effect.StorePlaying(playing) => quiet(MusicService.writePlaying(playing))

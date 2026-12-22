@@ -41,12 +41,18 @@ object XmasGens {
 
   val genGreeting: Gen[Greeting] = Gen.elementUnsafe(Greeting.all)
 
+  val genReceiver: Gen[Receiver] =
+    for {
+      name     <- genName
+      greeting <- genGreeting
+    } yield Receiver(name, greeting)
+
+  /** A card with a receiver, or for anyone. */
   val genCard: Gen[GiftCard] =
     for {
-      from     <- genName
-      to       <- genName
-      greeting <- genGreeting
-    } yield GiftCard(from, to, greeting)
+      from <- genName
+      to   <- genReceiver.option
+    } yield GiftCard(from, to)
 
   val genMotion: Gen[Motion] = Gen.element1(Motion.Full, Motion.Reduced)
 }

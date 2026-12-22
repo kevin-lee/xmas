@@ -1,5 +1,6 @@
 package kevinlee.xmas.model
 
+import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
 import kevinlee.xmas.XmasGens
@@ -22,7 +23,9 @@ object RouteSpec extends Properties {
     "#/m/" + Base64.getUrlEncoder.withoutPadding.encodeToString(json.getBytes(StandardCharsets.UTF_8))
 
   private def card(from: String, to: String, greeting: Greeting): Route =
-    Route.Gift(GiftCard(PersonName.unsafeFrom(from), PersonName.unsafeFrom(to), greeting))
+    Route.Gift(GiftCard(PersonName.unsafeFrom(from), Receiver(PersonName.unsafeFrom(to), greeting).some))
+
+  private def forAnyone(from: String): Route = Route.Gift(GiftCard(PersonName.unsafeFrom(from), none[Receiver]))
 
   def roundTrip: Property =
     for {
@@ -42,6 +45,8 @@ object RouteSpec extends Properties {
       Route.render(card("Kevin", "Emma", Greeting.Dear)) ==== "#/m/WyJLZXZpbiIsIkVtbWEiXQ",
       Route.parse("#/m/WyLsvIDruYgiLCJab8OrIPCfjoQiXQ") ==== card("케빈", "Zoë 🎄", Greeting.Dear),
       Route.parse(code("""["Kevin","Emma","name"]""")) ==== card("Kevin", "Emma", Greeting.NameOnly),
+      Route.parse("#/m/WyJLZXZpbiJd") ==== forAnyone("Kevin"),
+      Route.render(forAnyone("Kevin")) ==== "#/m/WyJLZXZpbiJd",
     )
   )
 
@@ -52,7 +57,10 @@ object RouteSpec extends Properties {
       "#/m/abc",
       "#/m/__79",
       code("no json"),
-      code("""["one"]"""),
+      code("[]"),
+      code("""[""]"""),
+      code("""["",""]"""),
+      code("""["","Emma"]"""),
       code("""["a",""]"""),
       code("[1,2]"),
       code("""{"a":1}"""),
