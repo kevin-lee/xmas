@@ -1,0 +1,130 @@
+package kevinlee.xmas.message
+
+import cats.{Eq, Show}
+import cats.derived.*
+import cats.syntax.all.*
+import kevinlee.xmas.model.Graphemes
+
+/** The space for a message. `maxFont` is the largest size of a letter with the scale 1. */
+final case class MessageArea(width: Double, height: Double, maxFont: Double) derives Eq, Show
+
+/** One letter of a laid out message: its middle, from the middle of the area, and its size. */
+final case class PlacedLetter(letter: String, x: Double, y: Double, size: Double) derives Eq, Show
+
+/** The letters in the order of reading, and the size of the text as a whole. */
+final case class MessageLayout(letters: List[PlacedLetter], font: Double, width: Double, height: Double)
+    derives Eq,
+      Show
+
+object MessageLayout {
+
+  /** The height of a row, for letters of the size 1. */
+  private val Lead: Double = 1.12
+
+  /** The widths of a row that the layout tries, as parts of the longest line. */
+  private val Tries: List[Double] = List(1.0, 0.85, 0.7, 0.6, 0.5, 0.42, 0.35, 0.28, 0.22, 0.17, 0.13)
+
+  /** A layout with more rows must make the letters this much larger, and a layout that breaks a
+    * word must make them [[BrokenGain]] times larger.
+    */
+  private val RowGain: Double    = 1.25
+  private val BrokenGain: Double = 2.0
+
+  /** A part of a line that stays together. `joined` is true when a space is before it. */
+  final private case class Piece(text: String, joined: Boolean)
+
+  final private case class Attempt(
+    rows: List[MessageLine],
+    broken: Boolean,
+    width: Double,
+    height: Double,
+    font: Double
+  )
+
+  private def pieces(word: String, limit: Double, measure: String => Double): List[Piece] =
+    if (measure(word) <= limit) List(Piece(word, joined = true))
+    else
+      Graphemes
+        .split(word)
+        .foldLeft(List.empty[String]) {
+          case (row :: rows, letter) if measure(row + letter) <= limit => (row + letter) :: rows
+          case (rows, letter) => letter :: rows
+        }
+        .reverse
+        .zipWithIndex
+        .map { case (text, index) => Piece(text, joined = index === 0) }
+
+  /** Breaks a text at its spaces, and breaks a word that is longer than a row. `limit` is in ems. */
+  private def wrap(text: String, limit: Double, measure: String => Double): List[String] =
+    text
+      .split(' ')
+      .toList
+      .flatMap(word => pieces(word, limit, measure))
+      .foldLeft(List.empty[String]) {
+        case (row :: rows, piece) if piece.joined && measure(row + " " + piece.text) <= limit =>
+          (row + " " + piece.text) :: rows
+        case (rows, piece) => piece.text :: rows
+      }
+      .reverse
+
+  private def attempt(
+    lines: List[MessageLine],
+    limit: Double,
+    measure: String => Double,
+    area: MessageArea
+  ): Attempt = {
+    val rows   = lines.flatMap { line =>
+      wrap(line.text, limit / line.scale, measure).zipWithIndex.map {
+        case (text, index) => line.copy(text = text, gap = if (index === 0) line.gap else 0.0)
+      }
+    }
+    val broken = lines.exists(line => line.text.split(' ').exists(word => measure(word) > limit / line.scale))
+    val width  = rows.map(row => measure(row.text) * row.scale).maxOption.getOrElse(0.0)
+    val height = rows.map(row => row.gap + row.scale * Lead).sum
+    val font   =
+      if (width <= 0.0 || height <= 0.0) area.maxFont
+      else math.min(area.maxFont, math.min(area.width / width, area.height / height))
+    Attempt(rows, broken, width, height, font)
+  }
+
+  private def place(
+    row: MessageLine,
+    middle: Double,
+    width: Double,
+    font: Double,
+    measure: String => Double
+  ): List[PlacedLetter] = {
+    val long  = measure(row.text) * row.scale
+    val start = row.align match {
+      case LineAlign.Left => -width / 2.0
+      case LineAlign.Middle => -long / 2.0
+      case LineAlign.Right => width / 2.0 - long
+    }
+    // The width of the text up to a letter has the kerning in it.
+    val texts = Graphemes.split(row.text)
+    val ends  = texts.scanLeft("")(_ + _).map(measure)
+    texts.zip(ends.zip(ends.drop(1))).collect {
+      case (letter, (from, to)) if letter.trim.nonEmpty =>
+        PlacedLetter(letter, (start + (from + to) / 2.0 * row.scale) * font, middle * font, row.scale * font)
+    }
+  }
+
+  /** The place of each letter of `lines` in `area`. `measure` gives the width of a text in ems. The
+    * layout tries several widths of a row and takes the one with the largest letters.
+    */
+  def of(lines: List[MessageLine], measure: String => Double, area: MessageArea): MessageLayout = {
+    val natural = lines.map(line => measure(line.text) * line.scale).maxOption.getOrElse(0.0)
+    // The small part keeps the longest line in one row when the width is not exact.
+    val best    = Tries.map(part => attempt(lines, natural * part + 1e-9, measure, area)).reduceLeft { (kept, next) =>
+      val gain = if (next.broken && !kept.broken) BrokenGain else RowGain
+      if (next.font > kept.font * gain) next else kept
+    }
+    val (_, letters) = best.rows.foldLeft((best.height / 2.0, Vector.empty[PlacedLetter])) {
+      case ((top, placed), row) =>
+        val half   = row.scale * Lead / 2.0
+        val middle = top - row.gap - half
+        (middle - half, placed ++ place(row, middle, best.width, best.font, measure))
+    }
+    MessageLayout(letters.toList, best.font, best.width * best.font, best.height * best.font)
+  }
+}

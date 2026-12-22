@@ -1,0 +1,240 @@
+package kevinlee.xmas.app
+
+import cats.syntax.all.*
+import hedgehog.*
+import hedgehog.runner.*
+import kevinlee.xmas.message.GiftBox
+import kevinlee.xmas.model.{GiftCard, Greeting, Motion, PersonName, Route}
+import kevinlee.xmas.music.{MusicPlayer, PlayMode, Track}
+import kevinlee.xmas.room.{RecordPlayerPanel, RoomLamp}
+import kevinlee.xmas.view.Ids
+
+object UpdateSpec extends Properties {
+
+  override def tests: List[Test] = List(
+    property("the names and the greeting of the form come back from the shared link", wrapsGift),
+    example("a name typed with separate accents or Korean letters gives the same link", composedNames),
+    example("an empty name keeps the form, shows what is missing and moves the focus there", missingNames),
+    example("the tag of the gift box shows the name while the sender types it", tagFollowsTyping),
+    example("the picture of an older link does not replace the picture of the new link", lateQr),
+    example("a gift link opens the gift page with a closed box", opensGiftPage),
+    example("a broken link shows the form with a notice", brokenLink),
+    property("each click on the box turns it, and the scene turns with it", togglesBox),
+    example("the message is complete only when the letters are in it", settles),
+    example("without the room, the message is there at once", noRoom),
+    example("the box closes when another gift opens", otherGift),
+    example("the music plays only on the gift page", musicOnlyOnGiftPage),
+    example("Previous plays the track again after 3 seconds, and goes back before that", previous),
+    example("the player makes room for the message, but not when the visitor opened it", playerMakesRoom),
+    example("a click on a lamp turns it and keeps the choice", lamp),
+    example("Send your own starts with an empty form", sendYourOwn),
+    example("a refused clipboard selects the link, and the button gets its text back", copyLink),
+  )
+
+  private val base: String = "https://xmas.kevinly.dev/"
+
+  private val card: GiftCard =
+    GiftCard(PersonName.unsafeFrom("Kevin"), PersonName.unsafeFrom("Emma"), Greeting.Dear)
+
+  private val home: Model = Model.initial(base, Route.Home)
+  private val gift: Model = Model.initial(base, Route.Gift(card))
+
+  private val player: MusicPlayer =
+    MusicPlayer.start(playing = true, PlayMode.InOrder, 45, muted = false, 0)
+
+  private def after(model: Model, msgs: Msg*): Model = Update.all(model, msgs.toList)._1
+
+  private def effects(model: Model, msgs: Msg*): List[Effect] = Update.all(model, msgs.toList)._2
+
+  private val genName: Gen[String] =
+    Gen.element1("Kevin", "케빈", "Zoë 🎄", "王小明", "محمد", "O'Brien & \"Bob\"", "👩‍👩‍👧 Kim")
+
+  def wrapsGift: Property =
+    for {
+      from     <- genName.forAll
+      to       <- genName.forAll
+      greeting <- Gen.element1(Greeting.Dear, Greeting.NameOnly).forAll
+    } yield {
+      val model =
+        after(home, Msg.FromTyped("  " + from), Msg.ToTyped(to + " "), Msg.GreetingChosen(greeting), Msg.WrapGift)
+      model.page match {
+        case Page.Share(link) =>
+          Result.all(
+            List(
+              Result.assert(link.url.startsWith(base + "#/m/")).log(link.url),
+              Route.parse(link.url.stripPrefix(base)) ====
+                Route.Gift(GiftCard(PersonName.unsafeFrom(from), PersonName.unsafeFrom(to), greeting)),
+            )
+          )
+        case Page.Ask(_) | Page.Gift(_, _, _) => Result.failure.log(model.show)
+      }
+    }
+
+  def composedNames: Result = {
+    def link(from: String, to: String): Option[String] =
+      after(home, Msg.FromTyped(from), Msg.ToTyped(to), Msg.WrapGift).page match {
+        case Page.Share(link) => link.url.some
+        case Page.Ask(_) | Page.Gift(_, _, _) => none[String]
+      }
+    // "e" and U+0301, and the 3 letters U+1112 U+1161 U+11AB of the Korean syllable U+D55C.
+    val separate = link("Jose" + 0x0301.toChar, List(0x1112, 0x1161, 0x11ab).map(_.toChar).mkString)
+    Result.all(
+      List(
+        Result.assert(separate.isDefined),
+        separate ==== link("Jos" + 0xe9.toChar, 0xd55c.toChar.toString),
+      )
+    )
+  }
+
+  def missingNames: Result = {
+    val both = Update(home, Msg.WrapGift)
+    val one  = Update.all(home, List(Msg.FromTyped("Kevin"), Msg.ToTyped("  "), Msg.WrapGift))
+    Result.all(
+      List(
+        both._1.form.checked ==== true,
+        both._1.page ==== Page.Ask(broken = false),
+        both._2 ==== List(Effect.Focus(Ids.From)),
+        one._2.lastOption ==== Effect.Focus(Ids.To).some,
+      )
+    )
+  }
+
+  def tagFollowsTyping: Result =
+    effects(home, Msg.ToTyped("E"), Msg.ToTyped("Em"), Msg.ToTyped("Em ")) ==== List(
+      Effect.WriteGift(PersonName.fromInput("E"), none),
+      Effect.WriteGift(PersonName.fromInput("Em"), none),
+    )
+
+  private val shared: Model = after(home, Msg.FromTyped("Kevin"), Msg.ToTyped("Emma"), Msg.WrapGift)
+
+  private def linkOf(model: Model): Option[SharedLink] = model.page match {
+    case Page.Share(link) => link.some
+    case Page.Ask(_) | Page.Gift(_, _, _) => none[SharedLink]
+  }
+
+  def lateQr: Result = Result.all(
+    List(
+      linkOf(after(shared, Msg.QrDrawn("another", "old"))).flatMap(_.qr) ==== none[String],
+      linkOf(after(shared, Msg.QrDrawn(linkOf(shared).fold("")(_.url), "new"))).flatMap(_.qr) ==== "new".some,
+    )
+  )
+
+  def opensGiftPage: Result = {
+    val (model, asked) = Update(shared, Msg.RouteChanged(Route.Gift(card)))
+    Result.all(
+      List(
+        effects(shared, Msg.VisitGift) ==== List(Effect.Go(Route.Gift(card))),
+        model.page ==== Page.Gift(card, GiftBox.Closed, settled = true),
+        Result.assert(asked.contains(Effect.WriteGift(card.to.some, card.some))),
+        Result.assert(asked.contains(Effect.SetTitle("A gift for Emma"))),
+      )
+    )
+  }
+
+  def brokenLink: Result = after(gift, Msg.RouteChanged(Route.BrokenGift)).page ==== Page.Ask(broken = true)
+
+  def togglesBox: Property =
+    for {
+      clicks <- Gen.int(Range.linear(1, 20)).forAll
+    } yield {
+      val (model, asked) = Update.all(gift, List.fill(clicks)(Msg.ToggleGift))
+      val expected       = if (clicks % 2 == 1) GiftBox.Open else GiftBox.Closed
+      Result.all(
+        List(
+          Update.boxOf(model) ==== expected.some,
+          asked.length ==== clicks,
+          asked.lastOption ==== Effect.TurnGift(expected).some,
+        )
+      )
+    }
+
+  private def settled(model: Model): Option[Boolean] = model.page match {
+    case Page.Gift(_, _, done) => done.some
+    case Page.Ask(_) | Page.Share(_) => none[Boolean]
+  }
+
+  def settles: Result = Result.all(
+    List(
+      settled(after(gift, Msg.ToggleGift)) ==== false.some,
+      settled(after(gift, Msg.ToggleGift, Msg.LettersSettled(GiftBox.Closed))) ==== false.some,
+      settled(after(gift, Msg.ToggleGift, Msg.LettersSettled(GiftBox.Open))) ==== true.some,
+      settled(after(gift, Msg.ToggleGift, Msg.ToggleGift, Msg.LettersSettled(GiftBox.Open))) ==== false.some,
+    )
+  )
+
+  def noRoom: Result = {
+    val capabilities   = Capabilities(webgl = false, coarsePointer = false, Motion.Full, canShare = false)
+    val (model, asked) = Update(gift, Msg.CapabilitiesDetected(capabilities))
+    Result.all(
+      List(
+        model.room ==== RoomState.Missing,
+        Result.assert(!asked.contains(Effect.MountRoom(capabilities))),
+        settled(after(model, Msg.ToggleGift)) ==== true.some,
+      )
+    )
+  }
+
+  def otherGift: Result = {
+    val other = card.copy(to = PersonName.unsafeFrom("Noah"))
+    Update.boxOf(after(gift, Msg.ToggleGift, Msg.RouteChanged(Route.Gift(other)))) ==== GiftBox.Closed.some
+  }
+
+  def musicOnlyOnGiftPage: Result = Result.all(
+    List(
+      effects(home, Msg.MusicLoaded(player)) ==== List(Effect.Play(none)),
+      effects(gift, Msg.MusicLoaded(player)) ==== List(Effect.Play(Track.GoldenWindows.some)),
+      after(gift, Msg.MusicLoaded(player), Msg.RouteChanged(Route.Home)).wantedTrack ==== none[Track],
+      after(gift, Msg.MusicLoaded(player), Msg.ToggleMusic).wantedTrack ==== none[Track],
+      after(gift, Msg.MusicLoaded(player), Msg.MusicNextRolled(0)).wantedTrack ==== Track.SnowyEveningTown.some,
+    )
+  )
+
+  def previous: Result = {
+    val second = after(gift, Msg.MusicLoaded(player), Msg.MusicNextRolled(0))
+    Result.all(
+      List(
+        effects(second, Msg.MusicPreviousAt(3.5)) ==== List(Effect.Seek(0.0)),
+        after(second, Msg.MusicPreviousAt(1.0)).wantedTrack ==== Track.GoldenWindows.some,
+      )
+    )
+  }
+
+  def playerMakesRoom: Result = Result.all(
+    List(
+      gift.shownPlayer ==== RecordPlayerPanel.Auto,
+      after(gift, Msg.ToggleGift).shownPlayer ==== RecordPlayerPanel.Collapsed,
+      after(gift, Msg.ToggleGift, Msg.ToggleGift).shownPlayer ==== RecordPlayerPanel.Auto,
+      after(gift, Msg.OpenPlayer, Msg.ToggleGift).shownPlayer ==== RecordPlayerPanel.Open,
+      // A click on the turntable while the player made room opens it.
+      after(gift, Msg.ToggleGift, Msg.TogglePlayer(small = false)).shownPlayer ==== RecordPlayerPanel.Open,
+      effects(home, Msg.TurntablePressed) ==== Nil,
+    )
+  )
+
+  def lamp: Result = {
+    val (model, asked) = Update(gift, Msg.LampPressed(RoomLamp.Floor))
+    Result.all(
+      List(
+        Result.assert(model.lamps =!= gift.lamps),
+        asked ==== List(
+          Effect.SetLamps(model.lamps),
+          Effect.StoreLamp(RoomLamp.Floor, model.lamps.of(RoomLamp.Floor)),
+        ),
+        after(model, Msg.LampPressed(RoomLamp.Floor)).lamps ==== gift.lamps,
+      )
+    )
+  }
+
+  def sendYourOwn: Result = Update(shared, Msg.SendYourOwn) match {
+    case (model, asked) => Result.all(List(model.form ==== GiftForm.Empty, asked ==== List(Effect.Go(Route.Home))))
+  }
+
+  def copyLink: Result = Result.all(
+    List(
+      effects(shared, Msg.CopyLink) ==== linkOf(shared).map(link => Effect.CopyLink(link.url)).toList,
+      linkOf(after(shared, Msg.LinkCopied(LinkCopy.Selected))).map(_.copy) ==== LinkCopy.Selected.some,
+      effects(shared, Msg.LinkCopied(LinkCopy.Copied)) ==== List(Effect.ResetCopy),
+      effects(shared, Msg.LinkCopied(LinkCopy.Ready)) ==== Nil,
+    )
+  )
+}

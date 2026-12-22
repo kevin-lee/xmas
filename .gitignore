@@ -1,0 +1,15 @@
+target/
+project/target/
+project/project/
+node_modules/
+dist/
+.bloop/
+.metals/
+.bsp/
+.idea/
+.vscode/
+.DS_Store
+.playwright-cli/
+.ai
+.claude/settings.local.json
+/package-lock.json

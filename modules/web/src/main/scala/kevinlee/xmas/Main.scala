@@ -1,0 +1,129 @@
+package kevinlee.xmas
+
+import cats.effect.{IO, Ref}
+import cats.syntax.all.*
+import kevinlee.xmas.app.*
+import kevinlee.xmas.model.Route
+import kevinlee.xmas.room.{ChristmasEvent, ChristmasQuality}
+import kevinlee.xmas.three.ChristmasScene
+import kevinlee.xmas.util.{Browser, LampService, MusicService, NewTabLinks, QrCode}
+import kevinlee.xmas.view.{Ids, PageView}
+import org.scalajs.dom as jsdom
+import tyrian.*
+
+import scala.concurrent.duration.*
+
+/** The application. `Update` makes the decisions, and this object runs the effects in the browser. */
+object Main extends TyrianIOApp[Msg, Model] {
+
+  /** The scene of the room, after it is there. */
+  private val scene: Ref[IO, Option[ChristmasScene]] = Ref.unsafe(none[ChristmasScene])
+
+  def main(args: Array[String]): Unit = {
+    NewTabLinks.install()
+    launch("app")
+  }
+
+  def router: Location => Msg =
+    Routing.basic(
+      internal => Msg.RouteChanged(Route.parse(internal.dropWhile(_ != '#'))),
+      _ => Msg.NoOp,
+    )
+
+  def init(flags: Map[String, String]): (Model, Cmd[IO, Msg]) = {
+    val location = jsdom.window.location
+    val model    = Model.initial(location.origin + location.pathname, Route.parse(location.hash))
+    (
+      model,
+      Cmd.Batch[IO, Msg](
+        Cmd.Run(LampService.load.map(Msg.LampsLoaded.apply)),
+        Cmd.Run(MusicService.load.map(Msg.MusicLoaded.apply)),
+        Cmd.Run(Browser.capabilities.map(Msg.CapabilitiesDetected.apply)),
+      ),
+    )
+  }
+
+  def update(model: Model): Msg => (Model, Cmd[IO, Msg]) = { msg =>
+    val (next, effects) = Update(model, msg)
+    (next, Cmd.Batch[IO, Msg](effects.map(run)))
+  }
+
+  def view(model: Model): Html[Msg] = PageView.view(model)
+
+  def subscriptions(model: Model): Sub[IO, Msg] = {
+    val audio                                = MusicService.element
+    val progress: jsdom.Event => Option[Msg] = _ => Msg.MusicProgress(audio.currentTime, audio.duration).some
+    Sub.Batch[IO, Msg](
+      if (model.room === RoomState.Ready) sceneEvents else Sub.None,
+      Sub.fromEvent[IO, jsdom.Event, Msg]("timeupdate", audio)(progress),
+      Sub.fromEvent[IO, jsdom.Event, Msg]("durationchange", audio)(progress),
+      Sub.fromEvent[IO, jsdom.Event, Msg]("ended", audio)(_ => Msg.MusicNext.some),
+      Sub.fromEvent[IO, jsdom.KeyboardEvent, Msg]("keydown", jsdom.document)(arrowKey),
+    )
+  }
+
+  private val sceneEvents: Sub[IO, Msg] =
+    Sub.make("scene-events", fs2.Stream.eval(scene.get).flatMap(_.fold(fs2.Stream.empty)(_.events)).map(msgOf))
+
+  private def msgOf(event: ChristmasEvent): Msg = event match {
+    case ChristmasEvent.GiftPressed => Msg.ToggleGift
+    case ChristmasEvent.LettersSettled(box) => Msg.LettersSettled(box)
+    case ChristmasEvent.TurntablePressed => Msg.TurntablePressed
+    case ChristmasEvent.LampPressed(lamp) => Msg.LampPressed(lamp)
+  }
+
+  /** The left and right keys turn the camera, but not while the visitor types or moves a slider. */
+  private def arrowKey(event: jsdom.KeyboardEvent): Option[Msg] = event.target match {
+    case _: jsdom.HTMLInputElement => none[Msg]
+    case _ if event.ctrlKey || event.metaKey || event.altKey => none[Msg]
+    case _ =>
+      event.key match {
+        case "ArrowLeft" => Msg.ArrowPressed(-1).some
+        case "ArrowRight" => Msg.ArrowPressed(1).some
+        case _ => none[Msg]
+      }
+  }
+
+  // --- the effects --------------------------------------------------------------------------------------
+
+  private def quiet(run: IO[Unit]): Cmd[IO, Msg] = Cmd.Run(run.as(Msg.NoOp))
+
+  private def inScene(run: ChristmasScene => IO[Unit]): Cmd[IO, Msg] = quiet(scene.get.flatMap(_.traverse_(run)))
+
+  private def run(effect: Effect): Cmd[IO, Msg] = effect match {
+    case Effect.MountRoom(capabilities) => Cmd.Run(mountRoom(capabilities))
+    case Effect.Go(route) =>
+      Cmd.Batch[IO, Msg](Nav.pushUrl(Route.render(route)), Cmd.emit(Msg.RouteChanged(route)))
+    case Effect.SetTitle(title) => quiet(Browser.setTitle(title))
+    case Effect.Focus(id) => quiet(Browser.focus(id))
+    case Effect.WriteGift(to, card) => inScene(_.write(to, card))
+    case Effect.TurnGift(box) => inScene(_.turnGift(box))
+    case Effect.ResetGift => inScene(_.resetGift)
+    case Effect.TurnCamera(steps) => inScene(_.turn(steps))
+    case Effect.SetLamps(lamps) => inScene(_.setLamps(lamps))
+    case Effect.RestoreLamps(lamps) => inScene(_.restoreLamps(lamps))
+    case Effect.StoreLamp(lamp, switch) => quiet(LampService.store(lamp, switch))
+    case Effect.DrawQr(url) => Cmd.Run(QrCode.picture(url, QrCode.OnPage).map(Msg.QrDrawn(url, _)))
+    case Effect.SaveQr(url) =>
+      quiet(QrCode.picture(url, QrCode.InFile).flatMap(Browser.download("christmas-message-qr.png", _)))
+    case Effect.CopyLink(url) => Cmd.Run(Browser.copy(url, Ids.ShareUrl).map(Msg.LinkCopied.apply))
+    case Effect.ResetCopy => Cmd.Run(IO.sleep(1800.millis).as(Msg.LinkCopied(LinkCopy.Ready)))
+    case Effect.ShareLink(card, url) => quiet(Browser.share("A Christmas gift for " + card.to.value, url))
+    case Effect.Play(track) =>
+      Cmd.Batch[IO, Msg](quiet(MusicService.play(track)), inScene(_.setMusic(track.isDefined)))
+    case Effect.StorePlaying(playing) => quiet(MusicService.writePlaying(playing))
+    case Effect.StoreMode(mode) => quiet(MusicService.writeMode(mode))
+    case Effect.RollTrack => Cmd.Run(MusicService.roll.map(Msg.MusicNextRolled.apply))
+    case Effect.AskPosition => Cmd.Run(MusicService.position.map(Msg.MusicPreviousAt.apply))
+    case Effect.Seek(seconds) => quiet(MusicService.seek(seconds))
+    case Effect.AskSmallPage => Cmd.Run(Browser.smallPage.map(Msg.TogglePlayer.apply))
+  }
+
+  private def mountRoom(capabilities: Capabilities): IO[Msg] =
+    Browser
+      .awaitElement(Ids.Room)
+      .flatMap(ChristmasScene.create(_, capabilities.motion, ChristmasQuality.of(capabilities.coarsePointer)))
+      .flatMap(made => scene.set(made.some))
+      .as(Msg.RoomMounted)
+      .handleErrorWith(error => IO.consoleForIO.errorln(error).as(Msg.RoomFailed))
+}

@@ -1,0 +1,51 @@
+package kevinlee.xmas.app
+
+import kevinlee.xmas.message.GiftBox
+import kevinlee.xmas.model.{Greeting, Route}
+import kevinlee.xmas.music.MusicPlayer
+import kevinlee.xmas.room.{RoomLamp, RoomLamps}
+
+/** What the visitor or the browser did. */
+enum Msg {
+  case NoOp
+  case CapabilitiesDetected(capabilities: Capabilities)
+  case RoomMounted
+  case RoomFailed
+  case RouteChanged(route: Route)
+
+  // the form and the link
+  case FromTyped(text: String)
+  case ToTyped(text: String)
+  case GreetingChosen(greeting: Greeting)
+  case WrapGift
+  case QrDrawn(url: String, picture: String)
+  case CopyLink
+  case LinkCopied(result: LinkCopy)
+  case SaveQr
+  case ShareLink
+  case VisitGift
+  case ChangeNames
+
+  // the gift
+  case ToggleGift
+  case LettersSettled(box: GiftBox)
+  case SendYourOwn
+  case ArrowPressed(steps: Int)
+
+  // the lamps and the music
+  case LampsLoaded(lamps: RoomLamps)
+  case LampPressed(lamp: RoomLamp)
+  case MusicLoaded(player: MusicPlayer)
+  case ToggleMusic
+  case MusicNext
+  case MusicNextRolled(roll: Int)
+  case MusicPrevious
+  case MusicPreviousAt(seconds: Double)
+  case ToggleMusicMode
+  case SeekMusic(seconds: Double)
+  case MusicProgress(seconds: Double, duration: Double)
+  case TurntablePressed
+  case TogglePlayer(small: Boolean)
+  case OpenPlayer
+  case CollapsePlayer
+}

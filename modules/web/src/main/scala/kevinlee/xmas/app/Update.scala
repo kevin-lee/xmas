@@ -1,0 +1,192 @@
+package kevinlee.xmas.app
+
+import cats.syntax.all.*
+import kevinlee.xmas.message.GiftBox
+import kevinlee.xmas.model.{GiftCard, Route}
+import kevinlee.xmas.music.MusicPlayer
+import kevinlee.xmas.room.RecordPlayerPanel
+import kevinlee.xmas.view.Ids
+
+/** The decisions of the application, as pure functions. */
+object Update {
+
+  type Result = (Model, List[Effect])
+
+  private def only(model: Model): Result = (model, Nil)
+
+  /** The title of the page in the browser. */
+  def titleOf(page: Page): String = page match {
+    case Page.Gift(card, _, _) => "A gift for " + card.to.value
+    case Page.Ask(_) | Page.Share(_) => "Send a Christmas message"
+  }
+
+  private def linkOf(model: Model, card: GiftCard): String = model.base + Route.render(Route.Gift(card))
+
+  /** What the scene and the music need for the page of now. */
+  private def pageEffects(model: Model): List[Effect] = List(
+    Effect.SetTitle(titleOf(model.page)),
+    Effect.ResetGift,
+    Effect.WriteGift(model.receiver, model.giftCard),
+    Effect.Play(model.wantedTrack),
+  )
+
+  private def withForm(model: Model, form: GiftForm): Result = {
+    val updated = model.copy(form = form)
+    // The tag of the gift box shows the name while the sender types it.
+    val effects = if (updated.receiver === model.receiver) Nil else List(Effect.WriteGift(updated.receiver, none))
+    (updated, effects)
+  }
+
+  private def withMusic(model: Model)(change: MusicPlayer => (MusicPlayer, List[Effect])): Result =
+    model.music.fold(only(model)) { player =>
+      val (next, effects) = change(player)
+      val fresh           = next.track =!= player.track
+      val updated         = model.copy(
+        music = next.some,
+        musicTime = if (fresh) 0.0 else model.musicTime,
+        musicDuration = if (fresh) 0.0 else model.musicDuration,
+      )
+      (updated, effects :+ Effect.Play(updated.wantedTrack))
+    }
+
+  private def withLink(model: Model)(change: SharedLink => (SharedLink, List[Effect])): Result = model.page match {
+    case Page.Share(link) =>
+      val (next, effects) = change(link)
+      (model.copy(page = Page.Share(next)), effects)
+    case Page.Ask(_) | Page.Gift(_, _, _) => only(model)
+  }
+
+  private def wrap(model: Model): Result = model.form.card match {
+    case Some(card) =>
+      val url  = linkOf(model, card)
+      val link = SharedLink(card, url, none[String], LinkCopy.Ready)
+      // The form keeps the names as the receiver will see them.
+      (
+        model.copy(page = Page.Share(link), form = GiftForm.of(card)),
+        List(Effect.DrawQr(url), Effect.WriteGift(card.to.some, none[GiftCard]), Effect.Focus(Ids.ShareTitle)),
+      )
+    case None =>
+      val missing = if (model.form.sender.isEmpty) Ids.From else Ids.To
+      (model.copy(form = model.form.copy(checked = true)), List(Effect.Focus(missing)))
+  }
+
+  def apply(model: Model, msg: Msg): Result = msg match {
+    case Msg.NoOp => only(model)
+
+    case Msg.CapabilitiesDetected(capabilities) =>
+      val updated = model.copy(capabilities = capabilities.some)
+      if (capabilities.webgl) (updated, List(Effect.MountRoom(capabilities)))
+      else (updated.copy(room = RoomState.Missing), List(Effect.SetTitle(titleOf(updated.page))))
+
+    case Msg.RoomMounted =>
+      val updated = model.copy(room = RoomState.Ready)
+      (updated, Effect.RestoreLamps(updated.lamps) :: pageEffects(updated))
+
+    case Msg.RoomFailed => only(model.copy(room = RoomState.Missing))
+
+    case Msg.RouteChanged(route) =>
+      val updated = model.copy(page = Model.pageOf(route))
+      (updated, pageEffects(updated))
+
+    case Msg.FromTyped(text) => withForm(model, model.form.copy(from = text))
+    case Msg.ToTyped(text) => withForm(model, model.form.copy(to = text))
+    case Msg.GreetingChosen(greeting) => withForm(model, model.form.copy(greeting = greeting))
+    case Msg.WrapGift => wrap(model)
+
+    case Msg.QrDrawn(url, picture) =>
+      // The picture of an older link can arrive late.
+      withLink(model)(link => (if (link.url === url) link.copy(qr = picture.some) else link, Nil))
+
+    case Msg.CopyLink => withLink(model)(link => (link, List(Effect.CopyLink(link.url))))
+
+    case Msg.LinkCopied(result) =>
+      withLink(model) { link =>
+        (link.copy(copy = result), if (result === LinkCopy.Ready) Nil else List(Effect.ResetCopy))
+      }
+
+    case Msg.SaveQr => withLink(model)(link => (link, List(Effect.SaveQr(link.url))))
+    case Msg.ShareLink => withLink(model)(link => (link, List(Effect.ShareLink(link.card, link.url))))
+    case Msg.VisitGift => withLink(model)(link => (link, List(Effect.Go(Route.Gift(link.card)))))
+
+    case Msg.ChangeNames =>
+      (model.copy(page = Page.Ask(broken = false)), List(Effect.Focus(Ids.From)))
+
+    case Msg.ToggleGift =>
+      model.page match {
+        case Page.Gift(card, box, _) =>
+          val next = box.toggled
+          // Without the room there are no letters on a way, so the message is there at once.
+          (
+            model.copy(page = Page.Gift(card, next, settled = model.room === RoomState.Missing)),
+            List(Effect.TurnGift(next)),
+          )
+        case Page.Ask(_) | Page.Share(_) => only(model)
+      }
+
+    case Msg.LettersSettled(end) =>
+      model.page match {
+        // An end that the letters reached before the last click is old news.
+        case Page.Gift(card, box, _) if box === end => only(model.copy(page = Page.Gift(card, box, settled = true)))
+        case Page.Gift(_, _, _) | Page.Ask(_) | Page.Share(_) => only(model)
+      }
+
+    case Msg.SendYourOwn => (model.copy(form = GiftForm.Empty), List(Effect.Go(Route.Home)))
+    case Msg.ArrowPressed(steps) => (model, List(Effect.TurnCamera(steps)))
+
+    case Msg.LampsLoaded(lamps) => (model.copy(lamps = lamps), List(Effect.RestoreLamps(lamps)))
+
+    case Msg.LampPressed(lamp) =>
+      val lamps = model.lamps.toggled(lamp)
+      (model.copy(lamps = lamps), List(Effect.SetLamps(lamps), Effect.StoreLamp(lamp, lamps.of(lamp))))
+
+    case Msg.MusicLoaded(player) =>
+      val updated = model.copy(music = player.some)
+      (updated, List(Effect.Play(updated.wantedTrack)))
+
+    case Msg.ToggleMusic =>
+      withMusic(model) { player =>
+        val next = player.togglePlaying
+        (next, List(Effect.StorePlaying(next.playing)))
+      }
+
+    case Msg.MusicNext => (model, List(Effect.RollTrack))
+    case Msg.MusicNextRolled(roll) => withMusic(model)(player => (player.next(roll), Nil))
+    case Msg.MusicPrevious => (model, List(Effect.AskPosition))
+
+    case Msg.MusicPreviousAt(seconds) =>
+      // As in music apps: after the first seconds, Previous plays the current track again from the start.
+      if (seconds > MusicPlayer.RestartAfterSeconds) (model, List(Effect.Seek(0.0)))
+      else withMusic(model)(player => (player.previous, Nil))
+
+    case Msg.ToggleMusicMode =>
+      withMusic(model) { player =>
+        val next = player.toggleMode
+        (next, List(Effect.StoreMode(next.mode)))
+      }
+
+    case Msg.SeekMusic(seconds) => (model.copy(musicTime = seconds), List(Effect.Seek(seconds)))
+
+    case Msg.MusicProgress(seconds, duration) =>
+      val known = if (duration.isNaN || duration.isInfinite) 0.0 else duration
+      only(model.copy(musicTime = seconds, musicDuration = known))
+
+    case Msg.TurntablePressed => (model, model.giftCard.as(Effect.AskSmallPage).toList)
+    case Msg.TogglePlayer(small) => only(model.copy(recordPlayer = model.shownPlayer.toggled(small)))
+    case Msg.OpenPlayer => (model.copy(recordPlayer = RecordPlayerPanel.Open), List(Effect.Focus(Ids.PlayerFold)))
+    case Msg.CollapsePlayer =>
+      (model.copy(recordPlayer = RecordPlayerPanel.Collapsed), List(Effect.Focus(Ids.PlayerTab)))
+  }
+
+  /** Runs `msgs` one after the other. */
+  def all(model: Model, msgs: List[Msg]): Result = msgs.foldLeft(only(model)) {
+    case ((current, effects), msg) =>
+      val (next, more) = apply(current, msg)
+      (next, effects ++ more)
+  }
+
+  /** The gift box of the page, when the gift shows. */
+  def boxOf(model: Model): Option[GiftBox] = model.page match {
+    case Page.Gift(_, box, _) => box.some
+    case Page.Ask(_) | Page.Share(_) => none[GiftBox]
+  }
+}

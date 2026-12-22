@@ -1,0 +1,384 @@
+@import "@fontsource/gochi-hand/latin-400.css";
+@import "@fontsource/gaegu/400.css";
+@import "./player.css";
+
+:root {
+  --paper: #f8efd9;
+  --ink: #3a2416;
+  --soft: #75543c;
+  --red: #a8141e;
+  --line: #d8c39a;
+  --night: #0b0604;
+  --header-height: 0px;
+  --x-paper: #f6efdc;
+  --x-ink: #3a2416;
+  --x-red: #a8141e;
+  --x-gold: #e9c46a;
+  --x-hand: var(--font-hand);
+  --font-hand: "Gochi Hand", "Gaegu", "Marker Felt", cursive;
+  --font-body: -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Consolas, monospace;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--night);
+  color: var(--ink);
+  font: 16px / 1.5 var(--font-body);
+  overflow: hidden;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid #ffcf6a;
+  outline-offset: 2px;
+}
+
+#room {
+  position: fixed;
+  inset: 0;
+}
+
+#room canvas {
+  display: block;
+}
+
+/* For a screen reader only. */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ---- the card with the form and the link -------------------------------------------------------- */
+
+.card {
+  position: fixed;
+  left: clamp(24px, 6vw, 110px);
+  top: 50%;
+  width: 372px;
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+  padding: 28px 30px;
+  transform: translateY(-50%);
+  border-radius: 6px;
+  background: var(--paper);
+  box-shadow:
+    0 0 0 1px #b98a3c,
+    0 0 0 7px var(--paper),
+    0 0 0 9px var(--red),
+    0 24px 70px rgba(0, 0, 0, 0.6);
+}
+
+.card h1 {
+  font: 400 36px / 1.08 var(--font-hand);
+  color: var(--red);
+  text-wrap: balance;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.card h1:focus {
+  outline: 0;
+}
+
+.lead {
+  margin-top: 8px;
+  color: var(--soft);
+  font-size: 15px;
+}
+
+.notice {
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #f3dcc0;
+  color: #6e1a12;
+  font-size: 15px;
+}
+
+.field {
+  margin-top: 14px;
+}
+
+.field label,
+.greet legend {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.field input {
+  width: 100%;
+  margin-top: 2px;
+  padding: 6px 2px;
+  border: 0;
+  border-bottom: 2px solid var(--line);
+  border-radius: 0;
+  background: none;
+  font: 400 27px / 1.3 var(--font-hand);
+}
+
+.field input:focus {
+  outline: 0;
+  border-color: var(--red);
+}
+
+.field input::placeholder {
+  color: #8f7756;
+}
+
+.error {
+  display: block;
+  min-height: 20px;
+  font-size: 13px;
+  color: var(--red);
+}
+
+.greet {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 2px 0 6px;
+  border: 0;
+}
+
+.greet legend {
+  margin-bottom: 6px;
+}
+
+.greet label {
+  position: relative;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.greet input {
+  position: absolute;
+  opacity: 0;
+}
+
+.greet span {
+  display: block;
+  padding: 7px 10px;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  font: 400 21px / 1.25 var(--font-hand);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.greet input:checked + span {
+  border-color: var(--red);
+  background: #fffaf0;
+  color: var(--red);
+}
+
+.greet input:focus-visible + span {
+  outline: 3px solid #ffcf6a;
+  outline-offset: 2px;
+}
+
+.main {
+  width: 100%;
+  margin-top: 12px;
+  padding: 13px 18px;
+  border-radius: 6px;
+  background: var(--red);
+  color: #fff8ea;
+  font-weight: 650;
+}
+
+.main:hover {
+  background: #8c0f18;
+}
+
+.qr {
+  display: block;
+  width: 216px;
+  height: 216px;
+  margin: 18px auto 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fffdf6;
+}
+
+.link {
+  display: flex;
+}
+
+.card .link {
+  margin-top: 16px;
+  border: 1px solid #b99f70;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #fffaf0;
+}
+
+.card .link input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 0;
+  background: none;
+  font-size: 14px;
+  text-overflow: ellipsis;
+}
+
+.card .link button {
+  min-width: 82px;
+  padding: 0 14px;
+  background: #1f5a3c;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.row {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.row button {
+  flex: 1;
+  padding: 9px 8px;
+  border: 1px solid #b99f70;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.row button:hover {
+  background: #efe0bd;
+}
+
+.plain {
+  display: block;
+  margin: 14px auto 0;
+  color: var(--soft);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---- the gift ------------------------------------------------------------------------------------- */
+
+.bar {
+  position: fixed;
+  right: 28px;
+  bottom: 28px;
+  display: flex;
+  gap: 12px;
+}
+
+.bar button {
+  padding: 11px 20px;
+  border: 1px solid rgba(233, 196, 106, 0.55);
+  border-radius: 999px;
+  background: rgba(24, 10, 5, 0.78);
+  color: #ffeccb;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.bar button:hover {
+  background: rgba(80, 20, 14, 0.9);
+}
+
+/* A browser that cannot draw the room shows the message as a letter. */
+.flat .card,
+.flat .letter {
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.flat .letter p {
+  font: 400 26px / 1.4 var(--font-hand);
+  overflow-wrap: anywhere;
+}
+
+.wait {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--night);
+  color: #ffdc9c;
+  font: 400 30px var(--font-hand);
+  transition: opacity 0.9s;
+  pointer-events: none;
+}
+
+.wait.gone {
+  opacity: 0;
+}
+
+@media (max-width: 760px) {
+  .card {
+    left: 16px;
+    right: 16px;
+    top: auto;
+    bottom: 18px;
+    width: auto;
+    padding: 18px 20px;
+    transform: none;
+  }
+
+  .card h1 {
+    font-size: 30px;
+  }
+
+  .field {
+    margin-top: 10px;
+  }
+
+  .qr {
+    width: 176px;
+    height: 176px;
+    margin-top: 12px;
+  }
+
+  .bar {
+    left: 0;
+    right: 0;
+    bottom: max(18px, env(safe-area-inset-bottom));
+    justify-content: center;
+  }
+
+  .flat .card,
+  .flat .letter {
+    left: 16px;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wait {
+    transition: none;
+  }
+}

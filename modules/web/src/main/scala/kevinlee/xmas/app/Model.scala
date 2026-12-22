@@ -1,0 +1,133 @@
+package kevinlee.xmas.app
+
+import cats.derived.*
+import cats.syntax.all.*
+import cats.{Eq, Show}
+import kevinlee.xmas.message.GiftBox
+import kevinlee.xmas.model.{GiftCard, Greeting, Motion, PersonName, Route}
+import kevinlee.xmas.music.{MusicPlayer, Track}
+import kevinlee.xmas.room.{RecordPlayerPanel, RoomLamps}
+
+import scala.scalajs.js.JSStringOps.*
+import scala.scalajs.js.UnicodeNormalizationForm
+
+/** What the browser can do, and what the visitor prefers. */
+final case class Capabilities(webgl: Boolean, coarsePointer: Boolean, motion: Motion, canShare: Boolean)
+    derives Eq,
+      Show
+
+/** What the sender typed. `checked` is true after the sender pressed the button, and then the form shows what is missing. */
+final case class GiftForm(from: String, to: String, greeting: Greeting, checked: Boolean) derives Eq, Show {
+
+  def sender: Option[PersonName]   = GiftForm.nameOf(from)
+  def receiver: Option[PersonName] = GiftForm.nameOf(to)
+
+  /** The card, when both names are there. */
+  def card: Option[GiftCard] = (sender, receiver).mapN(GiftCard(_, _, greeting))
+}
+
+object GiftForm {
+  val Empty: GiftForm = GiftForm("", "", Greeting.Default, checked = false)
+
+  /** The name in a typed text. Some devices type "é" as "e" and an accent, or "한" as 3 letters. The
+    * composed form of Unicode (NFC) makes them 1 character, so the link is short and always the same.
+    */
+  private def nameOf(typed: String): Option[PersonName] =
+    PersonName.fromInput(typed.normalize(UnicodeNormalizationForm.NFC))
+
+  def of(card: GiftCard): GiftForm = GiftForm(card.from.value, card.to.value, card.greeting, checked = false)
+}
+
+/** The state of the button that copies the link. */
+enum LinkCopy derives Eq, Show {
+  case Ready
+  case Copied
+
+  /** The browser refused the clipboard. The link is selected then, so that the visitor can copy it. */
+  case Selected
+}
+
+/** A link to share: the address, and the picture of its QR code when it is ready. */
+final case class SharedLink(card: GiftCard, url: String, qr: Option[String], copy: LinkCopy) derives Eq, Show
+
+enum Page derives Eq, Show {
+
+  /** The form. `broken` is true when the visitor came with a link that nobody can read. */
+  case Ask(broken: Boolean)
+
+  /** The link and the QR code. */
+  case Share(link: SharedLink)
+
+  /** The gift. `settled` is true when all letters reached the end of their way. */
+  case Gift(card: GiftCard, box: GiftBox, settled: Boolean)
+}
+
+/** The state of the 3D room. */
+enum RoomState derives Eq, Show {
+  case Loading
+  case Ready
+
+  /** The browser cannot draw the room. The pages then show without it, and the message is a text. */
+  case Missing
+}
+
+final case class Model(
+  base: String,
+  page: Page,
+  form: GiftForm,
+  capabilities: Option[Capabilities],
+  room: RoomState,
+  music: Option[MusicPlayer],
+  musicTime: Double,
+  musicDuration: Double,
+  recordPlayer: RecordPlayerPanel,
+  lamps: RoomLamps,
+) derives Eq,
+      Show {
+
+  def motion: Motion = capabilities.fold(Motion.Full)(_.motion)
+
+  /** The gift page, when it shows. */
+  def giftCard: Option[GiftCard] = page match {
+    case Page.Gift(card, _, _) => card.some
+    case Page.Ask(_) | Page.Share(_) => none[GiftCard]
+  }
+
+  /** The name on the tag of the gift box. While the sender types, the tag shows the name so far. */
+  def receiver: Option[PersonName] = page match {
+    case Page.Gift(card, _, _) => card.to.some
+    case Page.Ask(_) | Page.Share(_) => form.receiver
+  }
+
+  /** The track that must play now. The music plays only on the gift page. */
+  def wantedTrack: Option[Track] = giftCard *> music.filter(_.playing).map(_.track)
+
+  /** How the music player shows. When the visitor did not choose, it makes room for the message. */
+  def shownPlayer: RecordPlayerPanel = page match {
+    case Page.Gift(_, GiftBox.Open, _) if recordPlayer === RecordPlayerPanel.Auto => RecordPlayerPanel.Collapsed
+    case Page.Gift(_, _, _) | Page.Ask(_) | Page.Share(_) => recordPlayer
+  }
+}
+
+object Model {
+
+  /** The first model. `base` is the address of the site with no `#` part. */
+  def initial(base: String, route: Route): Model = Model(
+    base = base,
+    page = pageOf(route),
+    form = GiftForm.Empty,
+    capabilities = none[Capabilities],
+    room = RoomState.Loading,
+    music = none[MusicPlayer],
+    musicTime = 0.0,
+    musicDuration = 0.0,
+    recordPlayer = RecordPlayerPanel.Default,
+    lamps = RoomLamps.Default,
+  )
+
+  def pageOf(route: Route): Page = route match {
+    case Route.Home => Page.Ask(broken = false)
+    case Route.BrokenGift => Page.Ask(broken = true)
+    case Route.Gift(card) => Page.Gift(card, GiftBox.Closed, settled = true)
+  }
+}
