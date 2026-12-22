@@ -31,8 +31,12 @@ jobs:
       - name: Install npm dependencies
         run: npm install
 
-      - name: Build site (Scala.js fullLinkJS + Vite)
+      # With the secret GA_TRACKING_ID (GA4 Measurement IDs, separated by commas), sbt gen/run adds the Google tag to
+      # index.html. With no secret, the site has no analytics. An ID that is not valid stops the deploy.
+      - name: Build site (sbt gen/run, Scala.js fullLinkJS + Vite)
         run: npm run build
+        env:
+          GA_TRACKING_ID: ${{ secrets.GA_TRACKING_ID }}
 
       # GitHub sometimes fails one of the many API requests of the publish (502, or 422 "request timed out"),
       # and the plugin does not retry. A failed attempt does not change the gh-pages branch, so run it again.

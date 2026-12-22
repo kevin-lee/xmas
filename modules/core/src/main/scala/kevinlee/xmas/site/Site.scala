@@ -1,0 +1,16 @@
+package kevinlee.xmas.site
+
+/** The facts of the site that both the page (`gen`) and the application (`web`) use. */
+object Site {
+
+  /** The title of each page that shows no gift. */
+  val Title: String = "Send a Christmas message"
+
+  /** The public address of the site. `static/public/CNAME` has the same host. */
+  val Url: String = "https://xmas.kevinly.dev/"
+
+  /** The global variable of the page with the Measurement IDs of Google Analytics. The page sets it, and the application
+    * reads it.
+    */
+  val MeasurementIds: String = "measurementIds"
+}

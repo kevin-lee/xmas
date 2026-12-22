@@ -89,6 +89,7 @@ enum Welcome derives Eq, Show {
   case Done
 }
 
+/** `titleHasName` is false until Google Analytics can no longer read the title of the browser tab. */
 final case class Model(
   base: String,
   page: Page,
@@ -102,6 +103,7 @@ final case class Model(
   musicDuration: Double,
   recordPlayer: RecordPlayerPanel,
   lamps: RoomLamps,
+  titleHasName: Boolean,
 ) derives Eq,
       Show {
 
@@ -148,6 +150,7 @@ object Model {
     musicDuration = 0.0,
     recordPlayer = RecordPlayerPanel.Default,
     lamps = RoomLamps.Default,
+    titleHasName = false,
   )
 
   def pageOf(route: Route): Page = route match {

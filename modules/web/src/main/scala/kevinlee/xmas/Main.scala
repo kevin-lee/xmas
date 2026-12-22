@@ -39,6 +39,7 @@ object Main extends TyrianIOApp[Msg, Model] {
         Cmd.Run(LampService.load.map(Msg.LampsLoaded.apply)),
         Cmd.Run(MusicService.load.map(Msg.MusicLoaded.apply)),
         Cmd.Run(Browser.capabilities.map(Msg.CapabilitiesDetected.apply)),
+        Cmd.Batch[IO, Msg](Update.start(model).map(run)),
       ),
     )
   }
@@ -96,6 +97,8 @@ object Main extends TyrianIOApp[Msg, Model] {
     case Effect.Go(route) =>
       Cmd.Batch[IO, Msg](Nav.pushUrl(Route.render(route)), Cmd.emit(Msg.RouteChanged(route)))
     case Effect.SetTitle(title) => quiet(Browser.setTitle(title))
+    case Effect.TrackPageView(base, page) =>
+      Cmd.Run(Browser.trackPageView(base, page).as(Msg.PageViewSent).handleError(_ => Msg.NoOp))
     case Effect.Focus(id) => quiet(Browser.focus(id))
     case Effect.WriteGift(to, card) => inScene(_.write(to, card))
     case Effect.TurnGift(box) => inScene(_.turnGift(box))

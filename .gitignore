@@ -3,6 +3,7 @@ project/target/
 project/project/
 node_modules/
 dist/
+/index.html
 .bloop/
 .metals/
 .bsp/

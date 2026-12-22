@@ -6,6 +6,7 @@ import kevinlee.xmas.message.GiftBox
 import kevinlee.xmas.model.{GiftCard, PersonName, Route}
 import kevinlee.xmas.music.{PlayMode, Track}
 import kevinlee.xmas.room.{DeskLamp, RoomLamp, RoomLamps}
+import kevinlee.xmas.site.TrackedPage
 
 /** What the application asks the browser to do, as data. [[Update]] gives these values, and `Main`
   * runs them. So the tests of [[Update]] need no browser.
@@ -15,6 +16,9 @@ enum Effect derives Eq, Show {
   case Go(route: Route)
   case SetTitle(title: String)
   case Focus(id: String)
+
+  /** Sends a page view to Google Analytics. A [[TrackedPage]] has no names, so Google does not get them. */
+  case TrackPageView(base: String, page: TrackedPage)
 
   // the scene
   case WriteGift(to: Option[PersonName], card: Option[GiftCard])

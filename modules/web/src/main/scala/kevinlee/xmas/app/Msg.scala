@@ -13,6 +13,9 @@ enum Msg {
   case RoomFailed
   case RouteChanged(route: Route)
 
+  /** A page view is sent and the Google tag of each ID is ready, or the site has no Google tag. */
+  case PageViewSent
+
   // the form and the link
   case FromTyped(text: String)
   case ToTyped(text: String)
