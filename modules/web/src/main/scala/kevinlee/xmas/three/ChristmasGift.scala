@@ -1,7 +1,7 @@
 package kevinlee.xmas.three
 
 import cats.syntax.all.*
-import kevinlee.xmas.message.{GiftBox, LetterFlight, LineAlign, MessageArea, MessageLayout, MessageLine}
+import kevinlee.xmas.message.{GiftBox, GiftTag, LetterFlight, LineAlign, MessageArea, MessageLayout, MessageLine}
 import kevinlee.xmas.model.{GiftCard, PersonName}
 import kevinlee.xmas.room.{ChristmasPick, GiftPlace}
 import kevinlee.xmas.three.CanvasPaint.Ctx
@@ -23,6 +23,7 @@ final private[three] class ChristmasGift(kit: ChristmasKit) {
   private var box: GiftBox                 = GiftBox.Closed
   private var clock: Double                = 0.0
   private var receiver: Option[PersonName] = none[PersonName]
+  private var ready: Boolean               = false
   // scalafix:on DisableSyntax.var
 
   // --- materials -----------------------------------------------------------------------------------
@@ -208,17 +209,18 @@ final private[three] class ChristmasGift(kit: ChristmasKit) {
     g.textBaseline = "middle"
     g.fillStyle = "#9c5a34"
     g.font = "84px " + CanvasPaint.Marker
-    g.fillText("To", middle, 108.0)
-    val name   = receiver.fold("?")(_.value)
+    val tag    = GiftTag.of(receiver)
+    tag.above.foreach(word => g.fillText(word, middle, 108.0))
+    val center = if (tag.above.isDefined) 310.0 else h / 2.0
     val layout =
       MessageLayout.of(
-        List(MessageLine(name, LineAlign.Middle, 1.0, 0.0)),
+        List(MessageLine(tag.text, LineAlign.Middle, 1.0, 0.0)),
         font.measure,
         MessageArea(780.0, 270.0, 230.0)
       )
     g.fillStyle = "#8e1018"
     g.font = layout.font.toString + "px " + CanvasPaint.Marker
-    layout.letters.foreach(letter => g.fillText(letter.letter, middle + letter.x, 310.0 - letter.y))
+    layout.letters.foreach(letter => g.fillText(letter.letter, middle + letter.x, center - letter.y))
   }
 
   private val redrawTag: () => Unit = {
@@ -374,7 +376,7 @@ final private[three] class ChristmasGift(kit: ChristmasKit) {
     // A closed box that waits for a click shakes a little now and then.
     val beat  = seconds % ShakeEvery
     val shake =
-      if (clock <= 0.0 && receiver.isDefined && !kit.still && beat < ShakeFor)
+      if (clock <= 0.0 && ready && !kit.still && beat < ShakeFor)
         math.sin(beat * 42.0) * (ShakeFor - beat) * 0.022
       else 0.0
     root.rotation.z = shake
@@ -405,6 +407,7 @@ final private[three] class ChristmasGift(kit: ChristmasKit) {
   /** Puts a name on the tag, and a message into the box. */
   def write(to: Option[PersonName], card: Option[GiftCard]): Unit = {
     receiver = to
+    ready = to.isDefined || card.isDefined
     redrawTag()
     letters.write(card)
   }

@@ -4,7 +4,7 @@ import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
 import kevinlee.xmas.XmasGens
-import kevinlee.xmas.model.{Graphemes, Greeting}
+import kevinlee.xmas.model.{Graphemes, Greeting, Receiver}
 
 object MessageLayoutSpec extends Properties {
 
@@ -40,9 +40,10 @@ object MessageLayoutSpec extends Properties {
       card <- XmasGens.genCard.forAll
       lines = MessageLine.of(card).map(_.text)
     } yield {
-      val first = card.greeting match {
-        case Greeting.Dear => "Dear " + card.to.value + ","
-        case Greeting.NameOnly => card.to.value + ","
+      val first = card.to match {
+        case Some(Receiver(name, Greeting.Dear)) => "Dear " + name.value + ","
+        case Some(Receiver(name, Greeting.NameOnly)) => name.value + ","
+        case None => "Merry Christmas"
       }
       Result.all(List(lines.headOption ==== first.some, lines.lastOption ==== card.from.value.some))
     }

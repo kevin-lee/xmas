@@ -28,16 +28,18 @@ enum Route derives Eq, Show {
   * not send that part to the web host. People keep these links, so [[Route.parse]] must read each
   * link that [[Route.render]] ever made.
   *
-  * The code is Base64 (the kind for addresses) of a JSON list in UTF-8: `[from, to]`, or
-  * `[from, to, greeting]` when the greeting is not the default one.
+  * The code is Base64 (the kind for addresses) of a JSON list in UTF-8: `[from]` when there is no
+  * receiver, `[from, to]`, or `[from, to, greeting]` when the greeting is not the default one.
   */
 object Route {
 
   private val GiftPrefix: String = "#/m/"
 
   private def encoded(card: GiftCard): String = {
-    val greeting = Option.when(card.greeting =!= Greeting.Default)(card.greeting.code)
-    val json     = (List(card.from.value, card.to.value) ++ greeting.toList).asJson.noSpaces
+    val receiver = card.to.toList.flatMap { to =>
+      to.name.value :: Option.when(to.greeting =!= Greeting.Default)(to.greeting.code).toList
+    }
+    val json     = (card.from.value :: receiver).asJson.noSpaces
     Base64.getUrlEncoder.withoutPadding.encodeToString(json.getBytes(StandardCharsets.UTF_8))
   }
 
@@ -52,19 +54,25 @@ object Route {
         .toString
     ).toOption
 
+  private def receiver(name: String, greeting: Greeting): Option[Receiver] =
+    PersonName.fromInput(name).map(Receiver(_, greeting))
+
   private def decoded(code: String): Option[GiftCard] =
     for {
-      bytes                <- Try(Base64.getUrlDecoder.decode(code)).toOption
-      json                 <- strictUtf8(bytes)
-      parts                <- decode[List[String]](json).toOption
-      (from, to, greeting) <- parts match {
-                                case List(from, to) => (from, to, Greeting.Default).some
-                                case List(from, to, greeting) => Greeting.parse(greeting).map((from, to, _))
-                                case _ => none[(String, String, Greeting)]
-                              }
-      sender               <- PersonName.fromInput(from)
-      receiver             <- PersonName.fromInput(to)
-    } yield GiftCard(sender, receiver, greeting)
+      bytes <- Try(Base64.getUrlDecoder.decode(code)).toOption
+      json  <- strictUtf8(bytes)
+      parts <- decode[List[String]](json).toOption
+      card  <- parts match {
+                 case List(from) => PersonName.fromInput(from).map(GiftCard(_, none[Receiver]))
+                 case List(from, to) => cardOf(from, receiver(to, Greeting.Default))
+                 case List(from, to, greeting) => cardOf(from, Greeting.parse(greeting).flatMap(receiver(to, _)))
+                 case _ => none[GiftCard]
+               }
+    } yield card
+
+  /** The card for a link that has a receiver. When nobody can read the receiver, the link is broken. */
+  private def cardOf(from: String, to: Option[Receiver]): Option[GiftCard] =
+    (PersonName.fromInput(from), to).mapN((sender, receiver) => GiftCard(sender, receiver.some))
 
   def render(route: Route): String = route match {
     case Route.Home | Route.BrokenGift => "#/"

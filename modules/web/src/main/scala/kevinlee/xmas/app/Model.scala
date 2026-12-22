@@ -4,7 +4,7 @@ import cats.derived.*
 import cats.syntax.all.*
 import cats.{Eq, Show}
 import kevinlee.xmas.message.GiftBox
-import kevinlee.xmas.model.{GiftCard, Greeting, Motion, PersonName, Route}
+import kevinlee.xmas.model.{GiftCard, Greeting, Motion, PersonName, Receiver, Route}
 import kevinlee.xmas.music.{MusicPlayer, Track}
 import kevinlee.xmas.room.{RecordPlayerPanel, RoomLamps}
 
@@ -22,8 +22,8 @@ final case class GiftForm(from: String, to: String, greeting: Greeting, checked:
   def sender: Option[PersonName]   = GiftForm.nameOf(from)
   def receiver: Option[PersonName] = GiftForm.nameOf(to)
 
-  /** The card, when both names are there. */
-  def card: Option[GiftCard] = (sender, receiver).mapN(GiftCard(_, _, greeting))
+  /** The card, when the name of the sender is there. The receiver is optional. */
+  def card: Option[GiftCard] = sender.map(GiftCard(_, receiver.map(Receiver(_, greeting))))
 }
 
 object GiftForm {
@@ -35,7 +35,12 @@ object GiftForm {
   private def nameOf(typed: String): Option[PersonName] =
     PersonName.fromInput(typed.normalize(UnicodeNormalizationForm.NFC))
 
-  def of(card: GiftCard): GiftForm = GiftForm(card.from.value, card.to.value, card.greeting, checked = false)
+  def of(card: GiftCard): GiftForm = GiftForm(
+    card.from.value,
+    card.to.fold("")(_.name.value),
+    card.to.fold(Greeting.Default)(_.greeting),
+    checked = false,
+  )
 }
 
 /** The state of the button that copies the link. */
@@ -95,7 +100,7 @@ final case class Model(
 
   /** The name on the tag of the gift box. While the sender types, the tag shows the name so far. */
   def receiver: Option[PersonName] = page match {
-    case Page.Gift(card, _, _) => card.to.some
+    case Page.Gift(card, _, _) => card.to.map(_.name)
     case Page.Ask(_) | Page.Share(_) => form.receiver
   }
 

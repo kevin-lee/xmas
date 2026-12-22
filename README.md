@@ -2,9 +2,10 @@
 
 A site to send a Christmas message in a gift box: https://xmas.kevinly.dev
 
-1. The sender types the names (From and To), and selects how the message starts (`Dear Emma,` or `Emma,`).
+1. The sender types the names (From and To), and selects how the message starts (`Dear Emma,` or `Emma,`). The name in To is optional. Without it, the message starts with `Merry Christmas` and the gift box says `For you`.
 2. The site shows a link and its QR code.
 3. The link opens a living room at Christmas night. A click on the gift box with the name of the receiver opens it. The letters come out, float in the air and make the message. Another click puts the message back.
+4. `Send your own message` on the gift page opens the form, so that the receiver can send a message too.
 
 There is no backend. The names are in the part of the link after `#`, which the browser does not send to the server. Anyone who has the link can read the names.
 

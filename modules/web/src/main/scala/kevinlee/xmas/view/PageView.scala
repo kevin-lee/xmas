@@ -72,10 +72,10 @@ object PageView {
       ),
       field(
         Ids.To,
-        "To",
+        "To (optional)",
         "Their name",
         form.to,
-        Option.when(form.checked && form.receiver.isEmpty)("Enter the name of the person who gets the gift."),
+        none[String],
         Msg.ToTyped.apply,
       ),
       greetings(form),
@@ -107,28 +107,30 @@ object PageView {
     )
   }
 
-  /** The 2 ways to start the message, each with the real name. */
+  /** The 2 ways to start the message, each with the real name. With no name there is no choice. */
   private def greetings(form: GiftForm): Html[Msg] = {
-    val name = form.receiver.fold("name")(_.value)
-    fieldset(cls := "greet")(
-      List(legend(text("The message starts with"))) ++ Greeting.all.map { greeting =>
-        val radio = List[tyrian.Attr[Msg]](
-          attribute("type", "radio"),
-          attribute("name", "greeting"),
-          value := greeting.code,
-          checked(form.greeting === greeting),
-          onChange(_ => Msg.GreetingChosen(greeting)),
-        )
-        label(input(radio), span(text(greeting.line(name))))
-      }
-    )
+    val choices = form
+      .receiver
+      .fold(List(p(text("Merry Christmas"))))(name =>
+        Greeting.all.map { greeting =>
+          val radio = List[tyrian.Attr[Msg]](
+            attribute("type", "radio"),
+            attribute("name", "greeting"),
+            value := greeting.code,
+            checked(form.greeting === greeting),
+            onChange(_ => Msg.GreetingChosen(greeting)),
+          )
+          label(input(radio), span(text(greeting.line(name.value))))
+        }
+      )
+    fieldset(cls := "greet")(legend(text("The message starts with")) :: choices)
   }
 
   // --- the link ---------------------------------------------------------------------------------------
 
   private def share(link: SharedLink, canShare: Boolean): Html[Msg] =
     section(cls := "card", attribute("aria-labelledby", Ids.ShareTitle))(
-      h1(id := Ids.ShareTitle, attribute("tabindex", "-1"))(text("The gift for " + link.card.to.value + " is ready")),
+      h1(id := Ids.ShareTitle, attribute("tabindex", "-1"))(text(Texts.ready(link.card))),
       p(cls := "lead")(text("Send the link, or let them scan the code.")),
       link
         .qr
@@ -165,24 +167,23 @@ object PageView {
     val lines = MessageLine.of(card).map(_.text)
     val done  = box.isOpen && settled
     div(cls := "gift")(
-      PlayerView.view(model).toList ++ List[Html[Msg]](
-        // The letters are pictures in the 3D room, so a screen reader gets the message from here. With
-        // no 3D room, this text is the page.
-        div(cls := (if (flat) "card letter" else "sr"), attribute("aria-live", "polite"))(
-          if (done) lines.map(line => p(text(line)))
-          else if (flat) List(h1(text("A gift for " + card.to.value)))
-          else Nil
-        ),
-        tag("nav")(cls := "bar")(
-          List(
+      tag("nav")(cls := "menu", attribute("aria-label", "Menu"))(
+        button(attribute("type", "button"), onClick(Msg.SendYourOwn))(text("Send your own message"))
+      ) ::
+        PlayerView.view(model).toList ++ List[Html[Msg]](
+          // The letters are pictures in the 3D room, so a screen reader gets the message from here. With
+          // no 3D room, this text is the page.
+          div(cls := (if (flat) "card letter" else "sr"), attribute("aria-live", "polite"))(
+            if (done) lines.map(line => p(text(line)))
+            else if (flat) List(h1(text(Texts.giftFor(card))))
+            else Nil
+          ),
+          tag("nav")(cls := "bar")(
             button(attribute("type", "button"), onClick(Msg.ToggleGift))(
               text(if (box.isOpen) "Put the message back" else "Open the gift")
             )
-          ) ++ Option
-            .when(done)(button(attribute("type", "button"), onClick(Msg.SendYourOwn))(text("Send your own")))
-            .toList
-        ),
-      )
+          ),
+        )
     )
   }
 }

@@ -37,5 +37,10 @@ object Greeting {
   def parse(code: String): Option[Greeting] = all.find(_.code === code)
 }
 
-/** A message in a gift box: who sends it, who gets it, and how it starts. */
-final case class GiftCard(from: PersonName, to: PersonName, greeting: Greeting) derives Eq, Show
+/** The person who gets the gift, and how the message to them starts. */
+final case class Receiver(name: PersonName, greeting: Greeting) derives Eq, Show
+
+/** A message in a gift box: who sends it, and who gets it. With no receiver, the message is for
+  * anyone, and it has no greeting.
+  */
+final case class GiftCard(from: PersonName, to: Option[Receiver]) derives Eq, Show
