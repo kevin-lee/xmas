@@ -7,6 +7,7 @@ import kevinlee.xmas.message.GiftBox
 import kevinlee.xmas.model.{GiftCard, Greeting, Motion, PersonName, Receiver, Route}
 import kevinlee.xmas.music.{MusicPlayer, PlayMode, Track}
 import kevinlee.xmas.room.{RecordPlayerPanel, RoomLamp}
+import kevinlee.xmas.site.TrackedPage
 import kevinlee.xmas.view.{Ids, Texts}
 
 object UpdateSpec extends Properties {
@@ -32,6 +33,10 @@ object UpdateSpec extends Properties {
     example("a click on a lamp turns it and keeps the choice", lamp),
     example("Send your own starts with an empty form", sendYourOwn),
     example("a refused clipboard selects the link, and the button gets its text back", copyLink),
+    example("the start sends 1 page view, and the first address from the router sends no other one", firstPageView),
+    example("each move to another page sends 1 page view", pageViews),
+    property("no page view has a name or the code of a gift, and no title before the first one", privatePageViews),
+    example("the title of the browser gets the name after the Google tag is ready", titleGetsName),
   )
 
   private val base: String = "https://xmas.kevinly.dev/"
@@ -117,7 +122,7 @@ object UpdateSpec extends Properties {
         linkOf(model).map(_.url) ==== (base + Route.render(Route.Gift(generic))).some,
         Result.assert(asked.contains(Effect.WriteGift(none, none))),
         Result.assert(opened._2.contains(Effect.WriteGift(none, generic.some))),
-        Update.titleOf(opened._1.page) ==== "A gift for you",
+        Update.titleOf(opened._1) ==== "A Xmas message for you",
         Texts.christmasGiftFor(generic) ==== "A Christmas gift for you",
         Texts.christmasGiftFor(card) ==== "A Christmas gift for Emma",
         Texts.ready(generic) ==== "Your gift is ready",
@@ -153,7 +158,7 @@ object UpdateSpec extends Properties {
         effects(shared, Msg.VisitGift) ==== List(Effect.Go(Route.Gift(card))),
         model.page ==== Page.Gift(card, GiftBox.Closed, settled = true),
         Result.assert(asked.contains(Effect.WriteGift(card.to.map(_.name), card.some))),
-        Result.assert(asked.contains(Effect.SetTitle("A gift for Emma"))),
+        Result.assert(asked.contains(Effect.SetTitle("A Xmas message for you"))),
       )
     )
   }
@@ -312,4 +317,92 @@ object UpdateSpec extends Properties {
       effects(shared, Msg.LinkCopied(LinkCopy.Ready)) ==== Nil,
     )
   )
+
+  private def viewsIn(effects: List[Effect]): List[TrackedPage] =
+    effects.collect { case Effect.TrackPageView(_, page) => page }
+
+  def firstPageView: Result = {
+    val broken = Model.initial(base, Route.BrokenGift)
+    Result.all(
+      List(
+        Update.start(home) ==== List(Effect.TrackPageView(base, TrackedPage.Form)),
+        Update.start(gift) ==== List(Effect.TrackPageView(base, TrackedPage.Gift)),
+        Update.start(broken) ==== List(Effect.TrackPageView(base, TrackedPage.BrokenLink)),
+        // Tyrian sends the first address through the router too.
+        viewsIn(effects(home, Msg.RouteChanged(Route.Home), Msg.RoomMounted)) ==== Nil,
+        viewsIn(effects(gift, Msg.RouteChanged(Route.Gift(card)), Msg.RoomMounted)) ==== Nil,
+      )
+    )
+  }
+
+  def pageViews: Result = {
+    val other = card.copy(to = none[Receiver])
+    Result.all(
+      List(
+        // Typing and the QR code change the state, not the page.
+        viewsIn(effects(home, Msg.FromTyped("Kevin"), Msg.ToTyped("Emma"))) ==== Nil,
+        viewsIn(effects(home, Msg.WrapGift)) ==== Nil,
+        effects(home, Msg.FromTyped("Kevin"), Msg.WrapGift).filter(effect => viewsIn(List(effect)).nonEmpty) ====
+          List(Effect.TrackPageView(base, TrackedPage.Link)),
+        viewsIn(effects(shared, Msg.QrDrawn(linkOf(shared).fold("")(_.url), "qr"), Msg.CopyLink)) ==== Nil,
+        viewsIn(effects(shared, Msg.VisitGift, Msg.RouteChanged(Route.Gift(card)), Msg.RouteChanged(Route.Home))) ====
+          List(TrackedPage.Gift, TrackedPage.Link),
+        viewsIn(effects(shared, Msg.ChangeNames)) ==== List(TrackedPage.Form),
+        viewsIn(effects(gift, Msg.ToggleGift, Msg.LettersSettled(GiftBox.Open), Msg.ToggleGift)) ==== Nil,
+        viewsIn(effects(gift, Msg.RouteChanged(Route.Gift(other)))) ==== List(TrackedPage.Gift),
+        viewsIn(effects(gift, Msg.SendYourOwn, Msg.RouteChanged(Route.Home))) ==== List(TrackedPage.Form),
+        viewsIn(effects(home, Msg.RouteChanged(Route.BrokenGift), Msg.RouteChanged(Route.Home))) ====
+          List(TrackedPage.BrokenLink, TrackedPage.Form),
+      )
+    )
+  }
+
+  def titleGetsName: Result = {
+    val sent   = after(gift, Msg.PageViewSent)
+    val nobody = Model.initial(base, Route.Gift(card.copy(to = none[Receiver])))
+    val other  = Route.Gift(card.copy(to = Receiver(PersonName.unsafeFrom("Noah"), Greeting.Dear).some))
+    Result.all(
+      List(
+        Update.titleOf(gift) ==== "A Xmas message for you",
+        effects(gift, Msg.PageViewSent) ==== List(Effect.SetTitle("A Xmas message for Emma")),
+        effects(nobody, Msg.PageViewSent) ==== List(Effect.SetTitle("A Xmas message for you")),
+        effects(home, Msg.PageViewSent) ==== List(Effect.SetTitle("Send a Christmas message")),
+        // The later page views change nothing.
+        effects(sent, Msg.PageViewSent) ==== Nil,
+        Result.assert(effects(sent, Msg.RoomMounted).contains(Effect.SetTitle("A Xmas message for Emma"))),
+        Result.assert(effects(sent, Msg.RouteChanged(other)).contains(Effect.SetTitle("A Xmas message for Noah"))),
+        Update.titleOf(after(sent, Msg.RouteChanged(Route.Home))) ==== "Send a Christmas message",
+      )
+    )
+  }
+
+  def privatePageViews: Property =
+    for {
+      from <- genName.forAll
+      to   <- genName.forAll
+    } yield {
+      val secret    = GiftCard(PersonName.unsafeFrom(from), Receiver(PersonName.unsafeFrom(to), Greeting.Dear).some)
+      val route     = Route.Gift(secret)
+      val asked     =
+        Update.start(Model.initial(base, route)) ++
+          effects(home, Msg.FromTyped(from), Msg.ToTyped(to), Msg.WrapGift, Msg.VisitGift, Msg.RouteChanged(route))
+      val later     = effects(
+        Model.initial(base, route),
+        Msg.PageViewSent,
+        Msg.RouteChanged(Route.Home),
+        Msg.RouteChanged(route),
+      )
+      // The Google tag sends the title of the browser by itself when it starts.
+      val titles    = asked.collect { case Effect.SetTitle(title) => title }
+      val sent      = (asked ++ later).collect {
+        case Effect.TrackPageView(address, page) => page.address(address) + " " + page.title
+      }
+      val forbidden = List(from, to, Route.render(route).stripPrefix("#/m/"), "#")
+      Result.all(
+        (sent.length ==== 5) :: Result.assert(titles.nonEmpty) ::
+          (sent ++ titles).flatMap(text =>
+            forbidden.map(part => Result.assert(!text.contains(part)).log(text + " has " + part))
+          )
+      )
+    }
 }

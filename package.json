@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "predev": "sbt gen/run",
     "dev": "vite",
+    "prebuild": "sbt gen/run",
     "build": "vite build",
     "preview": "vite preview"
   },

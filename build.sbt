@@ -36,6 +36,8 @@ lazy val web = project
   .dependsOn(core.js)
   .settings(
     name := "web",
+    // `derives` in `Effect` inlines one step for each case, and the default limit of 32 is not sufficient.
+    scalacOptions += "-Xmax-inlines:64",
     scalaJSUseMainModuleInitializer := true,
     Compile / mainClass := Some("kevinlee.xmas.Main"),
     // The tests run in Node.js with no page. They do not start the application, so the test
@@ -59,10 +61,24 @@ lazy val web = project
     testFrameworks += TestFramework("hedgehog.sbt.Framework"),
   )
 
+/* Writes `index.html` on the JVM, with the Google tag when `GA_TRACKING_ID` is set (see `GenerateSite`). */
+lazy val gen = project
+  .in(file("modules/gen"))
+  .dependsOn(core.jvm)
+  .settings(
+    name := "gen",
+    libraryDependencies ++= libs.tyrianTags.value :: testDeps.value,
+    testFrameworks += TestFramework("hedgehog.sbt.Framework"),
+    Compile / mainClass := Some("kevinlee.xmas.gen.GenerateSite"),
+    // `gen/run` runs in its own JVM, in the root folder of the repository, so it writes `index.html` there.
+    Compile / run / fork := true,
+    Compile / run / baseDirectory := (ThisBuild / baseDirectory).value,
+  )
+
 lazy val root = project
   .in(file("."))
   .enablePlugins(GitHubPagesPlugin)
-  .aggregate(core.jvm, core.js, web)
+  .aggregate(core.jvm, core.js, web, gen)
   .settings(
     name := props.RepoName,
     gitHubPagesOrgName := props.GitHubUsername,

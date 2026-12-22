@@ -48,6 +48,9 @@ object ProjectInfo {
 
     lazy val tyrianIo   = Def.setting("io.indigoengine" %%% "tyrian-io" % props.TyrianVersion)
 
+    /* The HTML tags of Tyrian. On the JVM, `gen` renders `index.html` with them. */
+    lazy val tyrianTags = Def.setting("io.indigoengine" %%% "tyrian-tags" % props.TyrianVersion)
+
     lazy val scalaJsDom = Def.setting("org.scala-js" %%% "scalajs-dom" % props.ScalaJsDomVersion)
 
     object tests {

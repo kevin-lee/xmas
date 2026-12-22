@@ -31,11 +31,11 @@ jobs:
       - name: Check the format and the lint rules
         run: sbt scalafmtCheckAll "scalafixAll --check"
 
-      - name: Run tests (core JVM + JS, web)
+      - name: Run tests (core JVM + JS, web, gen)
         run: sbt test
 
       - name: Test the deploy scripts
         run: bash scripts/retry-test.sh
 
-      - name: Build site (Scala.js fullLinkJS + Vite)
+      - name: Build site (sbt gen/run, Scala.js fullLinkJS + Vite)
         run: npm run build

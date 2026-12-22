@@ -16,9 +16,17 @@ object Texts {
   val MusicUnfold: String   = "Show the music player"
   val MusicFold: String     = "Fold the music player"
 
-  private def receiverOf(card: GiftCard): String = card.to.fold("you")(_.name.value)
+  private val Anyone: String = "you"
 
-  /** The title of the gift page. */
+  private def receiverOf(card: GiftCard): String = card.to.fold(Anyone)(_.name.value)
+
+  /** The title of the browser tab of a gift, with no name. */
+  val XmasMessage: String = "A Xmas message for " + Anyone
+
+  /** The title of the browser tab of a gift, with the name of the receiver. */
+  def xmasMessageFor(card: GiftCard): String = "A Xmas message for " + receiverOf(card)
+
+  /** The heading of the gift page. */
   def giftFor(card: GiftCard): String = "A gift for " + receiverOf(card)
 
   /** The title of the link in the share sheet of the device. */

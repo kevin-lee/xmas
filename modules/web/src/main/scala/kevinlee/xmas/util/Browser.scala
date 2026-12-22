@@ -1,8 +1,11 @@
 package kevinlee.xmas.util
 
+import cats.data.NonEmptyList
 import cats.effect.IO
+import cats.syntax.all.*
 import kevinlee.xmas.app.{Capabilities, LinkCopy}
 import kevinlee.xmas.model.Motion
+import kevinlee.xmas.site.{Site, TrackedPage}
 import org.scalajs.dom
 
 import scala.concurrent.duration.*
@@ -37,6 +40,41 @@ object Browser {
   val smallPage: IO[Boolean] = IO(matches("(max-width: 760px), (max-height: 560px)"))
 
   def setTitle(title: String): IO[Unit] = IO { dom.document.title = title }
+
+  /** Sends a page view to Google Analytics. `index.html` defines `gtag` only when the site is built with Measurement
+    * IDs, so with no `gtag` this does nothing.
+    *
+    * It ends when the Google tag of each ID is ready. When something blocks a Google tag, it never ends.
+    */
+  def trackPageView(base: String, page: TrackedPage): IO[Unit] =
+    IO.async_(done => sendPageView(base, page)(() => done(().asRight)))
+
+  /** The work of [[trackPageView]], with no `IO`, so that a test can run it. It calls `done` at the end. */
+  private[util] def sendPageView(base: String, page: TrackedPage)(done: () => Unit): Unit = {
+    val gtag = js.Dynamic.global.globalThis.gtag
+    if (js.typeOf(gtag) === "function") {
+      val view = js.Dynamic.literal(page_location = page.address(base), page_title = page.title)
+      // The Google tag also sends events by itself, for example a scroll. With `set`, they do not have the real address.
+      val _    = gtag("set", view)
+      val _    = gtag("event", "page_view", view)
+      NonEmptyList.fromList(measurementIds).foreach(whenReady(_)(done))
+    } else done()
+  }
+
+  private def measurementIds: List[String] =
+    (js.Dynamic.global.globalThis.selectDynamic(Site.MeasurementIds): Any) match {
+      case ids: js.Array[?] => ids.toList.map(_.toString)
+      case _ => Nil
+    }
+
+  /** Calls `done` after the Google tag of each ID started. Each ID has its own script, and each script sends the title of
+    * the browser tab when it starts. The `event_callback` of an event does not wait for the script of the second ID, but
+    * the answer to `get` does.
+    */
+  private def whenReady(ids: NonEmptyList[String])(done: () => Unit): Unit = {
+    val next: js.Function1[js.Any, Unit] = _ => NonEmptyList.fromList(ids.tail).fold(done())(whenReady(_)(done))
+    val _                                = js.Dynamic.global.globalThis.gtag("get", ids.head, "client_id", next)
+  }
 
   /** Waits for an element, up to 5 seconds. */
   def awaitElement(id: String): IO[dom.Element] = {

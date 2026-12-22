@@ -5,6 +5,7 @@ import kevinlee.xmas.message.GiftBox
 import kevinlee.xmas.model.{GiftCard, Route}
 import kevinlee.xmas.music.MusicPlayer
 import kevinlee.xmas.room.RecordPlayerPanel
+import kevinlee.xmas.site.{Site, TrackedPage}
 import kevinlee.xmas.view.{Ids, Texts}
 
 /** The decisions of the application, as pure functions. */
@@ -14,17 +15,38 @@ object Update {
 
   private def only(model: Model): Result = (model, Nil)
 
-  /** The title of the page in the browser. */
-  def titleOf(page: Page): String = page match {
-    case Page.Gift(card, _, _) => Texts.giftFor(card)
-    case Page.Ask(_) | Page.Share(_) => "Send a Christmas message"
+  /** The title of the browser tab. The Google tag sends it by itself when it starts, before it reads any command of the
+    * page. So the title has no name until [[Msg.PageViewSent]]. After that, the tag sends the title of [[TrackedPage]].
+    */
+  def titleOf(model: Model): String = model.page match {
+    case Page.Gift(card, _, _) => if (model.titleHasName) Texts.xmasMessageFor(card) else Texts.XmasMessage
+    case Page.Ask(_) | Page.Share(_) => Site.Title
   }
+
+  /** The page for Google Analytics, with no names. */
+  def trackedPageOf(page: Page): TrackedPage = page match {
+    case Page.Ask(false) => TrackedPage.Form
+    case Page.Ask(true) => TrackedPage.BrokenLink
+    case Page.Share(_) => TrackedPage.Link
+    case Page.Gift(_, _, _) => TrackedPage.Gift
+  }
+
+  private def pageView(model: Model): Effect = Effect.TrackPageView(model.base, trackedPageOf(model.page))
+
+  /** Whether both are the same page for the visitor. The QR code of a link or an open box does not make a new page. */
+  private def samePage(before: Page, now: Page): Boolean = (before, now) match {
+    case (Page.Gift(old, _, _), Page.Gift(card, _, _)) => old === card
+    case _ => trackedPageOf(before) === trackedPageOf(now)
+  }
+
+  /** What the application does once, when it starts. */
+  def start(model: Model): List[Effect] = List(pageView(model))
 
   private def linkOf(model: Model, card: GiftCard): String = model.base + Route.render(Route.Gift(card))
 
   /** What the scene and the music need for the page of now. */
   private def pageEffects(model: Model): List[Effect] = List(
-    Effect.SetTitle(titleOf(model.page)),
+    Effect.SetTitle(titleOf(model)),
     Effect.ResetGift,
     Effect.WriteGift(model.receiver, model.giftCard),
     Effect.Play(model.wantedTrack),
@@ -87,13 +109,21 @@ object Update {
       (model.copy(form = model.form.copy(checked = true)), List(Effect.Focus(Ids.From)))
   }
 
-  def apply(model: Model, msg: Msg): Result = msg match {
+  /** The next model and the effects. A move to another page also sends a page view. The first address comes through
+    * the router too, but it is the page of the first model, so only [[start]] sends its page view.
+    */
+  def apply(model: Model, msg: Msg): Result = {
+    val (next, effects) = decide(model, msg)
+    (next, if (samePage(model.page, next.page)) effects else effects :+ pageView(next))
+  }
+
+  private def decide(model: Model, msg: Msg): Result = msg match {
     case Msg.NoOp => only(model)
 
     case Msg.CapabilitiesDetected(capabilities) =>
       val updated = model.copy(capabilities = capabilities.some)
       if (capabilities.webgl) (updated, List(Effect.MountRoom(capabilities)))
-      else (updated.copy(room = RoomState.Missing), List(Effect.SetTitle(titleOf(updated.page))))
+      else (updated.copy(room = RoomState.Missing), List(Effect.SetTitle(titleOf(updated))))
 
     case Msg.RoomMounted =>
       val updated = model.copy(room = RoomState.Ready)
@@ -103,6 +133,10 @@ object Update {
 
     case Msg.RouteChanged(route) =>
       openRoute(model, route)
+
+    case Msg.PageViewSent =>
+      val updated = model.copy(titleHasName = true)
+      if (model.titleHasName) only(model) else (updated, List(Effect.SetTitle(titleOf(updated))))
 
     case Msg.FromTyped(text) => withForm(model, model.form.copy(from = text))
     case Msg.ToTyped(text) => withForm(model, model.form.copy(to = text))
