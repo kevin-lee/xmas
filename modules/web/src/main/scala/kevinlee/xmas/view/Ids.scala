@@ -1,0 +1,18 @@
+package kevinlee.xmas.view
+
+/** The ids of the elements that the application finds by id. */
+object Ids {
+
+  /** The element that holds the canvas of the 3D room. */
+  val Room: String = "room"
+
+  val From: String       = "gift-from"
+  val To: String         = "gift-to"
+  val ShareTitle: String = "share-title"
+  val ShareUrl: String   = "share-url"
+
+  /** The music player: the record button that opens it, the key that collapses it, and its body. */
+  val PlayerTab: String  = "player-tab"
+  val PlayerFold: String = "player-fold"
+  val PlayerBody: String = "player-body"
+}

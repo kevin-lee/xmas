@@ -1,0 +1,511 @@
+/* The music player: a turntable, as in the room. */
+
+/* ---- the music player: the turntable of the room ----------------------------------------------- */
+
+.ct {
+  position: absolute;
+  top: calc(var(--header-height) + 12px);
+  right: 12px;
+  z-index: 30;
+}
+
+.ct-body {
+  position: relative;
+  width: 384px;
+  display: grid;
+  grid-template-columns: 148px 1fr;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #2a1408;
+  border-radius: 12px;
+  background: linear-gradient(175deg, #7a4a2a 0%, #5a3420 55%, #46271a 100%);
+  box-shadow:
+    0 2px 0 rgba(255, 220, 170, 0.25) inset,
+    0 16px 40px rgba(0, 0, 0, 0.55);
+}
+
+/* The grain of the walnut. */
+.ct-body::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  pointer-events: none;
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+  background: repeating-linear-gradient(
+    92deg,
+    rgba(0, 0, 0, 0.5) 0 2px,
+    transparent 2px 7px,
+    rgba(255, 255, 255, 0.25) 7px 8px,
+    transparent 8px 15px
+  );
+}
+
+.ct-deck {
+  position: relative;
+  width: 148px;
+  height: 148px;
+  border-radius: 8px;
+  background: linear-gradient(160deg, #2a2623, #171412);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.12) inset,
+    0 3px 8px rgba(0, 0, 0, 0.5);
+}
+
+.ct-platter {
+  position: absolute;
+  left: 10px;
+  top: 14px;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #d8d8dc 0 3%, #2a2a2c 3.5% 5%, transparent 5.5%),
+    repeating-radial-gradient(circle, #8f8f94 0 3px, #a6a6ab 3px 6px);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.6);
+}
+
+.ct-record {
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #d8d8dc 0 3.5%, transparent 4%),
+    radial-gradient(circle, #f0d9a0 0 13%, #b3121d 13.5% 30%, transparent 30.5%),
+    conic-gradient(
+      from 20deg,
+      rgba(255, 255, 255, 0.16),
+      transparent 12%,
+      transparent 46%,
+      rgba(255, 255, 255, 0.14) 52%,
+      transparent 62%,
+      transparent 96%,
+      rgba(255, 255, 255, 0.16)
+    ),
+    repeating-radial-gradient(circle, #0c0c0d 0 1.1px, #1c1c1e 1.1px 2.2px);
+}
+
+/* The record is a link to the page of the playlist. */
+a.ct-record {
+  cursor: pointer;
+  transition: box-shadow 0.15s ease;
+}
+
+a.ct-record:hover {
+  box-shadow: 0 0 0 2px var(--x-gold), 0 0 14px rgba(233, 196, 106, 0.55);
+}
+
+.ct.empty .ct-record {
+  display: none;
+}
+
+.ct.moving .ct-record {
+  animation: ct-spin 1.8s linear infinite;
+}
+
+@keyframes ct-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* The tonearm turns about its pivot at the top right. */
+.ct-arm {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  width: 44px;
+  height: 118px;
+  transform-origin: 30px 16px;
+  transform: rotate(-4deg);
+  transition: transform 0.9s ease;
+  /* The tonearm is on the record while the music plays, and a click on it goes to the record. */
+  pointer-events: none;
+}
+
+.ct.playing .ct-arm {
+  transform: rotate(21deg);
+}
+
+.ct-arm-pivot {
+  position: absolute;
+  left: 18px;
+  top: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #d8d8dc 0 48%, #8a8a8e 50%);
+}
+
+.ct-arm-pivot::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: -4px;
+  width: 8px;
+  height: 10px;
+  border-radius: 2px;
+  background: #5a5a5e;
+}
+
+.ct-arm-tube {
+  position: absolute;
+  left: 28px;
+  top: 16px;
+  width: 4px;
+  height: 81px;
+  border-radius: 2px;
+  background: #d8d8dc;
+  transform-origin: 2px 0;
+  transform: rotate(5.7deg);
+}
+
+.ct-arm-head {
+  position: absolute;
+  left: 13px;
+  top: 92px;
+  width: 16px;
+  height: 22px;
+  border-radius: 3px;
+  background: #1c1a18;
+  transform: rotate(8deg);
+}
+
+.ct-lamp {
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff5030;
+  box-shadow: 0 0 8px #ff5030;
+}
+
+.ct.playing .ct-lamp {
+  background: #6aff7a;
+  box-shadow: 0 0 8px #6aff7a;
+}
+
+.ct-side {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+/* The record sleeve: a red and gold band at the top of cream paper. */
+.ct-sleeve {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 15px 11px 8px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, var(--x-red) 0 6px, var(--x-gold) 6px 9px, var(--x-paper) 9px);
+  color: var(--x-ink);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+}
+
+.ct-title {
+  font: 400 21px/1.05 var(--x-hand);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Gochi Hand has no Korean letters, so a Korean title uses Gaegu, which has wider letters. */
+.ct-album {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: #7a5a3a;
+}
+
+.ct-album-name {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: inherit;
+}
+
+.ct-title.link {
+  color: inherit;
+}
+
+.ct-title.link:hover,
+.ct-album-name.link:hover {
+  color: var(--x-red);
+}
+
+.ct-count {
+  flex: none;
+}
+
+/* The place in the track: a thin bar that the visitor can move. */
+.ct-seek {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 16px;
+  margin-top: auto;
+  background: transparent;
+  cursor: pointer;
+}
+
+.ct-seek::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--x-red) var(--progress, 0%), #d9c8a4 var(--progress, 0%));
+}
+
+.ct-seek::-moz-range-track {
+  height: 5px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--x-red) var(--progress, 0%), #d9c8a4 var(--progress, 0%));
+}
+
+.ct-seek::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 11px;
+  height: 11px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: var(--x-red);
+}
+
+.ct-seek::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--x-red);
+}
+
+.ct-seek:disabled {
+  cursor: default;
+}
+
+.ct-seek:disabled::-webkit-slider-thumb {
+  visibility: hidden;
+}
+
+.ct-seek:disabled::-moz-range-thumb {
+  visibility: hidden;
+}
+
+.ct-times {
+  display: flex;
+  justify-content: space-between;
+  font: 500 10.5px var(--font-mono);
+  color: #7a5a3a;
+}
+
+.ct-keys {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.ct-key {
+  height: 34px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #2a1a08;
+  background: linear-gradient(#f6e6c0, #d9bf8a);
+  box-shadow:
+    0 2px 0 #2a1408,
+    0 1px 0 #fff8e4 inset;
+}
+
+.ct-key:hover {
+  filter: brightness(1.06);
+}
+
+.ct-key:active {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 #2a1408;
+}
+
+.ct-key.off,
+.ct-key.off:hover {
+  opacity: 0.45;
+  filter: none;
+  cursor: not-allowed;
+}
+
+.ct-key.off:active {
+  transform: none;
+  box-shadow:
+    0 2px 0 #2a1408,
+    0 1px 0 #fff8e4 inset;
+}
+
+.ct-fold {
+  background: linear-gradient(#ffcf7a, #e9a645);
+}
+
+/* The button of the collapsed player: a small record. It glows with a slow pulse, so that the
+   visitor finds it. With reduced motion the glow stays and does not pulse. */
+.ct-tab {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  border: 2px solid #ffc46a;
+  border-radius: 50%;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: #0c0c0d;
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.5),
+    0 0 16px 4px rgba(255, 196, 106, 0.8);
+  animation: ct-tab-glow 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes ct-tab-glow {
+  from {
+    box-shadow:
+      0 8px 22px rgba(0, 0, 0, 0.5),
+      0 0 9px 2px rgba(255, 196, 106, 0.55);
+  }
+  to {
+    box-shadow:
+      0 8px 22px rgba(0, 0, 0, 0.5),
+      0 0 26px 8px rgba(255, 196, 106, 1);
+  }
+}
+
+.ct-tab:hover,
+.ct-tab:focus-visible {
+  animation: none;
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.5),
+    0 0 28px 9px rgba(255, 196, 106, 1);
+}
+
+/* The grooves of the record, with 2 soft lines of light that show that the record turns. */
+.ct-tab::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    conic-gradient(
+      from 20deg,
+      rgba(255, 255, 255, 0.2),
+      transparent 12%,
+      transparent 46%,
+      rgba(255, 255, 255, 0.18) 52%,
+      transparent 62%,
+      transparent 96%,
+      rgba(255, 255, 255, 0.2)
+    ),
+    repeating-radial-gradient(circle, #0c0c0d 0 1.2px, #232326 1.2px 2.4px);
+}
+
+/* The label of the record. */
+.ct-tab::after {
+  content: "";
+  position: relative;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #d8d8dc 0 18%, #b3121d 20%);
+}
+
+/* The record turns while the music plays. The button itself does not turn. */
+.ct.moving .ct-tab::before {
+  animation: ct-spin 1.8s linear infinite;
+}
+
+.ct.collapsed .ct-body {
+  display: none;
+}
+
+.ct.collapsed .ct-tab {
+  display: flex;
+}
+
+/* An icon is a mask, so it takes the colour of the text. */
+.k-icon {
+  display: inline-block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+.k-icon-play {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='black'%3E%3Cpath d='M4 2v12l10-6z'/%3E%3C/svg%3E");
+}
+
+.k-icon-pause {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='black'%3E%3Cpath d='M3 2h4v12H3zM9 2h4v12H9z'/%3E%3C/svg%3E");
+}
+
+.k-icon-prev {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='black'%3E%3Cpath d='M2 2h2v12H2zM14 2v12L5 8z'/%3E%3C/svg%3E");
+}
+
+.k-icon-next {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='black'%3E%3Cpath d='M12 2h2v12h-2zM2 2v12l9-6z'/%3E%3C/svg%3E");
+}
+
+.k-icon-shuffle {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M1 4h3l7 8h3M1 12h3l2-2.3M9 6.3L11 4h3M12 2l2 2-2 2M12 10l2 2-2 2'/%3E%3C/svg%3E");
+}
+
+.k-icon-in-order {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M2 8V5h10M10 3l2 2-2 2M14 8v3H4M6 13l-2-2 2-2'/%3E%3C/svg%3E");
+}
+
+.k-icon-stow {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M4 3l5 5-5 5M13 3v10'/%3E%3C/svg%3E");
+}
+
+/* ---- a small page, such as a phone ------------------------------------------------------------- */
+
+/* With no choice of the visitor, the player is collapsed. `Browser.smallPage` has the same query. */
+@media (max-width: 760px), (max-height: 560px) {
+  .ct.auto .ct-body {
+    display: none;
+  }
+
+  .ct.auto .ct-tab {
+    display: flex;
+  }
+}
+
+@media (max-width: 760px) {
+  .ct-body {
+    width: min(340px, calc(100vw - 24px));
+    grid-template-columns: 120px 1fr;
+  }
+
+  .ct-deck {
+    width: 120px;
+    height: 120px;
+  }
+
+  .ct-platter {
+    left: 6px;
+    top: 10px;
+    width: 100px;
+    height: 100px;
+  }
+
+  .ct-arm {
+    scale: 0.82;
+  }
+}

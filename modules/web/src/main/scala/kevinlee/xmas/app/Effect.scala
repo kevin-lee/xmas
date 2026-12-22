@@ -1,0 +1,43 @@
+package kevinlee.xmas.app
+
+import cats.derived.*
+import cats.{Eq, Show}
+import kevinlee.xmas.message.GiftBox
+import kevinlee.xmas.model.{GiftCard, PersonName, Route}
+import kevinlee.xmas.music.{PlayMode, Track}
+import kevinlee.xmas.room.{DeskLamp, RoomLamp, RoomLamps}
+
+/** What the application asks the browser to do, as data. [[Update]] gives these values, and `Main`
+  * runs them. So the tests of [[Update]] need no browser.
+  */
+enum Effect derives Eq, Show {
+  case MountRoom(capabilities: Capabilities)
+  case Go(route: Route)
+  case SetTitle(title: String)
+  case Focus(id: String)
+
+  // the scene
+  case WriteGift(to: Option[PersonName], card: Option[GiftCard])
+  case TurnGift(box: GiftBox)
+  case ResetGift
+  case TurnCamera(steps: Int)
+  case SetLamps(lamps: RoomLamps)
+  case RestoreLamps(lamps: RoomLamps)
+  case StoreLamp(lamp: RoomLamp, switch: DeskLamp)
+
+  // the link
+  case DrawQr(url: String)
+  case SaveQr(url: String)
+  case CopyLink(url: String)
+  case ResetCopy
+  case ShareLink(card: GiftCard, url: String)
+
+  // the music
+  case Play(track: Option[Track])
+  case StorePlaying(playing: Boolean)
+  case StoreMode(mode: PlayMode)
+  case RollTrack
+  case AskPosition
+  case Seek(seconds: Double)
+  case AskSmallPage
+}

@@ -1,0 +1,188 @@
+package kevinlee.xmas.view
+
+import cats.syntax.all.*
+import kevinlee.xmas.app.*
+import kevinlee.xmas.message.{GiftBox, MessageLine}
+import kevinlee.xmas.model.{GiftCard, Greeting}
+import org.scalajs.dom
+import tyrian.Html
+import tyrian.Html.*
+
+/** The pages of the site over the 3D room: the form, the link to share, and the gift. */
+object PageView {
+
+  def view(model: Model): Html[Msg] = {
+    val flat = model.room === RoomState.Missing
+    div(cls := (if (flat) "app flat" else "app"))(
+      // The room stays while the pages change, so it has a stable key.
+      (if (flat) tyrian.Empty
+       else
+         div(
+           id := Ids.Room,
+           attribute("role", "img"),
+           attribute(
+             "aria-label",
+             "A living room at Christmas night, with a tree in the middle and a big gift box in front of it",
+           ),
+         )().setKey("room")),
+      loading(model).setKey("loading"),
+      (model.page match {
+        case Page.Ask(broken) => ask(model.form, broken).setKey("ask")
+        case Page.Share(link) => share(link, model.capabilities.exists(_.canShare)).setKey("share")
+        case Page.Gift(card, box, settled) => gift(model, card, box, settled, flat).setKey("gift")
+      }),
+    )
+  }
+
+  private def loading(model: Model): Html[Msg] = {
+    val state = model.room match {
+      case RoomState.Loading => "wait"
+      case RoomState.Ready | RoomState.Missing => "wait gone"
+    }
+    div(cls := state, attribute("role", "status"))(
+      if (model.room === RoomState.Loading) text("Lighting the tree…") else text("")
+    )
+  }
+
+  // --- the form --------------------------------------------------------------------------------------
+
+  private def ask(form: GiftForm, broken: Boolean): Html[Msg] = {
+    val notice =
+      if (broken)
+        p(cls := "notice", attribute("role", "alert"))(
+          text("This link is not complete. Ask the sender for the link again, or make a new gift here.")
+        )
+      else tyrian.Empty
+    tag("form")(
+      cls := "card",
+      attribute("novalidate", ""),
+      attribute("autocomplete", "off"),
+      onEvent("submit", (_: dom.Event) => Msg.WrapGift).usePreventDefault,
+    )(
+      notice,
+      h1(text("Send a Christmas message")),
+      p(cls := "lead")(text("It waits in a gift box under the tree.")),
+      field(
+        Ids.From,
+        "From",
+        "Your name",
+        form.from,
+        Option.when(form.checked && form.sender.isEmpty)("Enter your name."),
+        Msg.FromTyped.apply,
+      ),
+      field(
+        Ids.To,
+        "To",
+        "Their name",
+        form.to,
+        Option.when(form.checked && form.receiver.isEmpty)("Enter the name of the person who gets the gift."),
+        Msg.ToTyped.apply,
+      ),
+      greetings(form),
+      button(cls := "main", attribute("type", "submit"))(text("Wrap the gift")),
+    )
+  }
+
+  private def field(
+    fieldId: String,
+    name: String,
+    hint: String,
+    content: String,
+    error: Option[String],
+    msg: String => Msg,
+  ): Html[Msg] = {
+    val errorId = fieldId + "-error"
+    div(cls := "field")(
+      label(attribute("for", fieldId))(text(name)),
+      input(
+        id := fieldId,
+        attribute("type", "text"),
+        attribute("placeholder", hint),
+        attribute("aria-describedby", errorId),
+        attribute("aria-invalid", error.isDefined.toString),
+        value := content,
+        onInput(msg),
+      ),
+      span(id := errorId, cls := "error", attribute("role", "alert"))(text(error.getOrElse(""))),
+    )
+  }
+
+  /** The 2 ways to start the message, each with the real name. */
+  private def greetings(form: GiftForm): Html[Msg] = {
+    val name = form.receiver.fold("name")(_.value)
+    fieldset(cls := "greet")(
+      List(legend(text("The message starts with"))) ++ Greeting.all.map { greeting =>
+        val radio = List[tyrian.Attr[Msg]](
+          attribute("type", "radio"),
+          attribute("name", "greeting"),
+          value := greeting.code,
+          checked(form.greeting === greeting),
+          onChange(_ => Msg.GreetingChosen(greeting)),
+        )
+        label(input(radio), span(text(greeting.line(name))))
+      }
+    )
+  }
+
+  // --- the link ---------------------------------------------------------------------------------------
+
+  private def share(link: SharedLink, canShare: Boolean): Html[Msg] =
+    section(cls := "card", attribute("aria-labelledby", Ids.ShareTitle))(
+      h1(id := Ids.ShareTitle, attribute("tabindex", "-1"))(text("The gift for " + link.card.to.value + " is ready")),
+      p(cls := "lead")(text("Send the link, or let them scan the code.")),
+      link
+        .qr
+        .fold[Html[Msg]](div(cls := "qr")())(picture =>
+          img(cls := "qr", src := picture, attribute("alt", "QR code of the link"))
+        ),
+      div(cls := "link")(
+        input(
+          id := Ids.ShareUrl,
+          attribute("type", "text"),
+          attribute("readonly", ""),
+          attribute("aria-label", "Link to share"),
+          value := link.url,
+        ),
+        button(attribute("type", "button"), onClick(Msg.CopyLink))(
+          text(link.copy match {
+            case LinkCopy.Ready => "Copy"
+            case LinkCopy.Copied => "Copied"
+            case LinkCopy.Selected => "Selected"
+          })
+        ),
+      ),
+      div(cls := "row")(
+        List(button(attribute("type", "button"), onClick(Msg.SaveQr))(text("Save QR code"))) ++
+          Option.when(canShare)(button(attribute("type", "button"), onClick(Msg.ShareLink))(text("Share"))).toList
+      ),
+      button(cls := "main", attribute("type", "button"), onClick(Msg.VisitGift))(text("See what they will see")),
+      button(cls := "plain", attribute("type", "button"), onClick(Msg.ChangeNames))(text("Change the names")),
+    )
+
+  // --- the gift ----------------------------------------------------------------------------------------
+
+  private def gift(model: Model, card: GiftCard, box: GiftBox, settled: Boolean, flat: Boolean): Html[Msg] = {
+    val lines = MessageLine.of(card).map(_.text)
+    val done  = box.isOpen && settled
+    div(cls := "gift")(
+      PlayerView.view(model).toList ++ List[Html[Msg]](
+        // The letters are pictures in the 3D room, so a screen reader gets the message from here. With
+        // no 3D room, this text is the page.
+        div(cls := (if (flat) "card letter" else "sr"), attribute("aria-live", "polite"))(
+          if (done) lines.map(line => p(text(line)))
+          else if (flat) List(h1(text("A gift for " + card.to.value)))
+          else Nil
+        ),
+        tag("nav")(cls := "bar")(
+          List(
+            button(attribute("type", "button"), onClick(Msg.ToggleGift))(
+              text(if (box.isOpen) "Put the message back" else "Open the gift")
+            )
+          ) ++ Option
+            .when(done)(button(attribute("type", "button"), onClick(Msg.SendYourOwn))(text("Send your own")))
+            .toList
+        ),
+      )
+    )
+  }
+}

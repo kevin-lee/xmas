@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: sbt/setup-sbt@v1
+
+      - uses: coursier/cache-action@v9
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      # package-lock.json is not tracked (.gitignore), so npm ci cannot run.
+      - name: Install npm dependencies
+        run: npm install
+
+      - name: Check the format and the lint rules
+        run: sbt scalafmtCheckAll "scalafixAll --check"
+
+      - name: Run tests (core JVM + JS, web)
+        run: sbt test
+
+      - name: Test the deploy scripts
+        run: bash scripts/retry-test.sh
+
+      - name: Build site (Scala.js fullLinkJS + Vite)
+        run: npm run build
