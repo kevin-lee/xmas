@@ -1,0 +1,53 @@
+{
+  "format": 1,
+  "code": "sk",
+  "englishName": "Slovak",
+  "nativeName": "Slovenčina",
+  "message": {
+    "greetings": [
+      {
+        "id": "hello",
+        "text": "Ahoj, {name}!",
+        "use": "Friendly and gender-neutral"
+      },
+      {
+        "id": "dear-f",
+        "text": "Milá {name},",
+        "use": "Warm, feminine"
+      },
+      {
+        "id": "dear-m",
+        "text": "Milý {name},",
+        "use": "Warm, masculine"
+      },
+      {
+        "id": "respectful",
+        "text": "Dobrý deň, {name}!",
+        "use": "Polite general greeting"
+      },
+      {
+        "id": "name",
+        "text": "{name},",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "Veselé Vianoce",
+    "newYear": "a šťastný nový rok!",
+    "wish": "Nech každý deň prináša radosť a pokoj.",
+    "closing": "So srdečným pozdravom",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "Pre",
+    "name": "{name}",
+    "noName": "Malý darček"
+  },
+  "backTranslation": {
+    "christmas": "Merry Christmas",
+    "newYear": "And a happy new year!",
+    "wish": "May every day bring joy and peace.",
+    "closing": "With warm regards"
+  },
+  "confidence": "medium",
+  "notes": "Nominative address is common in Slovak, though some names have customary vocatives. Gift tag is a separate label."
+}

@@ -1,0 +1,53 @@
+{
+  "format": 1,
+  "code": "ro",
+  "englishName": "Romanian",
+  "nativeName": "Română",
+  "message": {
+    "greetings": [
+      {
+        "id": "to",
+        "text": "Pentru {name},",
+        "use": "General, gender-neutral, for everyone"
+      },
+      {
+        "id": "dear",
+        "text": "Dragă {name},",
+        "use": "Warm, for anyone (gender-neutral in singular)"
+      },
+      {
+        "id": "respectful-f",
+        "text": "Stimată {name},",
+        "use": "Formal, to a woman"
+      },
+      {
+        "id": "respectful-m",
+        "text": "Stimate {name},",
+        "use": "Formal, to a man"
+      },
+      {
+        "id": "name",
+        "text": "{name},",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "Crăciun fericit",
+    "newYear": "și un An Nou fericit!",
+    "wish": "Fie ca fiecare zi să aducă bucurie și pace.",
+    "closing": "Cu cele mai bune gânduri,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "Pentru",
+    "name": "{name}",
+    "noName": "Un dar special"
+  },
+  "backTranslation": {
+    "christmas": "Merry Christmas",
+    "newYear": "And a Happy New Year!",
+    "wish": "May every day bring joy and peace.",
+    "closing": "With the best thoughts,"
+  },
+  "confidence": "medium",
+  "notes": "The greetings come from another translation than the other texts. Dragă is gender-neutral in Romanian."
+}

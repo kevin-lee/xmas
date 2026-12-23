@@ -1,0 +1,58 @@
+{
+  "format": 1,
+  "code": "es",
+  "englishName": "Spanish",
+  "nativeName": "Español",
+  "message": {
+    "greetings": [
+      {
+        "id": "hello",
+        "text": "¡Hola, {name}!",
+        "use": "General, warm and gender-neutral"
+      },
+      {
+        "id": "dear-f",
+        "text": "Querida {name}:",
+        "use": "Warm, feminine"
+      },
+      {
+        "id": "dear-m",
+        "text": "Querido {name}:",
+        "use": "Warm, masculine"
+      },
+      {
+        "id": "respectful-f",
+        "text": "Estimada {name}:",
+        "use": "Polite, feminine"
+      },
+      {
+        "id": "respectful-m",
+        "text": "Estimado {name}:",
+        "use": "Polite, masculine"
+      },
+      {
+        "id": "name",
+        "text": "{name}:",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "¡Feliz Navidad",
+    "newYear": "y próspero Año Nuevo!",
+    "wish": "Que cada día esté lleno de luz y alegría.",
+    "closing": "Con mis mejores deseos,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "Para",
+    "name": "{name}",
+    "noName": "Un regalo especial"
+  },
+  "backTranslation": {
+    "christmas": "Merry Christmas",
+    "newYear": "And a prosperous New Year!",
+    "wish": "May every day be full of light and joy.",
+    "closing": "With my best wishes,"
+  },
+  "confidence": "high",
+  "notes": "Opening inverted exclamation mark and closing mark span the two consecutive headline lines."
+}

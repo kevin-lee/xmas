@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "code": "id",
+  "englishName": "Indonesian",
+  "nativeName": "Bahasa Indonesia",
+  "message": {
+    "greetings": [
+      {
+        "id": "to",
+        "text": "Untuk {name},",
+        "use": "General, warm"
+      },
+      {
+        "id": "respectful",
+        "text": "Yth. {name},",
+        "use": "Formal and respectful"
+      },
+      {
+        "id": "name",
+        "text": "{name},",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "Selamat Natal",
+    "newYear": "dan Tahun Baru!",
+    "wish": "Semoga hari-hari penuh hangat dan bahagia.",
+    "closing": "Salam hangat,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "Untuk",
+    "name": "{name}",
+    "noName": "Hadiah istimewa"
+  },
+  "backTranslation": {
+    "christmas": "Happy Christmas",
+    "newYear": "And New Year!",
+    "wish": "May the days be full of warmth and happiness.",
+    "closing": "Warm regards,"
+  },
+  "confidence": "medium",
+  "notes": "Native review recommended for the formal salutation and conventional gift wording."
+}

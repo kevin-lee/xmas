@@ -1,0 +1,58 @@
+{
+  "format": 1,
+  "code": "pt-BR",
+  "englishName": "Portuguese (Brazil)",
+  "nativeName": "Português (Brasil)",
+  "message": {
+    "greetings": [
+      {
+        "id": "hello",
+        "text": "Olá, {name}!",
+        "use": "General, warm and gender-neutral"
+      },
+      {
+        "id": "dear-f",
+        "text": "Querida {name},",
+        "use": "Warm, feminine"
+      },
+      {
+        "id": "dear-m",
+        "text": "Querido {name},",
+        "use": "Warm, masculine"
+      },
+      {
+        "id": "respectful-f",
+        "text": "Prezada {name},",
+        "use": "Formal, feminine"
+      },
+      {
+        "id": "respectful-m",
+        "text": "Prezado {name},",
+        "use": "Formal, masculine"
+      },
+      {
+        "id": "name",
+        "text": "{name},",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "Feliz Natal",
+    "newYear": "e um próspero Ano Novo!",
+    "wish": "Que cada dia seja repleto de luz e alegria.",
+    "closing": "Com carinho,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "Para",
+    "name": "{name}",
+    "noName": "Um presente especial"
+  },
+  "backTranslation": {
+    "christmas": "Merry Christmas",
+    "newYear": "And a prosperous New Year!",
+    "wish": "May every day be filled with light and joy.",
+    "closing": "With affection,"
+  },
+  "confidence": "high",
+  "notes": ""
+}

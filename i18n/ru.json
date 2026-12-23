@@ -1,0 +1,58 @@
+{
+  "format": 1,
+  "code": "ru",
+  "englishName": "Russian",
+  "nativeName": "Русский",
+  "message": {
+    "greetings": [
+      {
+        "id": "hello",
+        "text": "Здравствуйте, {name}!",
+        "use": "General and polite"
+      },
+      {
+        "id": "dear-f",
+        "text": "Дорогая {name}!",
+        "use": "Warm, feminine"
+      },
+      {
+        "id": "dear-m",
+        "text": "Дорогой {name}!",
+        "use": "Warm, masculine"
+      },
+      {
+        "id": "respectful-f",
+        "text": "Уважаемая {name}!",
+        "use": "Formal, feminine"
+      },
+      {
+        "id": "respectful-m",
+        "text": "Уважаемый {name}!",
+        "use": "Formal, masculine"
+      },
+      {
+        "id": "name",
+        "text": "{name}!",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "С Рождеством",
+    "newYear": "и с Новым годом!",
+    "wish": "Пусть каждый день дарит радость и тепло.",
+    "closing": "С наилучшими пожеланиями,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "Кому",
+    "name": "{name}",
+    "noName": "Для вас"
+  },
+  "backTranslation": {
+    "christmas": "Happy Christmas",
+    "newYear": "And Happy New Year!",
+    "wish": "May every day give joy and warmth.",
+    "closing": "With best wishes,"
+  },
+  "confidence": "high",
+  "notes": "Russian Orthodox Christmas usually falls on 7 January. New Year first is more usual in that context, but this follows the requested display order."
+}

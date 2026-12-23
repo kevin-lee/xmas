@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "code": "et",
+  "englishName": "Estonian",
+  "nativeName": "Eesti keel",
+  "message": {
+    "greetings": [
+      {
+        "id": "dear",
+        "text": "Kallis {name}!",
+        "use": "General, warm and gender-neutral"
+      },
+      {
+        "id": "respectful",
+        "text": "Lugupeetud {name}!",
+        "use": "Formal and respectful"
+      },
+      {
+        "id": "name",
+        "text": "{name}!",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "Häid jõule",
+    "newYear": "ja õnnelikku uut aastat!",
+    "wish": "Olgu iga päev täis rõõmu ja soojust.",
+    "closing": "Parimate soovidega,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "Saaja",
+    "name": "{name}",
+    "noName": "Väike kingitus"
+  },
+  "backTranslation": {
+    "christmas": "Merry Christmas",
+    "newYear": "And a happy new year!",
+    "wish": "May every day be full of joy and warmth.",
+    "closing": "With best wishes,"
+  },
+  "confidence": "high",
+  "notes": ""
+}

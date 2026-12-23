@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "code": "az",
+  "englishName": "Azerbaijani",
+  "nativeName": "Azərbaycan dili",
+  "message": {
+    "greetings": [
+      {
+        "id": "dear",
+        "text": "Əziz {name}!",
+        "use": "General, warm"
+      },
+      {
+        "id": "respectful",
+        "text": "Hörmətli {name}!",
+        "use": "Formal and respectful"
+      },
+      {
+        "id": "name",
+        "text": "{name}!",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "Milad bayramınız mübarək!",
+    "newYear": "Yeni iliniz mübarək!",
+    "wish": "Hər gününüz sevinc və xoşbəxtliklə dolsun.",
+    "closing": "Səmimi arzularla,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "Alıcı",
+    "name": "{name}",
+    "noName": "Sizin üçün"
+  },
+  "backTranslation": {
+    "christmas": "Happy Christmas holiday!",
+    "newYear": "Happy New Year!",
+    "wish": "May each day of yours be filled with joy and happiness.",
+    "closing": "With sincere wishes,"
+  },
+  "confidence": "medium",
+  "notes": "Native review recommended for the Christmas formula and gift-tag register."
+}

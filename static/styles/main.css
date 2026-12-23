@@ -1,5 +1,14 @@
 @import "@fontsource/gochi-hand/latin-400.css";
 @import "@fontsource/gaegu/400.css";
+/* Not `400.css` of Playpen Sans: it also has emoji, and the emoji of the device are in color. */
+@import "@fontsource/playpen-sans/latin-400.css";
+@import "@fontsource/playpen-sans/latin-ext-400.css";
+@import "@fontsource/playpen-sans/vietnamese-400.css";
+@import "@fontsource/playpen-sans/cyrillic-400.css";
+@import "@fontsource/playpen-sans/cyrillic-ext-400.css";
+@import "@fontsource/playpen-sans/greek-400.css";
+@import "@fontsource/noto-serif-georgian/georgian-400.css";
+@import "@fontsource/noto-serif-armenian/armenian-400.css";
 @import "./player.css";
 @import "./loading.css";
 @import "./built-with.css";
@@ -17,7 +26,7 @@
   --x-red: #a8141e;
   --x-gold: #e9c46a;
   --x-hand: var(--font-hand);
-  --font-hand: "Gochi Hand", "Gaegu", "Marker Felt", cursive;
+  --font-hand: "Gochi Hand", "Gaegu", "Playpen Sans", "Noto Serif Georgian", "Noto Serif Armenian", "Marker Felt", cursive;
   --font-body: -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans", sans-serif;
   --font-mono: ui-monospace, "SF Mono", Consolas, monospace;
 }

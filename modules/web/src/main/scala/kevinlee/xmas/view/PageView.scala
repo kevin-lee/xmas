@@ -3,8 +3,8 @@ package kevinlee.xmas.view
 import cats.syntax.all.*
 import kevinlee.xmas.app.*
 import kevinlee.xmas.i18n.{Language, Languages, SiteLanguage, SiteTexts}
-import kevinlee.xmas.message.{GiftBox, MessageLine}
-import kevinlee.xmas.model.GiftCard
+import kevinlee.xmas.message.{GiftBox, MessageFont, MessageLine}
+import kevinlee.xmas.model.{GiftCard, PersonName}
 import kevinlee.xmas.site.Site
 import kevinlee.xmas.util.{EnterKey, LinkCopier}
 import org.scalajs.dom
@@ -155,12 +155,16 @@ object PageView {
     )
   }
 
+  /** The language and the font of a text of a message. */
+  private def written(language: Language, names: List[PersonName]): List[tyrian.Attr[Msg]] =
+    List(attribute("lang", language.code), styles("font-family" -> MessageFont.of(language, names).stack))
+
   /** The ways to start the message in its language, each with the real name. With no name there is no choice. */
   private def greetings(texts: SiteTexts.Form, form: GiftForm): Html[Msg] = {
-    val language = attribute("lang", form.language.code)
-    val choices  = form
+    val attributes = written(form.language, form.sender.toList ++ form.receiver.toList)
+    val choices    = form
       .receiver
-      .fold(List(p(language)(text(form.language.message.christmas))))(name =>
+      .fold(List(p(attributes)(text(form.language.message.christmas))))(name =>
         form.language.message.greetings.toList.map { greeting =>
           val radio = List[tyrian.Attr[Msg]](
             id := Ids.greeting(greeting),
@@ -170,7 +174,7 @@ object PageView {
             checked(form.greeting === greeting),
             onChange(_ => Msg.GreetingChosen(greeting)),
           )
-          label(input(radio), span(language)(text(greeting.text.fill(name.value))))
+          label(input(radio), span(attributes)(text(greeting.text.fill(name.value))))
         }
       )
     fieldset(cls := "greet")(legend(text(texts.greeting)) :: choices)
@@ -244,7 +248,7 @@ object PageView {
           // The letters are pictures in the 3D room, so a screen reader gets the message from here. With
           // no 3D room, this text is the page.
           div(cls := (if (flat) "card letter" else "sr"), attribute("aria-live", "polite"))(
-            if (done) lines.map(line => p(attribute("lang", card.language.code))(text(line)))
+            if (done) lines.map(line => p(written(card.language, card.from :: card.to.toList.map(_.name)))(text(line)))
             else if (flat) List(h1(text(Texts.headingFor(texts, card))))
             else Nil
           ),

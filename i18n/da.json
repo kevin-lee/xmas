@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "code": "da",
+  "englishName": "Danish",
+  "nativeName": "Dansk",
+  "message": {
+    "greetings": [
+      {
+        "id": "dear",
+        "text": "Kære {name}",
+        "use": "General, warm and gender-neutral"
+      },
+      {
+        "id": "hello",
+        "text": "Hej {name}",
+        "use": "Friendly and neutral"
+      },
+      {
+        "id": "name",
+        "text": "{name}",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "Glædelig jul",
+    "newYear": "og godt nytår!",
+    "wish": "Må hver dag være fyldt med glæde og varme.",
+    "closing": "De varmeste hilsner",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "Til",
+    "name": "{name}",
+    "noName": "Til dig"
+  },
+  "backTranslation": {
+    "christmas": "Merry Christmas",
+    "newYear": "And a happy New Year!",
+    "wish": "May every day be filled with joy and warmth.",
+    "closing": "The warmest greetings"
+  },
+  "confidence": "high",
+  "notes": ""
+}

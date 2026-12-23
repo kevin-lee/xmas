@@ -1,0 +1,53 @@
+{
+  "format": 1,
+  "code": "it",
+  "englishName": "Italian",
+  "nativeName": "Italiano",
+  "message": {
+    "greetings": [
+      {
+        "id": "to",
+        "text": "A {name},",
+        "use": "General, gender-neutral dedication"
+      },
+      {
+        "id": "dear-f",
+        "text": "Cara {name},",
+        "use": "Warm, feminine"
+      },
+      {
+        "id": "dear-m",
+        "text": "Caro {name},",
+        "use": "Warm, masculine"
+      },
+      {
+        "id": "respectful",
+        "text": "Gentile {name},",
+        "use": "Formal and gender-neutral"
+      },
+      {
+        "id": "name",
+        "text": "{name},",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "Buon Natale",
+    "newYear": "e felice anno nuovo!",
+    "wish": "Che ogni giorno porti luce e serenità.",
+    "closing": "Con i più cari auguri,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "Per",
+    "name": "{name}",
+    "noName": "Un dono speciale"
+  },
+  "backTranslation": {
+    "christmas": "Merry Christmas",
+    "newYear": "And a happy New Year!",
+    "wish": "May every day bring light and serenity.",
+    "closing": "With the dearest wishes,"
+  },
+  "confidence": "high",
+  "notes": ""
+}

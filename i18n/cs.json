@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "code": "cs",
+  "englishName": "Czech",
+  "nativeName": "Čeština",
+  "message": {
+    "greetings": [
+      {
+        "id": "to",
+        "text": "Pro: {name}",
+        "use": "General dedication with the name as a label"
+      },
+      {
+        "id": "name",
+        "text": "{name}",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "Veselé Vánoce",
+    "newYear": "a šťastný nový rok!",
+    "wish": "Ať každý den přináší radost a pohodu.",
+    "closing": "Se srdečnými pozdravy",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "Pro:",
+    "name": "{name}",
+    "noName": "Malý dárek"
+  },
+  "backTranslation": {
+    "christmas": "Merry Christmas",
+    "newYear": "And a happy new year!",
+    "wish": "May every day bring joy and ease.",
+    "closing": "With warm greetings"
+  },
+  "confidence": "medium",
+  "notes": "A label-style dedication avoids requiring a Czech vocative or accusative name. The tag preposition is displayed as a separate label."
+}

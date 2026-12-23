@@ -184,6 +184,18 @@ object BuiltWith {
       "https://fonts.google.com/specimen/Gaegu",
       _.gaegu,
     ),
+    StackItem(
+      "Playpen Sans",
+      StackGroup.WebLibrary,
+      "https://github.com/TypeTogether/Playpen-Sans",
+      _.playpenSans,
+    ),
+    StackItem(
+      "Noto Serif",
+      StackGroup.WebLibrary,
+      "https://fonts.google.com/noto",
+      _.notoSerif,
+    ),
   )
 
   /** The items of each group, in the order of [[StackGroup.all]]. */

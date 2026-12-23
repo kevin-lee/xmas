@@ -1,0 +1,58 @@
+{
+  "format": 1,
+  "code": "mk",
+  "englishName": "Macedonian",
+  "nativeName": "Македонски",
+  "message": {
+    "greetings": [
+      {
+        "id": "to",
+        "text": "За {name},",
+        "use": "General, gender-neutral, for everyone"
+      },
+      {
+        "id": "dear-f",
+        "text": "Драга {name},",
+        "use": "Warm, to a woman"
+      },
+      {
+        "id": "dear-m",
+        "text": "Драг {name},",
+        "use": "Warm, to a man"
+      },
+      {
+        "id": "respectful-f",
+        "text": "Почитувана {name},",
+        "use": "Formal, to a woman"
+      },
+      {
+        "id": "respectful-m",
+        "text": "Почитуван {name},",
+        "use": "Formal, to a man"
+      },
+      {
+        "id": "name",
+        "text": "{name},",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "Среќен Божиќ",
+    "newYear": "и среќна Нова година!",
+    "wish": "Секој ден нека биде исполнет со радост.",
+    "closing": "Со најубави желби,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "До",
+    "name": "{name}",
+    "noName": "За вас"
+  },
+  "backTranslation": {
+    "christmas": "Merry Christmas",
+    "newYear": "And a Happy New Year!",
+    "wish": "May every day be filled with joy.",
+    "closing": "With the finest wishes,"
+  },
+  "confidence": "medium",
+  "notes": "The greetings come from another translation than the other texts. Macedonian has no noun case inflection for personal names, so unchanged {name} works naturally. Uses polite вашите/вас forms. Orthodox Christmas is celebrated on 7 January."
+}

@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "code": "lv",
+  "englishName": "Latvian",
+  "nativeName": "Latviešu valoda",
+  "message": {
+    "greetings": [
+      {
+        "id": "to",
+        "text": "Kam: {name}",
+        "use": "General dedication with the name as a label"
+      },
+      {
+        "id": "name",
+        "text": "{name}",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "Priecīgus Ziemassvētkus",
+    "newYear": "un laimīgu Jauno gadu!",
+    "wish": "Lai katra diena ir prieka un siltuma pilna!",
+    "closing": "Ar sirsnīgiem vēlējumiem,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "Saņēmējs",
+    "name": "{name}",
+    "noName": "Īpaša dāvana"
+  },
+  "backTranslation": {
+    "christmas": "Merry Christmas",
+    "newYear": "And a Happy New Year!",
+    "wish": "May every day be full of joy and warmth!",
+    "closing": "With heartfelt wishes,"
+  },
+  "confidence": "medium",
+  "notes": "Label-style address avoids Latvian vocative and dative name forms."
+}

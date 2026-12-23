@@ -1,0 +1,58 @@
+{
+  "format": 1,
+  "code": "ca",
+  "englishName": "Catalan",
+  "nativeName": "Català",
+  "message": {
+    "greetings": [
+      {
+        "id": "hello",
+        "text": "Hola, {name}!",
+        "use": "General, warm and gender-neutral"
+      },
+      {
+        "id": "dear-f",
+        "text": "Estimada {name},",
+        "use": "Warm, feminine"
+      },
+      {
+        "id": "dear-m",
+        "text": "Estimat {name},",
+        "use": "Warm, masculine"
+      },
+      {
+        "id": "respectful-f",
+        "text": "Benvolguda {name},",
+        "use": "Polite, feminine"
+      },
+      {
+        "id": "respectful-m",
+        "text": "Benvolgut {name},",
+        "use": "Polite, masculine"
+      },
+      {
+        "id": "name",
+        "text": "{name},",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "Bon Nadal",
+    "newYear": "i feliç any nou!",
+    "wish": "Que cada dia sigui ple de llum i alegria.",
+    "closing": "Amb els millors desitjos,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "Per a",
+    "name": "{name}",
+    "noName": "Un regal especial"
+  },
+  "backTranslation": {
+    "christmas": "Merry Christmas",
+    "newYear": "And a happy new year!",
+    "wish": "May every day be full of light and joy.",
+    "closing": "With best wishes,"
+  },
+  "confidence": "high",
+  "notes": ""
+}

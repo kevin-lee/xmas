@@ -1,7 +1,16 @@
 package kevinlee.xmas.three
 
 import cats.syntax.all.*
-import kevinlee.xmas.message.{GiftBox, GiftTag, LetterFlight, LineAlign, MessageArea, MessageLayout, MessageLine}
+import kevinlee.xmas.message.{
+  GiftBox,
+  GiftTag,
+  LetterFlight,
+  LineAlign,
+  MessageArea,
+  MessageFont,
+  MessageLayout,
+  MessageLine
+}
 import kevinlee.xmas.i18n.Languages
 import kevinlee.xmas.model.{GiftCard, PersonName}
 import kevinlee.xmas.room.{ChristmasPick, GiftPlace}
@@ -21,10 +30,11 @@ final private[three] class ChristmasGift(kit: ChristmasKit) {
 
   // Mutable interop state, confined to this three.js boundary.
   // scalafix:off DisableSyntax.var
-  private var box: GiftBox   = GiftBox.Closed
-  private var clock: Double  = 0.0
-  private var tag: GiftTag   = GiftTag.of(none[PersonName], Languages.English.language)
-  private var ready: Boolean = false
+  private var box: GiftBox      = GiftBox.Closed
+  private var clock: Double     = 0.0
+  private var tag: GiftTag      = GiftTag.of(none[PersonName], Languages.English.language)
+  private var font: MessageFont = MessageFont.Marker
+  private var ready: Boolean    = false
   // scalafix:on DisableSyntax.var
 
   // --- materials -----------------------------------------------------------------------------------
@@ -180,7 +190,7 @@ final private[three] class ChristmasGift(kit: ChristmasKit) {
 
   // --- the tag with the name -------------------------------------------------------------------------
 
-  private val font: HandFont = {
+  private val handFont: HandFont = {
     val (_, g) = kit.canvas(8, 8)
     new HandFont(g)
   }
@@ -209,17 +219,17 @@ final private[three] class ChristmasGift(kit: ChristmasKit) {
     g.textAlign = "center"
     g.textBaseline = "middle"
     g.fillStyle = "#9c5a34"
-    g.font = "84px " + CanvasPaint.Marker
+    g.font = "84px " + font.stack
     tag.above.foreach(word => g.fillText(word, middle, 108.0))
     val center = if (tag.above.isDefined) 310.0 else h / 2.0
     val layout =
       MessageLayout.of(
         List(MessageLine(tag.text, LineAlign.Middle, 1.0, 0.0)),
-        font.measure,
+        handFont.measure(font),
         MessageArea(780.0, 270.0, 230.0)
       )
     g.fillStyle = "#8e1018"
-    g.font = layout.font.toString + "px " + CanvasPaint.Marker
+    g.font = layout.font.toString + "px " + font.stack
     layout.letters.foreach(letter => g.fillText(letter.letter, middle + letter.x, center - letter.y))
   }
 
@@ -405,11 +415,12 @@ final private[three] class ChristmasGift(kit: ChristmasKit) {
   // --- what the scene tells the gift --------------------------------------------------------------------
 
   /** Writes the tag, and puts a message into the box. */
-  def write(nextTag: GiftTag, ready: Boolean, card: Option[GiftCard]): Unit = {
+  def write(nextTag: GiftTag, nextFont: MessageFont, ready: Boolean, card: Option[GiftCard]): Unit = {
     tag = nextTag
+    font = nextFont
     this.ready = ready
     redrawTag()
-    letters.write(card)
+    letters.write(card, font)
   }
 
   /** Opens or closes the box. The letters go on from where they are. */

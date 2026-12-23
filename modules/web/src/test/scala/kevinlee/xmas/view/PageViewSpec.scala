@@ -20,6 +20,7 @@ object PageViewSpec extends Properties {
     example("the English pages have their texts", englishTexts),
     example("the Korean pages have no English text, and the message stays in its language", koreanTexts),
     example("each page but the welcome screen has the switch for the language of the site", switch),
+    example("the greetings of a message have a font with all their letters", greetingFont),
     example("the form has each language of a message", messageLanguages),
   )
 
@@ -176,7 +177,26 @@ object PageViewSpec extends Properties {
           "Scala로 만들었어요: 이 사이트를 만든 라이브러리 보기",
         ),
         // A screen reader reads the message in its own language.
-        Result.assert(open.contains("<p lang=\"en\">Merry Christmas</p>")).log(open),
+        Result.assert("<p lang=\"en\"[^>]*Gochi Hand[^>]*>Merry Christmas</p>".r.findFirstIn(open).isDefined).log(open),
+      )
+    )
+  }
+
+  def greetingFont: Result = {
+    val named                              = after(home, Msg.FromTyped("Kevin"), Msg.ToTyped("Emma"))
+    def fontOf(model: Model): List[String] =
+      "<span[^>]*font-family:\\s*'([^']*)'"
+        .r
+        .findAllMatchIn(PageView.view(model).toString)
+        .map(_.group(1))
+        .toList
+        .distinct
+    Result.all(
+      List(
+        fontOf(named) ==== List("Gochi Hand"),
+        fontOf(after(named, Msg.ToTyped("Łukasz"))) ==== List("Playpen Sans"),
+        Language.parse("pl").map(polish => fontOf(after(named, Msg.MessageLanguageChosen(polish)))) ====
+          List("Playpen Sans").some,
       )
     )
   }

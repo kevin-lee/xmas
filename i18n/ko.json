@@ -117,7 +117,9 @@
       "threeJs": "3D 거실과 글자",
       "qrcodeGenerator": "링크의 QR 코드",
       "gochiHand": "손글씨 글꼴",
-      "gaegu": "한국어 손글씨 글꼴"
+      "gaegu": "한국어 손글씨 글꼴",
+      "playpenSans": "확장 라틴 문자와 키릴 문자, 그리스 문자 메시지의 글꼴",
+      "notoSerif": "조지아어와 아르메니아어 메시지의 글꼴"
     }
   },
   "backTranslation": {

@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "code": "ms",
+  "englishName": "Malay",
+  "nativeName": "Bahasa Melayu",
+  "message": {
+    "greetings": [
+      {
+        "id": "to",
+        "text": "Buat {name},",
+        "use": "General, warm"
+      },
+      {
+        "id": "respectful",
+        "text": "Kepada {name},",
+        "use": "Neutral and respectful"
+      },
+      {
+        "id": "name",
+        "text": "{name},",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "Selamat Hari Krismas",
+    "newYear": "dan Selamat Tahun Baharu!",
+    "wish": "Semoga setiap hari penuh kegembiraan.",
+    "closing": "Salam mesra,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "Untuk",
+    "name": "{name}",
+    "noName": "Untuk anda"
+  },
+  "backTranslation": {
+    "christmas": "Happy Christmas Day",
+    "newYear": "And Happy New Year!",
+    "wish": "May every day be full of joy.",
+    "closing": "Warm regards,"
+  },
+  "confidence": "high",
+  "notes": "Uses Malaysian standard Malay spelling."
+}

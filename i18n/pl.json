@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "code": "pl",
+  "englishName": "Polish",
+  "nativeName": "Polski",
+  "message": {
+    "greetings": [
+      {
+        "id": "to",
+        "text": "Dla: {name}",
+        "use": "General dedication with the name as a label"
+      },
+      {
+        "id": "name",
+        "text": "{name}",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "Wesołych Świąt",
+    "newYear": "i szczęśliwego Nowego Roku!",
+    "wish": "Niech każdy dzień przynosi radość i spokój.",
+    "closing": "Serdeczne życzenia,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "Dla:",
+    "name": "{name}",
+    "noName": "Prezent dla Ciebie"
+  },
+  "backTranslation": {
+    "christmas": "Merry Holidays",
+    "newYear": "And a happy New Year!",
+    "wish": "May every day bring joy and peace.",
+    "closing": "Heartfelt wishes,"
+  },
+  "confidence": "medium",
+  "notes": "The Christmas idiom is conventional. A label-style dedication avoids requiring a vocative or genitive name. The gift-tag above text is a separate label, not running prose."
+}

@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "code": "uz-Latn",
+  "englishName": "Uzbek (Latin)",
+  "nativeName": "Oʻzbek tili",
+  "message": {
+    "greetings": [
+      {
+        "id": "dear",
+        "text": "Hurmatli {name}!",
+        "use": "General and respectful"
+      },
+      {
+        "id": "warm",
+        "text": "Aziz {name}!",
+        "use": "Warm and familiar"
+      },
+      {
+        "id": "name",
+        "text": "{name}!",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "Rojdestvo muborak!",
+    "newYear": "Yangi yilingiz muborak boʻlsin!",
+    "wish": "Har kuningiz quvonchga toʻlsin.",
+    "closing": "Samimiy tilaklar bilan,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "Qabul qiluvchi",
+    "name": "{name}",
+    "noName": "Siz uchun"
+  },
+  "backTranslation": {
+    "christmas": "Happy Christmas!",
+    "newYear": "May your New Year be blessed!",
+    "wish": "May each day of yours be filled with joy.",
+    "closing": "With sincere wishes,"
+  },
+  "confidence": "medium",
+  "notes": "Native review recommended for festive terminology. Uses modifier-letter apostrophes."
+}

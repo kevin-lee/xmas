@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "code": "nb",
+  "englishName": "Norwegian Bokmål",
+  "nativeName": "Norsk bokmål",
+  "message": {
+    "greetings": [
+      {
+        "id": "dear",
+        "text": "Kjære {name},",
+        "use": "General, warm and gender-neutral"
+      },
+      {
+        "id": "hello",
+        "text": "Hei, {name}!",
+        "use": "Friendly and neutral"
+      },
+      {
+        "id": "name",
+        "text": "{name},",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "God jul",
+    "newYear": "og godt nytt år!",
+    "wish": "Må hver dag være fylt med glede og varme.",
+    "closing": "Varme hilsener",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "Til",
+    "name": "{name}",
+    "noName": "Til deg"
+  },
+  "backTranslation": {
+    "christmas": "Merry Christmas",
+    "newYear": "And a happy new year!",
+    "wish": "May every day be filled with joy and warmth.",
+    "closing": "Warm greetings"
+  },
+  "confidence": "high",
+  "notes": ""
+}

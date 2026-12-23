@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "code": "fil",
+  "englishName": "Filipino",
+  "nativeName": "Filipino",
+  "message": {
+    "greetings": [
+      {
+        "id": "to",
+        "text": "Para kay {name},",
+        "use": "General, warm"
+      },
+      {
+        "id": "dear",
+        "text": "Mahal na {name},",
+        "use": "Affectionate or traditional letter greeting"
+      },
+      {
+        "id": "name",
+        "text": "{name},",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "Maligayang Pasko",
+    "newYear": "at Manigong Bagong Taon!",
+    "wish": "Nawa'y mapuno ng saya ang bawat araw.",
+    "closing": "Taos-pusong pagbati,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "Para kay",
+    "name": "{name}",
+    "noName": "Para sa iyo"
+  },
+  "backTranslation": {
+    "christmas": "Merry Christmas",
+    "newYear": "And a Prosperous New Year!",
+    "wish": "May every day be filled with joy.",
+    "closing": "Heartfelt greetings,"
+  },
+  "confidence": "high",
+  "notes": ""
+}

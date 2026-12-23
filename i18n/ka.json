@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "code": "ka",
+  "englishName": "Georgian",
+  "nativeName": "ქართული",
+  "message": {
+    "greetings": [
+      {
+        "id": "to",
+        "text": "ვის: {name}",
+        "use": "General dedication with the name as a label"
+      },
+      {
+        "id": "name",
+        "text": "{name}",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "გილოცავთ შობას!",
+    "newYear": "გილოცავთ ახალ წელს!",
+    "wish": "ყოველი დღე სიხარულით იყოს სავსე.",
+    "closing": "საუკეთესო სურვილებით,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "ადრესატი",
+    "name": "{name}",
+    "noName": "თქვენთვის"
+  },
+  "backTranslation": {
+    "christmas": "Congratulations on Christmas!",
+    "newYear": "Congratulations on the New Year!",
+    "wish": "May every day be full of joy.",
+    "closing": "With best wishes,"
+  },
+  "confidence": "medium",
+  "notes": "Label-style dedication avoids the Georgian vocative. Georgian Orthodox Christmas is generally celebrated on 7 January."
+}

@@ -1,0 +1,53 @@
+{
+  "format": 1,
+  "code": "de",
+  "englishName": "German",
+  "nativeName": "Deutsch",
+  "message": {
+    "greetings": [
+      {
+        "id": "hello",
+        "text": "Hallo {name},",
+        "use": "General, gender-neutral"
+      },
+      {
+        "id": "dear-f",
+        "text": "Liebe {name},",
+        "use": "Warm, feminine"
+      },
+      {
+        "id": "dear-m",
+        "text": "Lieber {name},",
+        "use": "Warm, masculine"
+      },
+      {
+        "id": "respectful",
+        "text": "Guten Tag, {name},",
+        "use": "Polite, gender-neutral"
+      },
+      {
+        "id": "name",
+        "text": "{name},",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "Frohe Weihnachten",
+    "newYear": "und ein glückliches neues Jahr!",
+    "wish": "Möge jeder Tag Freude und Wärme bringen.",
+    "closing": "Mit herzlichen Grüßen",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "Für",
+    "name": "{name}",
+    "noName": "Ein Geschenk"
+  },
+  "backTranslation": {
+    "christmas": "Merry Christmas",
+    "newYear": "And a happy New Year!",
+    "wish": "May every day bring joy and warmth.",
+    "closing": "With warm regards"
+  },
+  "confidence": "high",
+  "notes": ""
+}

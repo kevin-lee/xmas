@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "code": "ga",
+  "englishName": "Irish",
+  "nativeName": "Gaeilge",
+  "message": {
+    "greetings": [
+      {
+        "id": "to",
+        "text": "Chuig: {name}",
+        "use": "General dedication, name as a label"
+      },
+      {
+        "id": "name",
+        "text": "{name}",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "Nollaig shona",
+    "newYear": "agus athbhliain faoi mhaise!",
+    "wish": "Go raibh áthas agus suaimhneas i ngach lá.",
+    "closing": "Le gach dea-ghuí,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "Chuig",
+    "name": "{name}",
+    "noName": "Bronntanas duit"
+  },
+  "backTranslation": {
+    "christmas": "Happy Christmas",
+    "newYear": "And a prosperous New Year!",
+    "wish": "May there be joy and peace in each day.",
+    "closing": "With every good wish,"
+  },
+  "confidence": "medium",
+  "notes": "A label-style dedication avoids the vocative particle and required initial mutation. Regional preferences and card register merit review."
+}

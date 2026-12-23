@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "code": "hr",
+  "englishName": "Croatian",
+  "nativeName": "Hrvatski",
+  "message": {
+    "greetings": [
+      {
+        "id": "to",
+        "text": "Za: {name}",
+        "use": "General dedication with the name as a label"
+      },
+      {
+        "id": "name",
+        "text": "{name}",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "Sretan Božić",
+    "newYear": "i sretna nova godina!",
+    "wish": "Neka svaki dan bude ispunjen radošću i mirom.",
+    "closing": "Uz najbolje želje,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "Primatelj",
+    "name": "{name}",
+    "noName": "Poseban dar"
+  },
+  "backTranslation": {
+    "christmas": "Merry Christmas",
+    "newYear": "And a happy new year!",
+    "wish": "May every day be filled with joy and peace.",
+    "closing": "With best wishes,"
+  },
+  "confidence": "medium",
+  "notes": "A label-style dedication avoids the Croatian vocative and accusative."
+}

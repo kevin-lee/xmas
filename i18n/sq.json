@@ -1,0 +1,58 @@
+{
+  "format": 1,
+  "code": "sq",
+  "englishName": "Albanian",
+  "nativeName": "Shqip",
+  "message": {
+    "greetings": [
+      {
+        "id": "hello",
+        "text": "Përshëndetje, {name}!",
+        "use": "General, warm and gender-neutral"
+      },
+      {
+        "id": "dear-f",
+        "text": "E dashur {name},",
+        "use": "Warm, feminine"
+      },
+      {
+        "id": "dear-m",
+        "text": "I dashur {name},",
+        "use": "Warm, masculine"
+      },
+      {
+        "id": "respectful-f",
+        "text": "E nderuar {name},",
+        "use": "Respectful, feminine"
+      },
+      {
+        "id": "respectful-m",
+        "text": "I nderuar {name},",
+        "use": "Respectful, masculine"
+      },
+      {
+        "id": "name",
+        "text": "{name},",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "Gëzuar Krishtlindjet",
+    "newYear": "dhe Vitin e Ri!",
+    "wish": "Çdo ditë qoftë plot gëzim dhe ngrohtësi.",
+    "closing": "Me urimet më të mira,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "Marrësi",
+    "name": "{name}",
+    "noName": "Një dhuratë e veçantë"
+  },
+  "backTranslation": {
+    "christmas": "Merry Christmas",
+    "newYear": "And Happy New Year!",
+    "wish": "May every day be full of joy and warmth.",
+    "closing": "With best wishes,"
+  },
+  "confidence": "medium",
+  "notes": "Native review recommended for greeting register and regional usage."
+}
