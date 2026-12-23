@@ -107,6 +107,8 @@ object Main extends TyrianIOApp[Msg, Model] {
     case Effect.TrackPageView(base, page) =>
       Cmd.Run(Browser.trackPageView(base, page).as(Msg.PageViewSent).handleError(_ => Msg.NoOp))
     case Effect.Focus(id) => quiet(Browser.focus(id))
+    case Effect.ShowDialog(id) => quiet(Browser.showDialog(id))
+    case Effect.HideDialog(id) => quiet(Browser.hideDialog(id))
     case Effect.WriteGift(to, card) => inScene(_.write(to, card))
     case Effect.TurnGift(box) => inScene(_.turnGift(box))
     case Effect.ResetGift => inScene(_.resetGift)

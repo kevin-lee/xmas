@@ -110,6 +110,23 @@ object Browser {
       }
       .handleError(_ => ())
 
+  /** Shows a `<dialog>` as a modal dialog. The browser then keeps the focus in it, and closes it on Escape. */
+  def showDialog(id: String): IO[Unit] =
+    awaitElement(id)
+      .flatMap {
+        case dialog: dom.HTMLDialogElement => IO(if (!dialog.open) dialog.showModal())
+        case _ => IO.unit
+      }
+      .handleError(_ => ())
+
+  /** Closes a `<dialog>`. The browser then sends the event `close`, as it does after Escape. */
+  def hideDialog(id: String): IO[Unit] = IO {
+    dom.document.getElementById(id) match {
+      case dialog: dom.HTMLDialogElement => dialog.close()
+      case _ => ()
+    }
+  }
+
   /** Opens the share sheet of the device. A visitor who closes it changed their mind, so an error is not a problem. */
   def share(title: String, url: String): IO[Unit] =
     IO.fromPromise(

@@ -20,6 +20,13 @@ object Texts {
   val MusicUnfold: String   = "Show the music player"
   val MusicFold: String     = "Fold the music player"
 
+  val BuiltWithScala: String = "Built with Scala"
+  val BuiltWithStack: String = "Scala 3 · Scala.js · Tyrian"
+  val BuiltWithHint: String  = "Built with Scala: show the libraries that build the site"
+  val BuiltWithIntro: String =
+    "This site is written in Scala 3. These are the languages, the libraries and the tools that build it. Each link opens in a new tab."
+  val Close: String          = "Close"
+
   private val Anyone: String = "you"
 
   private def receiverOf(card: GiftCard): String = card.to.fold(Anyone)(_.name.value)

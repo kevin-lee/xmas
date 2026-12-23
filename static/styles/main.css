@@ -2,6 +2,7 @@
 @import "@fontsource/gaegu/400.css";
 @import "./player.css";
 @import "./loading.css";
+@import "./built-with.css";
 
 :root {
   --paper: #f8efd9;

@@ -40,6 +40,10 @@ object UpdateSpec extends Properties {
     example("each move to another page sends 1 page view", pageViews),
     property("no page view has a name or the code of a gift, and no title before the first one", privatePageViews),
     example("the title of the browser gets the name after the Google tag is ready", titleGetsName),
+    example("the arrow keys turn the camera", arrowsTurnCamera),
+    example("the pop-up opens as a dialog, and the focus goes back to its button when it closes", builtWith),
+    example("while the pop-up is open, the arrow keys do not turn the camera", arrowsInPopUp),
+    example("a move to another page closes the pop-up", popUpOnOtherPage),
   )
 
   private val base: String = "https://xmas.kevinly.dev/"
@@ -474,4 +478,37 @@ object UpdateSpec extends Properties {
           )
       )
     }
+
+  def arrowsTurnCamera: Result =
+    Update(gift, Msg.ArrowPressed(-1)) ==== ((gift, List(Effect.TurnCamera(-1))))
+
+  def builtWith: Result = {
+    val (open, shown)    = Update(home, Msg.OpenBuiltWith)
+    val (asked, hidden)  = Update(open, Msg.CloseBuiltWith)
+    val (closed, focus)  = Update(open, Msg.BuiltWithClosed)
+    // The browser can report the end of a pop-up that is already closed.
+    val (again, nothing) = Update(closed, Msg.BuiltWithClosed)
+    Result.all(
+      List(
+        home.builtWithOpen ==== false,
+        open ==== home.copy(builtWithOpen = true),
+        shown ==== List(Effect.ShowDialog(Ids.BuiltWithDialog)),
+        // The page cannot get the focus before the browser closed the dialog.
+        asked ==== open,
+        hidden ==== List(Effect.HideDialog(Ids.BuiltWithDialog)),
+        closed ==== home,
+        focus ==== List(Effect.Focus(Ids.BuiltWithButton)),
+        again ==== home,
+        nothing ==== Nil,
+      )
+    )
+  }
+
+  def arrowsInPopUp: Result = {
+    val open = after(gift, Msg.OpenBuiltWith)
+    Update(open, Msg.ArrowPressed(1)) ==== ((open, Nil))
+  }
+
+  def popUpOnOtherPage: Result =
+    after(gift, Msg.OpenBuiltWith, Msg.RouteChanged(Route.Home)).builtWithOpen ==== false
 }

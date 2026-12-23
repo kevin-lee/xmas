@@ -5,7 +5,7 @@ import hedgehog.*
 import hedgehog.runner.*
 import kevinlee.xmas.app.{Capabilities, Model, Msg, Update}
 import kevinlee.xmas.model.{GiftCard, PersonName, Receiver, Route}
-import kevinlee.xmas.music.{MusicPlayer, PlayMode, VolumeControl}
+import kevinlee.xmas.music.{MusicPlayer, PlayMode, Playlist, VolumeControl}
 
 /** Tests of the HTML of the volume control in the music player. */
 object PlayerViewSpec extends Properties {
@@ -14,6 +14,7 @@ object PlayerViewSpec extends Properties {
     example("the mute button and the volume bar are on the sleeve, between the times and the keys", onSleeve),
     example("on an iPhone or iPad, the mute button is one of the keys and there is no volume bar", muteOnly),
     example("the mute button and the volume bar show that there is no sound", silent),
+    example("the record, the title and the album open the playlist in a new tab", playlistLinks),
   )
 
   private val player: MusicPlayer = MusicPlayer.start(playing = true, PlayMode.InOrder, 45, muted = false, 0)
@@ -88,6 +89,19 @@ object PlayerViewSpec extends Properties {
         // The bar keeps the place of the volume that comes back.
         has(bar(muted).getOrElse(""), "value=\"45\""),
         has(bar(zero).getOrElse(""), "value=\"0\""),
+      )
+    )
+  }
+
+  def playlistLinks: Result = {
+    val links = "<a [^>]*>".r.findAllIn(html(VolumeControl.BarAndMute)).toList
+    Result.all(
+      (links.length ==== 3) :: links.flatMap(link =>
+        List(
+          has(link, "href=\"" + Playlist.Link + "\""),
+          has(link, "target=\"_blank\""),
+          has(link, "rel=\"noopener noreferrer\""),
+        )
       )
     )
   }

@@ -70,19 +70,8 @@ object PlayerView {
 
   private val openPlaylist: String = Texts.openPlaylist(Playlist.Title)
 
-  /** The attributes of a link that opens the page of the playlist in a new tab.
-    *
-    * Tyrian stops the click on a link with no click handler of its own and opens the page later, and
-    * Safari on iOS blocks a new tab that does not open from the tap itself. So the link has a
-    * handler that does not stop the click, and `NewTabLinks` opens the page during the click.
-    */
-  private val playlistLink: List[tyrian.Attr[Msg]] = List(
-    href := Playlist.Link,
-    target := "_blank",
-    attribute("rel", "noopener noreferrer"),
-    title := openPlaylist,
-    onClick(Msg.NoOp).noPreventDefault,
-  )
+  /** The attributes of a link that opens the page of the playlist in a new tab. */
+  private val playlistLink: List[tyrian.Attr[Msg]] = (title := openPlaylist) :: NewTabLink.to(Playlist.Link)
 
   /** The record on the platter. The deck is hidden from a screen reader, so the link is not in the
     * order of the Tab key: the title and the name of the playlist are links to the same page.

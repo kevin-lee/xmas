@@ -1,0 +1,199 @@
+/* The button with the Scala logo, and the pop-up with the libraries that build the site. */
+
+.made-with {
+  position: fixed;
+  right: 28px;
+  bottom: 28px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 20px 6px 6px;
+  border: 1px solid rgba(233, 196, 106, 0.55);
+  border-radius: 999px;
+  background: rgba(24, 10, 5, 0.78);
+  color: #ffeccb;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+}
+
+.made-with:hover {
+  background: rgba(80, 20, 14, 0.9);
+}
+
+.made-with small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: #e3c795;
+}
+
+/* The logo has dark shadows, so it is on a white circle. */
+.scala-logo {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 6px;
+  border-radius: 50%;
+  background: #fff;
+  object-fit: contain;
+}
+
+/* The gift page: the button that opens the gift has the right corner. */
+.made-with.logo-only {
+  left: 28px;
+  right: auto;
+  padding: 4px;
+}
+
+/* ---- the pop-up ------------------------------------------------------------------------------------ */
+
+.built-with {
+  width: min(660px, calc(100vw - 40px));
+  max-height: calc(100dvh - 40px);
+  margin: auto;
+  border: 0;
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow:
+    0 0 0 1px #b98a3c,
+    0 0 0 7px var(--paper),
+    0 0 0 9px var(--red),
+    0 24px 70px rgba(0, 0, 0, 0.6);
+  overscroll-behavior: contain;
+}
+
+.built-with::backdrop {
+  background: rgba(11, 6, 4, 0.72);
+}
+
+/* The panel fills the dialog, so a click on the dialog itself is a click outside. */
+.built-with-panel {
+  padding: 0 24px 24px;
+}
+
+/* The close button stays in view while the list scrolls. */
+.built-with-head {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0 10px;
+  background: var(--paper);
+}
+
+.built-with h2 {
+  flex: 1;
+  font: 400 32px / 1.1 var(--font-hand);
+  color: var(--red);
+}
+
+.built-with-close {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--soft);
+  font-size: 28px;
+  line-height: 1;
+}
+
+.built-with-close:hover {
+  background: #efe0bd;
+}
+
+.built-with p {
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.built-with h3 {
+  margin: 18px 0 6px;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.built-with ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  list-style: none;
+}
+
+.built-with li {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fffaf0;
+}
+
+.built-with a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.built-with-name {
+  display: block;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.built-with-host {
+  display: block;
+  overflow: hidden;
+  color: var(--red);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.built-with a:hover .built-with-host {
+  text-decoration: underline;
+}
+
+.built-with-about {
+  display: block;
+  margin-top: 2px;
+  color: var(--soft);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+@media (max-width: 760px) {
+  /* The card is at the bottom, so the badge is at the top. */
+  .made-with {
+    left: 16px;
+    right: auto;
+    top: max(16px, env(safe-area-inset-top));
+    bottom: auto;
+  }
+
+  /* On a small screen, the card scrolls and keeps the place of the badge free. */
+  .app .card {
+    max-height: calc(100dvh - 108px - env(safe-area-inset-top));
+  }
+
+  /* With no room, the letter ends above the logo and the button of the gift. */
+  .app.flat .letter {
+    bottom: calc(max(18px, env(safe-area-inset-bottom)) + 66px);
+    max-height: calc(100dvh - 174px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+
+  .made-with.logo-only {
+    left: 12px;
+    top: auto;
+    bottom: max(18px, env(safe-area-inset-bottom));
+  }
+
+  .built-with-panel {
+    padding: 0 16px 16px;
+  }
+
+  .built-with ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

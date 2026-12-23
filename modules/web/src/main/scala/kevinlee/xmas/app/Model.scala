@@ -93,7 +93,9 @@ enum Welcome derives Eq, Show {
   case Done
 }
 
-/** `titleHasName` is false until Google Analytics can no longer read the title of the browser tab. */
+/** `titleHasName` is false until Google Analytics can no longer read the title of the browser tab. `builtWithOpen` is
+  * true while the pop-up with the libraries of the site shows.
+  */
 final case class Model(
   base: String,
   page: Page,
@@ -108,6 +110,7 @@ final case class Model(
   recordPlayer: RecordPlayerPanel,
   lamps: RoomLamps,
   titleHasName: Boolean,
+  builtWithOpen: Boolean,
 ) derives Eq,
       Show {
 
@@ -162,6 +165,7 @@ object Model {
     recordPlayer = RecordPlayerPanel.Default,
     lamps = RoomLamps.Default,
     titleHasName = false,
+    builtWithOpen = false,
   )
 
   def pageOf(route: Route): Page = route match {

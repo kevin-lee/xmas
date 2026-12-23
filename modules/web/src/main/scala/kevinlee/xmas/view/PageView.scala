@@ -33,6 +33,8 @@ object PageView {
         case Page.Gift(card, _, _) if model.welcome === Welcome.Shown => welcome(card).setKey("welcome")
         case Page.Gift(card, box, settled) => gift(model, card, box, settled, flat).setKey("gift")
       },
+      BuiltWithView.opener(model).getOrElse(tyrian.Empty),
+      BuiltWithView.popUp(model).getOrElse(tyrian.Empty),
     )
   }
 
