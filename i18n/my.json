@@ -23,7 +23,7 @@
     ],
     "christmas": "ပျော်ရွှင်ဖွယ်|ခရစ္စမတ်",
     "newYear": "နှစ်သစ်မှာ|ပျော်ရွှင်ပါစေ။",
-    "wish": "နေ့ရက်တိုင်း|ပျော်ရွှင်မှုများ|ပြည့်စုံပါစေ။",
+    "wish": "နေ့ရက်တိုင်း|ပျော်ရွှင်မှုများနှင့်|ပြည့်စုံပါစေ။",
     "closing": "မေတ္တာဖြင့်",
     "signature": "{sender}"
   },
@@ -39,5 +39,5 @@
     "closing": "With loving kindness"
   },
   "confidence": "low",
-  "notes": "Native Burmese review needed for natural card register, spelling and line breaks."
+  "notes": "Two other AI agents reviewed the texts, and no native speaker did. သင့် in giftTag.noName is neutral, but a little impersonal. Native review is still needed for natural card register, spelling and line breaks."
 }

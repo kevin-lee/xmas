@@ -24,7 +24,7 @@
     "christmas": "ສຸກສັນ|ວັນຄຣິດສະມາດ",
     "newYear": "ສະບາຍດີ|ປີໃໝ່!",
     "wish": "ຂໍໃຫ້|ທຸກໆມື້|ເຕັມໄປດ້ວຍ|ຄວາມສຸກ",
-    "closing": "ດ້ວຍ|ຄວາມປາຖະໜາດີ",
+    "closing": "ດ້ວຍຄວາມປາຖະໜາດີ",
     "signature": "{sender}"
   },
   "giftTag": {
@@ -39,5 +39,5 @@
     "closing": "With good wishes"
   },
   "confidence": "low",
-  "notes": "Native Lao review needed for Christmas loanword spelling and line breaks."
+  "notes": "Two other AI agents reviewed the texts, and no native speaker did. ທ່ານ in giftTag.noName is polite and a little formal for a close friend. Native review is still needed for Christmas loanword spelling and line breaks."
 }
