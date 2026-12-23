@@ -41,6 +41,8 @@ People keep the links that they received. `RouteSpec` has examples of links, and
 
 ## Deploy
 
+A pull request starts `.github/workflows/ci.yml`, which checks the format, runs the tests and builds the site.
+
 A push to `main` starts `.github/workflows/deploy.yml`, which builds the site and publishes it to the `gh-pages` branch. `static/public/CNAME` has the address of the site.
 
 ### Google Analytics
