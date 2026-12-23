@@ -1,7 +1,7 @@
 package kevinlee.xmas.three
 
 import cats.syntax.all.*
-import kevinlee.xmas.message.{LetterFlight, MessageArea, MessageLayout, MessageLine, PlacedLetter}
+import kevinlee.xmas.message.{LetterFlight, MessageArea, MessageFont, MessageLayout, MessageLine, PlacedLetter}
 import kevinlee.xmas.model.{GiftCard, Vec3}
 import kevinlee.xmas.three.Gl.Obj
 
@@ -22,7 +22,7 @@ final private[three] class ChristmasLetters(kit: ChristmasKit, source: Vec3) {
   /** One letter: its mesh, its place in the message, 2 random numbers for its way, and its turns on the way. */
   final private case class Letter(mesh: Obj, place: PlacedLetter, chanceA: Double, chanceB: Double, spin: Double)
 
-  private val font: HandFont = {
+  private val handFont: HandFont = {
     val (_, g) = kit.canvas(8, 8)
     new HandFont(g)
   }
@@ -55,6 +55,7 @@ final private[three] class ChristmasLetters(kit: ChristmasKit, source: Vec3) {
   // Mutable interop state, confined to this three.js boundary.
   // scalafix:off DisableSyntax.var
   private var card: Option[GiftCard]            = none[GiftCard]
+  private var font: MessageFont                 = MessageFont.Marker
   private var letters: Vector[Letter]           = Vector.empty
   private var pictures: Map[String, Obj]        = Map.empty
   private var laidFor: Option[(Double, Double)] = none[(Double, Double)]
@@ -74,7 +75,7 @@ final private[three] class ChristmasLetters(kit: ChristmasKit, source: Vec3) {
   private def picture(letter: String): Obj =
     pictures.getOrElse(
       letter, {
-        val texture  = kit.ctex(LetterPaint.Canvas, LetterPaint.Canvas, Wrap.Clamp)(LetterPaint.gold(letter))
+        val texture  = kit.ctex(LetterPaint.Canvas, LetterPaint.Canvas, Wrap.Clamp)(LetterPaint.gold(letter, font))
         // The letters write their depth. Without it, the pass that darkens corners (ambient occlusion)
         // draws the corners of the tree behind them on their faces.
         val material = Gl.basic(
@@ -96,7 +97,7 @@ final private[three] class ChristmasLetters(kit: ChristmasKit, source: Vec3) {
   }
 
   /** Shows the message of another card, or draws the letters again after a font arrived. */
-  def write(next: Option[GiftCard]): Unit = {
+  def write(next: Option[GiftCard], nextFont: MessageFont): Unit = {
     clear()
     pictures.values.foreach { material =>
       val _ = material.map.applyDynamic("dispose")()
@@ -104,6 +105,7 @@ final private[three] class ChristmasLetters(kit: ChristmasKit, source: Vec3) {
     }
     pictures = Map.empty
     card = next
+    font = nextFont
   }
 
   /** The size of the picture at the distance of the message. */
@@ -124,7 +126,7 @@ final private[three] class ChristmasLetters(kit: ChristmasKit, source: Vec3) {
         tall * ChristmasLetters.HeightPart,
         ChristmasLetters.MaxFont,
       )
-      val layout       = MessageLayout.of(card.toList.flatMap(MessageLine.of), font.measure, area)
+      val layout       = MessageLayout.of(card.toList.flatMap(MessageLine.of), handFont.measure(font), area)
       val random       = kit.random(99)
       letters = layout
         .letters

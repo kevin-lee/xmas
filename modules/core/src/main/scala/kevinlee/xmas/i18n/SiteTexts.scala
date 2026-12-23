@@ -125,6 +125,8 @@ object SiteTexts {
     qrcodeGenerator: String,
     gochiHand: String,
     gaegu: String,
+    playpenSans: String,
+    notoSerif: String,
   )
 }
 

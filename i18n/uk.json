@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "code": "uk",
+  "englishName": "Ukrainian",
+  "nativeName": "Українська",
+  "message": {
+    "greetings": [
+      {
+        "id": "to",
+        "text": "Для: {name}",
+        "use": "General dedication with the name as a label"
+      },
+      {
+        "id": "name",
+        "text": "{name}",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "Веселого Різдва",
+    "newYear": "і щасливого Нового року!",
+    "wish": "Нехай кожен день дарує радість і тепло.",
+    "closing": "З найкращими побажаннями,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "Кому",
+    "name": "{name}",
+    "noName": "Для Вас"
+  },
+  "backTranslation": {
+    "christmas": "Merry Christmas",
+    "newYear": "And a happy New Year!",
+    "wish": "May every day give joy and warmth.",
+    "closing": "With best wishes,"
+  },
+  "confidence": "medium",
+  "notes": "A label-style dedication avoids the Ukrainian vocative and genitive. Christmas dates vary by tradition."
+}

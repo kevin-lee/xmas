@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "code": "el",
+  "englishName": "Greek",
+  "nativeName": "Ελληνικά",
+  "message": {
+    "greetings": [
+      {
+        "id": "to",
+        "text": "Προς: {name}",
+        "use": "General dedication with the name as a label"
+      },
+      {
+        "id": "name",
+        "text": "{name}",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "Καλά Χριστούγεννα",
+    "newYear": "και καλή χρονιά!",
+    "wish": "Κάθε μέρα να είναι γεμάτη χαρά και φως.",
+    "closing": "Με τις θερμότερες ευχές,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "Παραλήπτης",
+    "name": "{name}",
+    "noName": "Ένα ξεχωριστό δώρο"
+  },
+  "backTranslation": {
+    "christmas": "Merry Christmas",
+    "newYear": "And a good year!",
+    "wish": "May every day be full of joy and light.",
+    "closing": "With the warmest wishes,"
+  },
+  "confidence": "medium",
+  "notes": "Label-style address avoids the Greek vocative. Standard warm Christmas and New Year formulas."
+}

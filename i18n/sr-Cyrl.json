@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "code": "sr-Cyrl",
+  "englishName": "Serbian (Cyrillic)",
+  "nativeName": "Српски",
+  "message": {
+    "greetings": [
+      {
+        "id": "to",
+        "text": "За: {name}",
+        "use": "General dedication with the name as a label"
+      },
+      {
+        "id": "name",
+        "text": "{name}",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "Срећан Божић",
+    "newYear": "и срећна Нова година!",
+    "wish": "Нека сваки дан буде пун радости и мира.",
+    "closing": "Уз најлепше жеље,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "Прималац",
+    "name": "{name}",
+    "noName": "Посебан поклон"
+  },
+  "backTranslation": {
+    "christmas": "Merry Christmas",
+    "newYear": "And a Happy New Year!",
+    "wish": "May every day be full of joy and peace.",
+    "closing": "With the finest wishes,"
+  },
+  "confidence": "medium",
+  "notes": "Label-style address avoids the Serbian vocative and accusative. Serbian Orthodox Christmas is generally on 7 January."
+}

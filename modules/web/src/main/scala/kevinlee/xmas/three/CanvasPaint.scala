@@ -45,12 +45,6 @@ private[three] object CanvasPaint {
 
   type Ctx = dom.CanvasRenderingContext2D
 
-  /** The font of the hand-written texts: a marker font for English and a hand-written font for Korean.
-    * The marker font has small letters, so that a name such as `sbt Plugin` keeps its letters.
-    */
-  val Marker: String =
-    "\"Gochi Hand\", \"Gaegu\", \"Marker Felt\", \"Chalkboard SE\", \"Comic Sans MS\", cursive"
-
   val Tau: Double = 6.283
 
   /** `count` small light and dark marks at random places. `alpha` is the largest opacity of a mark. */

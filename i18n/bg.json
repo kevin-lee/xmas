@@ -1,0 +1,58 @@
+{
+  "format": 1,
+  "code": "bg",
+  "englishName": "Bulgarian",
+  "nativeName": "Български",
+  "message": {
+    "greetings": [
+      {
+        "id": "to",
+        "text": "За {name},",
+        "use": "General, gender-neutral, for everyone"
+      },
+      {
+        "id": "dear-f",
+        "text": "Скъпа {name},",
+        "use": "Warm, to a woman"
+      },
+      {
+        "id": "dear-m",
+        "text": "Скъпи {name},",
+        "use": "Warm, to a man"
+      },
+      {
+        "id": "respectful-f",
+        "text": "Уважаема {name},",
+        "use": "Formal, to a woman"
+      },
+      {
+        "id": "respectful-m",
+        "text": "Уважаеми {name},",
+        "use": "Formal, to a man"
+      },
+      {
+        "id": "name",
+        "text": "{name},",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "Весела Коледа",
+    "newYear": "и щастлива Нова година!",
+    "wish": "Нека всеки ден носи радост и топлина.",
+    "closing": "С най-сърдечни пожелания,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "За",
+    "name": "{name}",
+    "noName": "Специален подарък"
+  },
+  "backTranslation": {
+    "christmas": "Merry Christmas",
+    "newYear": "And a happy New Year!",
+    "wish": "May every day bring joy and warmth.",
+    "closing": "With heartfelt wishes,"
+  },
+  "confidence": "medium",
+  "notes": "The greetings come from another translation than the other texts. Bulgarian has no noun case inflection for personal names, so unchanged {name} works naturally after За/Скъпа/Скъпи. Uses polite ви/вас forms."
+}

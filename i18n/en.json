@@ -116,7 +116,9 @@
       "threeJs": "The 3D living room and the letters",
       "qrcodeGenerator": "The QR code of the link",
       "gochiHand": "The font of the hand-written texts",
-      "gaegu": "The font of the hand-written Korean texts"
+      "gaegu": "The font of the hand-written Korean texts",
+      "playpenSans": "The font of the messages with other Latin, Cyrillic or Greek letters",
+      "notoSerif": "The font of the Georgian and Armenian messages"
     }
   },
   "backTranslation": {

@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "code": "sl",
+  "englishName": "Slovenian",
+  "nativeName": "Slovenščina",
+  "message": {
+    "greetings": [
+      {
+        "id": "hello",
+        "text": "Pozdravljeni, {name}!",
+        "use": "General and polite"
+      },
+      {
+        "id": "dear-f",
+        "text": "Draga {name},",
+        "use": "Warm, feminine"
+      },
+      {
+        "id": "dear-m",
+        "text": "Dragi {name},",
+        "use": "Warm, masculine"
+      },
+      {
+        "id": "name",
+        "text": "{name},",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "Vesel božič",
+    "newYear": "in srečno novo leto!",
+    "wish": "Naj bo vsak dan poln veselja in topline.",
+    "closing": "Z najlepšimi željami,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "Prejemnik",
+    "name": "{name}",
+    "noName": "Posebno darilo"
+  },
+  "backTranslation": {
+    "christmas": "Merry Christmas",
+    "newYear": "And a happy new year!",
+    "wish": "May every day be full of joy and warmth.",
+    "closing": "With the finest wishes,"
+  },
+  "confidence": "high",
+  "notes": ""
+}

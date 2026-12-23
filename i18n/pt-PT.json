@@ -1,0 +1,58 @@
+{
+  "format": 1,
+  "code": "pt-PT",
+  "englishName": "Portuguese (Portugal)",
+  "nativeName": "Português (Portugal)",
+  "message": {
+    "greetings": [
+      {
+        "id": "hello",
+        "text": "Olá, {name}!",
+        "use": "General, warm and gender-neutral"
+      },
+      {
+        "id": "dear-f",
+        "text": "Querida {name},",
+        "use": "Warm, feminine"
+      },
+      {
+        "id": "dear-m",
+        "text": "Querido {name},",
+        "use": "Warm, masculine"
+      },
+      {
+        "id": "respectful-f",
+        "text": "Estimada {name},",
+        "use": "Polite, feminine"
+      },
+      {
+        "id": "respectful-m",
+        "text": "Estimado {name},",
+        "use": "Polite, masculine"
+      },
+      {
+        "id": "name",
+        "text": "{name},",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "Feliz Natal",
+    "newYear": "e um próspero Ano Novo!",
+    "wish": "Que o novo ano traga muita paz e alegria.",
+    "closing": "Com os melhores votos,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "Para",
+    "name": "{name}",
+    "noName": "Um presente especial"
+  },
+  "backTranslation": {
+    "christmas": "Merry Christmas",
+    "newYear": "And a prosperous New Year!",
+    "wish": "May the new year bring much peace and joy.",
+    "closing": "With best wishes,"
+  },
+  "confidence": "high",
+  "notes": ""
+}

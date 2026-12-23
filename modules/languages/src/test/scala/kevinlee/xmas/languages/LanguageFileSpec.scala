@@ -7,7 +7,7 @@ import hedgehog.runner.*
 object LanguageFileSpec extends Properties {
 
   override def tests: List[Test] = List(
-    example("English is first, and the others are in the order of their codes", order),
+    example("English is first, and the others are in the order of their native names", order),
     example("a language with no texts of the site is only for messages", messageOnly),
     example("the notes for the translator are not in the result", ignoresNotes),
     example("a wrong file gives the place and the problem of each error", errors),
@@ -37,9 +37,13 @@ object LanguageFileSpec extends Properties {
   private def korean(content: String): List[String] = problems(english, "ko.json" -> content)
 
   def order: Result = {
-    val files = List("zh-Hant-TW", "ko", "es").map(code => (code + ".json") -> content(code, message, tag, ""))
+    val names =
+      List("ko" -> "한국어", "ru" -> "Русский", "tr" -> "Türkçe", "is" -> "Íslenska", "cs" -> "Čeština", "da" -> "Dansk")
+    val files = names.map {
+      case (code, name) => (code + ".json") -> content(code, message, tag, "").replace("\"X\"", "\"" + name + "\"")
+    }
     LanguageFile.readAll(files :+ english).map(_.toList.map(_.code)).toOption ====
-      List("en", "es", "ko", "zh-Hant-TW").some
+      List("en", "cs", "da", "is", "tr", "ru", "ko").some
   }
 
   def messageOnly: Result =

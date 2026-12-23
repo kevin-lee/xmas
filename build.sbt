@@ -83,6 +83,9 @@ lazy val web = project
     stIgnore := List(
       "@fontsource/gochi-hand",
       "@fontsource/gaegu",
+      "@fontsource/playpen-sans",
+      "@fontsource/noto-serif-georgian",
+      "@fontsource/noto-serif-armenian",
       "qrcode-generator",
     ),
     libraryDependencies ++= List(

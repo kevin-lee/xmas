@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "code": "nl",
+  "englishName": "Dutch",
+  "nativeName": "Nederlands",
+  "message": {
+    "greetings": [
+      {
+        "id": "dear",
+        "text": "Beste {name},",
+        "use": "General and gender-neutral"
+      },
+      {
+        "id": "warm",
+        "text": "Lieve {name},",
+        "use": "Warm and familiar"
+      },
+      {
+        "id": "name",
+        "text": "{name},",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "Vrolijk kerstfeest",
+    "newYear": "en een gelukkig nieuwjaar!",
+    "wish": "Moge elke dag warmte en vreugde brengen.",
+    "closing": "Hartelijke groeten,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "Voor",
+    "name": "{name}",
+    "noName": "Een cadeautje"
+  },
+  "backTranslation": {
+    "christmas": "Merry Christmas",
+    "newYear": "And a happy New Year!",
+    "wish": "May every day bring warmth and joy.",
+    "closing": "Warm greetings,"
+  },
+  "confidence": "high",
+  "notes": ""
+}

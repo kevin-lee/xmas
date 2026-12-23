@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "code": "hy",
+  "englishName": "Armenian",
+  "nativeName": "Հայերեն",
+  "message": {
+    "greetings": [
+      {
+        "id": "dear",
+        "text": "Սիրելի՛ {name},",
+        "use": "General, warm"
+      },
+      {
+        "id": "respectful",
+        "text": "Հարգելի՛ {name},",
+        "use": "Formal and respectful"
+      },
+      {
+        "id": "name",
+        "text": "{name},",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "Շնորհավոր Սուրբ Ծնունդ",
+    "newYear": "և շնորհավոր Ամանոր։",
+    "wish": "Թող ամեն օր ուրախություն պարգևի։",
+    "closing": "Ջերմ բարեմաղթանքներով՝",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "Ստացող",
+    "name": "{name}",
+    "noName": "Ձեզ համար"
+  },
+  "backTranslation": {
+    "christmas": "Merry Christmas",
+    "newYear": "And Happy New Year.",
+    "wish": "May every day bring joy.",
+    "closing": "With warm wishes,"
+  },
+  "confidence": "medium",
+  "notes": "Eastern Armenian. Armenian Apostolic Christmas is generally celebrated on 6 January, and the local formula often puts New Year first."
+}

@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "code": "tr",
+  "englishName": "Turkish",
+  "nativeName": "Türkçe",
+  "message": {
+    "greetings": [
+      {
+        "id": "dear",
+        "text": "Sevgili {name},",
+        "use": "General, warm and gender-neutral"
+      },
+      {
+        "id": "respectful",
+        "text": "Sayın {name},",
+        "use": "Formal and respectful"
+      },
+      {
+        "id": "name",
+        "text": "{name},",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "Mutlu Noeller",
+    "newYear": "ve mutlu yıllar!",
+    "wish": "Yeni yıl sağlık, huzur ve neşe getirsin.",
+    "closing": "En içten dileklerimle,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "Alıcı",
+    "name": "{name}",
+    "noName": "Sizin için"
+  },
+  "backTranslation": {
+    "christmas": "Merry Christmas",
+    "newYear": "And Happy New Year!",
+    "wish": "May the new year bring health, peace and joy.",
+    "closing": "With my sincerest wishes,"
+  },
+  "confidence": "high",
+  "notes": ""
+}

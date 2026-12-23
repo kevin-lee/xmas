@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "code": "kk",
+  "englishName": "Kazakh",
+  "nativeName": "Қазақ тілі",
+  "message": {
+    "greetings": [
+      {
+        "id": "dear",
+        "text": "Құрметті {name}!",
+        "use": "General and respectful"
+      },
+      {
+        "id": "hello",
+        "text": "Сәлеметсіз бе, {name}!",
+        "use": "Polite general greeting"
+      },
+      {
+        "id": "name",
+        "text": "{name}!",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "Рождество құтты болсын!",
+    "newYear": "Жаңа жыл құтты болсын!",
+    "wish": "Әр күніңіз қуаныш пен жылулыққа толсын.",
+    "closing": "Ізгі тілекпен,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "Алушы",
+    "name": "{name}",
+    "noName": "Сізге арналған"
+  },
+  "backTranslation": {
+    "christmas": "Happy Christmas!",
+    "newYear": "Happy New Year!",
+    "wish": "May each of your days be full of joy and warmth.",
+    "closing": "With good wishes,"
+  },
+  "confidence": "medium",
+  "notes": "Christmas wording and register should be checked locally, including preferences among different faith communities."
+}

@@ -5,7 +5,7 @@ import cats.effect.std.{Dispatcher, Queue}
 import cats.syntax.all.*
 import fs2.Stream
 import kevinlee.xmas.i18n.Language
-import kevinlee.xmas.message.{GiftBox, GiftTag, MessageLine}
+import kevinlee.xmas.message.{GiftBox, GiftTag, MessageFont, MessageLine}
 import kevinlee.xmas.model.{GiftCard, PersonName, Vec3}
 import kevinlee.xmas.room.*
 import kevinlee.xmas.three.Gl.Obj
@@ -443,9 +443,10 @@ final class ChristmasScene private (
     */
   def write(to: Option[PersonName], language: Language, card: Option[GiftCard]): IO[Unit] = {
     val tag  = GiftTag.of(to, language)
-    val draw = IO(if (disposed) () else gift.write(tag, ready = to.isDefined || card.isDefined, card))
+    val font = MessageFont.of(language, to.toList ++ card.toList.map(_.from))
+    val draw = IO(if (disposed) () else gift.write(tag, font, ready = to.isDefined || card.isDefined, card))
     val text = (tag.text :: tag.above.toList ++ card.toList.flatMap(MessageLine.of).map(_.text)).mkString
-    draw *> ChristmasScene.awaitFonts(text) *> draw
+    draw *> ChristmasScene.awaitFonts(font, text) *> draw
   }
 
   /** Opens or closes the gift box. An open box turns the camera to the front of the gift. */
@@ -544,9 +545,6 @@ object ChristmasScene {
     options.asInstanceOf[dom.EventListenerOptions] // scalafix:ok DisableSyntax.asInstanceOf
   }
 
-  /** The hand-written fonts: one for Latin letters and one for Korean. */
-  private val MarkerFonts: List[String] = List("40px \"Gochi Hand\"", "40px \"Gaegu\"")
-
   /** The distance between the first 2 pointers, for a pinch. */
   private def spread(pointers: Map[Double, (Double, Double)]): Double =
     pointers.values.toList match {
@@ -554,17 +552,18 @@ object ChristmasScene {
       case _ => 0.0
     }
 
-  /** Waits a short time until the browser has the hand-written fonts for `text`. */
-  private def awaitFonts(text: String): IO[Unit] =
-    MarkerFonts
-      .traverse_ { font =>
+  /** Waits a short time until the browser has the parts of the hand-written fonts for `text`. */
+  private def awaitFonts(messageFont: MessageFont, text: String): IO[Unit] =
+    messageFont
+      .families
+      .traverse_ { family =>
         IO.fromPromise(
           IO(
             js.Dynamic
               .global
               .document
               .fonts
-              .load(font, "Merry Christmas" + text)
+              .load("40px '" + family + "'", "Merry Christmas" + text)
               .asInstanceOf[js.Promise[js.Any]] // scalafix:ok DisableSyntax.asInstanceOf
           )
         ).void
@@ -578,7 +577,7 @@ object ChristmasScene {
     quality: ChristmasQuality,
   ): IO[ChristmasScene] =
     for {
-      _         <- awaitFonts("")
+      _         <- awaitFonts(MessageFont.Marker, "")
       allocated <- Dispatcher.sequential[IO].allocated
       queue     <- Queue.unbounded[IO, ChristmasEvent]
       drawn     <- Deferred[IO, Unit]

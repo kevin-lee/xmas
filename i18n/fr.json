@@ -1,0 +1,53 @@
+{
+  "format": 1,
+  "code": "fr",
+  "englishName": "French",
+  "nativeName": "Français",
+  "message": {
+    "greetings": [
+      {
+        "id": "to",
+        "text": "À {name},",
+        "use": "General, gender-neutral dedication"
+      },
+      {
+        "id": "dear-f",
+        "text": "Chère {name},",
+        "use": "Warm, feminine"
+      },
+      {
+        "id": "dear-m",
+        "text": "Cher {name},",
+        "use": "Warm, masculine"
+      },
+      {
+        "id": "hello",
+        "text": "Bonjour {name},",
+        "use": "Polite, gender-neutral"
+      },
+      {
+        "id": "name",
+        "text": "{name},",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "Joyeux Noël",
+    "newYear": "et bonne année !",
+    "wish": "Que chaque jour apporte joie et douceur.",
+    "closing": "Avec mes meilleurs vœux,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "Pour",
+    "name": "{name}",
+    "noName": "Pour vous"
+  },
+  "backTranslation": {
+    "christmas": "Merry Christmas",
+    "newYear": "And Happy New Year!",
+    "wish": "May every day bring joy and sweetness.",
+    "closing": "With my best wishes,"
+  },
+  "confidence": "high",
+  "notes": ""
+}

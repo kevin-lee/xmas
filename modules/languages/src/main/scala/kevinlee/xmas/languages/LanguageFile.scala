@@ -7,6 +7,9 @@ import cats.{Eq, Show}
 import io.circe.parser.parse
 import io.circe.{Json, JsonObject}
 
+import java.text.Collator
+import java.util.Locale
+
 /** A text of a language file with its name. */
 final case class NamedText(name: String, text: String) derives Eq, Show
 
@@ -218,7 +221,13 @@ object LanguageFile {
       }
   }
 
-  /** The languages in the files, English first and then in the order of their codes. A file is its name and its content. */
+  /** The order of the native names, as in a dictionary, with the scripts one after the other. */
+  private val byName: Ordering[LanguageFile] = {
+    val collator = Collator.getInstance(Locale.ROOT)
+    Ordering.fromLessThan[LanguageFile]((a, b) => collator.compare(a.nativeName, b.nativeName) < 0).orElseBy(_.code)
+  }
+
+  /** The languages in the files, English first and then in the order of their native names. A file is its name and its content. */
   def readAll(files: List[(String, String)]): Checked[NonEmptyList[LanguageFile]] =
     files.traverse { case (name, content) => read(name, content) }.andThen { languages =>
       val (found, others) = languages.partition(_.code === EnglishCode)
@@ -226,6 +235,6 @@ object LanguageFile {
         .find(_.site.isDefined)
         .fold(
           failed[NonEmptyList[LanguageFile]](EnglishCode + Extension, "site", "is missing")
-        )(english => others.traverse_(matches(_, english)).as(NonEmptyList(english, others.sortBy(_.code))))
+        )(english => others.traverse_(matches(_, english)).as(NonEmptyList(english, others.sorted(using byName))))
     }
 }

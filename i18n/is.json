@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "code": "is",
+  "englishName": "Icelandic",
+  "nativeName": "Íslenska",
+  "message": {
+    "greetings": [
+      {
+        "id": "hello",
+        "text": "Halló, {name}!",
+        "use": "General, gender-neutral"
+      },
+      {
+        "id": "dear-f",
+        "text": "Kæra {name},",
+        "use": "Warm, feminine"
+      },
+      {
+        "id": "dear-m",
+        "text": "Kæri {name},",
+        "use": "Warm, masculine"
+      },
+      {
+        "id": "name",
+        "text": "{name},",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "Gleðileg jól",
+    "newYear": "og farsælt komandi ár!",
+    "wish": "Megi hver dagur færa gleði og hlýju.",
+    "closing": "Með hlýjum kveðjum,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "Viðtakandi",
+    "name": "{name}",
+    "noName": "Lítil gjöf"
+  },
+  "backTranslation": {
+    "christmas": "Merry Christmas",
+    "newYear": "And a prosperous coming year!",
+    "wish": "May every day bring joy and warmth.",
+    "closing": "With warm greetings,"
+  },
+  "confidence": "medium",
+  "notes": "The conventional formula is intended before 1 January. Native review recommended for salutation and gift tag."
+}

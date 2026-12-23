@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "code": "vi",
+  "englishName": "Vietnamese",
+  "nativeName": "Tiếng Việt",
+  "message": {
+    "greetings": [
+      {
+        "id": "to",
+        "text": "Gửi {name},",
+        "use": "General, warm"
+      },
+      {
+        "id": "respectful",
+        "text": "Kính gửi {name},",
+        "use": "Formal and respectful"
+      },
+      {
+        "id": "name",
+        "text": "{name},",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "Giáng sinh an lành",
+    "newYear": "và năm mới hạnh phúc!",
+    "wish": "Chúc mỗi ngày đều tràn ngập niềm vui.",
+    "closing": "Thân mến,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "Gửi",
+    "name": "{name}",
+    "noName": "Dành tặng bạn"
+  },
+  "backTranslation": {
+    "christmas": "Peaceful Christmas",
+    "newYear": "And a happy New Year!",
+    "wish": "May every day overflow with joy.",
+    "closing": "Affectionately,"
+  },
+  "confidence": "high",
+  "notes": ""
+}

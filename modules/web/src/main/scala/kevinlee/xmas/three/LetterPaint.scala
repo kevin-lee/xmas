@@ -1,13 +1,14 @@
 package kevinlee.xmas.three
 
+import kevinlee.xmas.message.MessageFont
 import kevinlee.xmas.three.CanvasPaint.Ctx
 
 /** Measures the hand-written font, for the layout of the message and of the name on the tag. */
 final private[three] class HandFont(g: Ctx) {
 
   /** The width of a text in ems. The browser gives the kerning too. */
-  def measure(text: String): Double = {
-    g.font = HandFont.Probe.toString + "px " + CanvasPaint.Marker
+  def measure(font: MessageFont)(text: String): Double = {
+    g.font = HandFont.Probe.toString + "px " + font.stack
     g.measureText(text).width / HandFont.Probe.toDouble
   }
 }
@@ -26,9 +27,9 @@ private[three] object LetterPaint {
   /** A mesh of the size 1 shows the whole canvas, so a letter of the size 1 needs a mesh this large. */
   val MeshPerFont: Double = Canvas.toDouble / Font.toDouble
 
-  def gold(letter: String)(g: Ctx, w: Double, h: Double): Unit = {
+  def gold(letter: String, font: MessageFont)(g: Ctx, w: Double, h: Double): Unit = {
     g.clearRect(0.0, 0.0, w, h)
-    g.font = Font.toString + "px " + CanvasPaint.Marker
+    g.font = Font.toString + "px " + font.stack
     g.textAlign = "center"
     g.textBaseline = "middle"
     g.lineJoin = "round"

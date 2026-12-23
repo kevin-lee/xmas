@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "code": "mn-Cyrl",
+  "englishName": "Mongolian (Cyrillic)",
+  "nativeName": "Монгол хэл",
+  "message": {
+    "greetings": [
+      {
+        "id": "hello",
+        "text": "Сайн байна уу, {name}!",
+        "use": "Polite, general greeting"
+      },
+      {
+        "id": "name",
+        "text": "{name},",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "Зул сарын мэнд!",
+    "newYear": "Шинэ жилийн мэнд хүргэе!",
+    "wish": "Ирэх он аз жаргал, баяр баяслаар дүүрэн байг.",
+    "closing": "Халуун мэндчилгээ дэвшүүлье,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "Хүлээн авагч",
+    "name": "{name}",
+    "noName": "Танд зориулав"
+  },
+  "backTranslation": {
+    "christmas": "Christmas greetings!",
+    "newYear": "Happy New Year!",
+    "wish": "May the coming year be full of happiness and joy.",
+    "closing": "I extend warm greetings,"
+  },
+  "confidence": "medium",
+  "notes": "Christmas terminology and card closings merit local review."
+}

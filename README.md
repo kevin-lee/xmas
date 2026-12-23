@@ -16,7 +16,7 @@ There is no backend. The names are in the part of the link after `#`, which the 
 
 ## Languages
 
-The site is in English and Korean. It uses the language of the browser, or English when it does not have that language. The list of languages on the page changes it, and the browser keeps the choice. The language of the message is a different choice of the sender, and the link has it. The preview of a link in a message app is always in English, because the app cannot see the part of the link after `#`.
+The site is in English and Korean, and a message can be in 44 languages. The site uses the language of the browser, or English when it does not have that language. The list of languages on the page changes it, and the browser keeps the choice. The language of the message is a different choice of the sender, and the link has it. The preview of a link in a message app is always in English, because the app cannot see the part of the link after `#`.
 
 Each language is one file in the folder `i18n`, and the name of the file is the language code, for example `ko.json`. The build checks the files and writes the Scala code of the languages (`modules/languages`). An error in a file stops the build and tells the place of the error.
 
@@ -29,9 +29,12 @@ Each language is one file in the folder `i18n`, and the name of the file is the 
 
 `en.json` is the model. Each other file must have the same texts with the same placeholders, such as `{name}`. Only the greetings can be different.
 
-To add a language, add its file. The code does not change. Three things do not work yet:
+An AI agent wrote the texts of most languages. The field `confidence` tells how sure it was. A native speaker did not check them.
 
-- The site has hand-written fonts only for English, some other languages with Latin letters, and Korean. Other letters show in a font of the device.
+A message has one hand-written font (`MessageFont`). It is Gochi Hand when that font has all letters of the message and of the names, and Playpen Sans when the message has other Latin letters, or Cyrillic or Greek letters. Korean letters are in Gaegu. Georgian and Armenian have no hand-written font in the font collection, so they are in Noto Serif.
+
+To add a language, add its file. The code does not change when these fonts have its letters. Two things do not work yet:
+
 - The message breaks only at spaces, which does not fit languages such as Japanese and Thai. The build does not accept a `|` in a text.
 - Each letter of the message moves alone and from left to right. This breaks scripts with joined letters or from right to left, such as Hindi and Arabic.
 
