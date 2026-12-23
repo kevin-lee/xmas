@@ -61,6 +61,10 @@ lazy val core = crossProject(JSPlatform, JVMPlatform)
     Compile / sourceGenerators += generateLanguages.taskValue,
     testFrameworks += TestFramework("hedgehog.sbt.Framework"),
   )
+  .jvmSettings(
+    // The tests that compare the code with the libraries of Java.
+    Test / unmanagedSourceDirectories += (ThisBuild / baseDirectory).value / "modules/core/src/test/scala-jvm"
+  )
 
 lazy val web = project
   .in(file("modules/web"))
@@ -92,6 +96,17 @@ lazy val web = project
       "@fontsource/noto-serif-lao",
       "@fontsource/noto-serif-khmer",
       "@fontsource/padauk",
+      "@fontsource/playpen-sans-deva",
+      "@fontsource/playpen-sans-arabic",
+      "@fontsource/playpen-sans-hebrew",
+      "@fontsource/kavivanar",
+      "@fontsource/lakki-reddy",
+      "@fontsource/chilanka",
+      "@fontsource/noto-serif-bengali",
+      "@fontsource/noto-serif-kannada",
+      "@fontsource/noto-serif-gujarati",
+      "@fontsource/noto-serif-gurmukhi",
+      "@fontsource/noto-serif-sinhala",
       "qrcode-generator",
     ),
     libraryDependencies ++= List(

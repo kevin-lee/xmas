@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "code": "ne",
+  "englishName": "Nepali",
+  "nativeName": "नेपाली",
+  "message": {
+    "greetings": [
+      {
+        "id": "dear",
+        "text": "प्रिय {name},",
+        "use": "General, warm"
+      },
+      {
+        "id": "respectful",
+        "text": "आदरणीय {name},",
+        "use": "Formal and respectful"
+      },
+      {
+        "id": "name",
+        "text": "{name},",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "क्रिसमसको शुभकामना",
+    "newYear": "नयाँ वर्षको हार्दिक शुभकामना!",
+    "wish": "हरेक दिन खुसी र मायाले भरियोस्।",
+    "closing": "स्नेहसहित,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "प्रापक",
+    "name": "{name}",
+    "noName": "तपाईंका लागि"
+  },
+  "backTranslation": {
+    "christmas": "Christmas wishes",
+    "newYear": "Heartfelt New Year wishes!",
+    "wish": "May every day be full of happiness and love.",
+    "closing": "With affection,"
+  },
+  "confidence": "medium",
+  "notes": "January New Year is implied by the Christmas context. Native review recommended for the closing."
+}

@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "code": "si",
+  "englishName": "Sinhala",
+  "nativeName": "සිංහල",
+  "message": {
+    "greetings": [
+      {
+        "id": "dear",
+        "text": "ආදරණීය {name},",
+        "use": "General, warm"
+      },
+      {
+        "id": "respectful",
+        "text": "ගරු {name},",
+        "use": "Formal and respectful"
+      },
+      {
+        "id": "name",
+        "text": "{name},",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "සුබ නත්තලක්",
+    "newYear": "සුබ අලුත් අවුරුද්දක් වේවා!",
+    "wish": "හැම දවසක්ම සතුටින් පිරේවා!",
+    "closing": "ආදරයෙන්,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "",
+    "name": "{name} වෙත",
+    "noName": "ඔබ වෙනුවෙන්"
+  },
+  "backTranslation": {
+    "christmas": "Happy Christmas",
+    "newYear": "May you have a happy New Year!",
+    "wish": "May every day be filled with happiness!",
+    "closing": "With love,"
+  },
+  "confidence": "medium",
+  "notes": "Native review recommended for formal salutation and card register. New Year is understood from Christmas context."
+}

@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "code": "te",
+  "englishName": "Telugu",
+  "nativeName": "తెలుగు",
+  "message": {
+    "greetings": [
+      {
+        "id": "dear",
+        "text": "ప్రియమైన {name},",
+        "use": "General, warm"
+      },
+      {
+        "id": "respectful",
+        "text": "గౌరవనీయులైన {name} గారికి,",
+        "use": "Formal and respectful"
+      },
+      {
+        "id": "name",
+        "text": "{name},",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "క్రిస్మస్ శుభాకాంక్షలు",
+    "newYear": "నూతన సంవత్సర శుభాకాంక్షలు!",
+    "wish": "ప్రతి రోజూ ఆనందంతో నిండిపోవాలి.",
+    "closing": "హృదయపూర్వక శుభాకాంక్షలతో,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "గ్రహీత",
+    "name": "{name}",
+    "noName": "మీ కోసం"
+  },
+  "backTranslation": {
+    "christmas": "Christmas wishes",
+    "newYear": "New Year wishes!",
+    "wish": "May every day be filled with joy.",
+    "closing": "With heartfelt wishes,"
+  },
+  "confidence": "medium",
+  "notes": "The honorific and closing should be checked by a native speaker for formality."
+}

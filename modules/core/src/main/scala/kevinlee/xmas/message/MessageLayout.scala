@@ -3,16 +3,24 @@ package kevinlee.xmas.message
 import cats.{Eq, Show}
 import cats.derived.*
 import cats.syntax.all.*
-import kevinlee.xmas.model.Graphemes
+import kevinlee.xmas.model.{Graphemes, TextDirection}
 
 /** The space for a message. `maxFont` is the largest size of a letter with the scale 1. */
 final case class MessageArea(width: Double, height: Double, maxFont: Double) derives Eq, Show
 
-/** One letter of a laid out message: its middle, from the middle of the area, and its size. `near` is how much nearer
+/** One letter of a laid out message, or the letters that [[LetterPieces]] keeps together: its middle, from the middle of the area, and its size. `near` is how much nearer
   * to the visitor it is than the first letter. The pictures of 2 letters can overlap, and at the same distance the one
   * in front would change from frame to frame, so each letter is in front of the letter before it.
   */
-final case class PlacedLetter(letter: String, x: Double, y: Double, size: Double, near: Double) derives Eq, Show
+final case class PlacedLetter(
+  letter: String,
+  direction: TextDirection,
+  x: Double,
+  y: Double,
+  size: Double,
+  near: Double,
+) derives Eq,
+      Show
 
 /** The letters in the order of reading, and the size of the text as a whole. */
 final case class MessageLayout(letters: List[PlacedLetter], font: Double, width: Double, height: Double)
@@ -21,8 +29,20 @@ final case class MessageLayout(letters: List[PlacedLetter], font: Double, width:
 
 object MessageLayout {
 
-  /** The height of a row, for letters of the size 1. */
-  private val Lead: Double = 1.12
+  /** The height of a row, for letters of the size 1. Devanagari has signs far above and below its letters, so the signs of
+    * 2 rows would touch with the normal height.
+    */
+  private val Lead: Double           = 1.12
+  private val DevanagariLead: Double = 1.45
+
+  private val Devanagari: Range = 0x0900 to 0x097f
+
+  /** The height of a row in ems. */
+  private def heightOf(row: MessageLine): Double = {
+    val isHigh =
+      Graphemes.codePoints(row.text).exists(code => Devanagari.contains(code) && Character.isLetter(code))
+    row.scale * (if (isHigh) DevanagariLead else Lead)
+  }
 
   /** A letter is this much nearer than the letter before it, in the unit of the area. The graphics card can tell this
     * difference, and the visitor cannot see it.
@@ -52,8 +72,8 @@ object MessageLayout {
   private def pieces(word: Piece, limit: Double, measure: String => Double): List[Piece] =
     if (measure(word.text) <= limit) List(word)
     else
-      Graphemes
-        .split(word.text)
+      LetterPieces
+        .smallest(word.text)
         .foldLeft(List.empty[String]) {
           case (row :: rows, letter) if measure(row + letter) <= limit => (row + letter) :: rows
           case (rows, letter) => letter :: rows
@@ -93,7 +113,7 @@ object MessageLayout {
     }
     val broken = lines.exists(line => words(line).exists(word => measure(word.text) > limit / line.scale))
     val width  = rows.map(row => measure(row.text) * row.scale).maxOption.getOrElse(0.0)
-    val height = rows.map(row => row.gap + row.scale * Lead).sum
+    val height = rows.map(row => row.gap + heightOf(row)).sum
     val font   =
       if (width <= 0.0 || height <= 0.0) area.maxFont
       else math.min(area.maxFont, math.min(area.width / width, area.height / height))
@@ -107,24 +127,35 @@ object MessageLayout {
     font: Double,
     measure: String => Double
   ): List[PlacedLetter] = {
-    val long  = measure(row.text) * row.scale
+    val runs  = ReadingOrder.runs(row.text, row.direction).map(run => (run, measure(run.text)))
+    val long  = runs.map { case (_, wide) => wide }.sum * row.scale
     val start = row.align match {
       case LineAlign.Left => -width / 2.0
       case LineAlign.Middle => -long / 2.0
       case LineAlign.Right => width / 2.0 - long
     }
-    // The width of the text up to a letter has the kerning in it.
-    val texts = Graphemes.split(row.text)
-    val ends  = texts.scanLeft("")(_ + _).map(measure)
-    texts.zip(ends.zip(ends.drop(1))).collect {
-      case (letter, (from, to)) if letter.trim.nonEmpty =>
-        PlacedLetter(
-          letter,
-          (start + (from + to) / 2.0 * row.scale) * font,
-          middle * font,
-          row.scale * font,
-          near = 0.0
-        )
+    runs.flatMap {
+      case (run, wide) =>
+        val left  = runs.collect { case (other, width) if other.fromLeft < run.fromLeft => width }.sum
+        // The width of the text up to a letter has the kerning in it.
+        val texts = LetterPieces.split(run.text)
+        val ends  = texts.scanLeft("")(_ + _).map(measure)
+        texts.zip(ends.zip(ends.drop(1))).collect {
+          case (letter, (from, to)) if letter.trim.nonEmpty =>
+            val along = (from + to) / 2.0
+            val x     = left + (run.direction match {
+              case TextDirection.LeftToRight => along
+              case TextDirection.RightToLeft => wide - along
+            })
+            PlacedLetter(
+              letter,
+              run.direction,
+              (start + x * row.scale) * font,
+              middle * font,
+              row.scale * font,
+              near = 0.0,
+            )
+        }
     }
   }
 
@@ -140,7 +171,7 @@ object MessageLayout {
     }
     val (_, letters) = best.rows.foldLeft((best.height / 2.0, Vector.empty[PlacedLetter])) {
       case ((top, placed), row) =>
-        val half   = row.scale * Lead / 2.0
+        val half   = heightOf(row) / 2.0
         val middle = top - row.gap - half
         (middle - half, placed ++ place(row, middle, best.width, best.font, measure))
     }

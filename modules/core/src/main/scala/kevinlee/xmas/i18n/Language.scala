@@ -4,6 +4,7 @@ import cats.data.NonEmptyList
 import cats.derived.*
 import cats.syntax.all.*
 import cats.{Eq, Show}
+import kevinlee.xmas.model.TextDirection
 
 /** A way to start the message, for example `Dear {name},`. Each language has its own ones. A link has the id, so an id
   * must stay the same.
@@ -44,6 +45,9 @@ object Language {
   def parse(code: String): Option[Language] = Languages.all.find(_.code === code)
 
   extension (language: Language) {
+
+    /** The direction of the language, from its name in the language itself. */
+    def direction: TextDirection = TextDirection.of(language.nativeName)
 
     def defaultGreeting: Greeting = language.message.greetings.head
 

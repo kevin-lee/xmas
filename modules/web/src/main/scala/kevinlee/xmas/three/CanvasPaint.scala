@@ -1,5 +1,6 @@
 package kevinlee.xmas.three
 
+import kevinlee.xmas.model.TextDirection
 import kevinlee.xmas.room.Mulberry32
 import org.scalajs.dom
 
@@ -44,6 +45,10 @@ final private[three] class RoomRandom(seed: Int) {
 private[three] object CanvasPaint {
 
   type Ctx = dom.CanvasRenderingContext2D
+
+  /** Sets the direction of the next texts on a canvas. The types of `scala-js-dom` do not have it. */
+  def turnText(g: Ctx, direction: TextDirection): Unit =
+    g.asInstanceOf[js.Dynamic].updateDynamic("direction")(direction.code) // scalafix:ok DisableSyntax.asInstanceOf
 
   val Tau: Double = 6.283
 

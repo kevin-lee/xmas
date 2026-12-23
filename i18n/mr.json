@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "code": "mr",
+  "englishName": "Marathi",
+  "nativeName": "मराठी",
+  "message": {
+    "greetings": [
+      {
+        "id": "dear",
+        "text": "प्रिय {name},",
+        "use": "General, warm"
+      },
+      {
+        "id": "respectful",
+        "text": "आदरणीय {name},",
+        "use": "Formal and respectful"
+      },
+      {
+        "id": "name",
+        "text": "{name},",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "नाताळच्या शुभेच्छा",
+    "newYear": "आणि नववर्षाच्या हार्दिक शुभेच्छा!",
+    "wish": "प्रत्येक दिवस आनंदाने भरून जावो.",
+    "closing": "सप्रेम,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "प्रति",
+    "name": "{name}",
+    "noName": "आपल्यासाठी"
+  },
+  "backTranslation": {
+    "christmas": "Christmas wishes",
+    "newYear": "And heartfelt New Year wishes!",
+    "wish": "May every day be filled with joy.",
+    "closing": "With love,"
+  },
+  "confidence": "high",
+  "notes": ""
+}

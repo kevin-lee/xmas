@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "code": "ta",
+  "englishName": "Tamil",
+  "nativeName": "தமிழ்",
+  "message": {
+    "greetings": [
+      {
+        "id": "dear",
+        "text": "அன்புள்ள {name},",
+        "use": "General, warm"
+      },
+      {
+        "id": "respectful",
+        "text": "மதிப்பிற்குரிய {name},",
+        "use": "Formal and respectful"
+      },
+      {
+        "id": "name",
+        "text": "{name},",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "இனிய கிறிஸ்துமஸ்",
+    "newYear": "புத்தாண்டு நல்வாழ்த்துகள்!",
+    "wish": "ஒவ்வொரு நாளும் மகிழ்ச்சி நிறைந்ததாக அமையட்டும்.",
+    "closing": "அன்புடன்,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "பெறுநர்",
+    "name": "{name}",
+    "noName": "உங்களுக்காக"
+  },
+  "backTranslation": {
+    "christmas": "Happy Christmas",
+    "newYear": "Good wishes for the New Year!",
+    "wish": "May every day be filled with happiness.",
+    "closing": "With love,"
+  },
+  "confidence": "medium",
+  "notes": "Native review recommended for festive terminology and card register."
+}

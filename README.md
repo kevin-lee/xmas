@@ -16,7 +16,7 @@ There is no backend. The names are in the part of the link after `#`, which the 
 
 ## Languages
 
-The site is in English and Korean, and a message can be in 54 languages. The site uses the language of the browser, or English when it does not have that language. The list of languages on the page changes it, and the browser keeps the choice. The link has the language of the message, so a receiver who changes the language of the site sees the same message. The preview of a link in a message app is always in English, because the app cannot see the part of the link after `#`.
+The site is in English and Korean, and a message can be in 70 languages. The site uses the language of the browser, or English when it does not have that language. The list of languages on the page changes it, and the browser keeps the choice. The link has the language of the message, so a receiver who changes the language of the site sees the same message. The preview of a link in a message app is always in English, because the app cannot see the part of the link after `#`.
 
 In a new form, the message has the language of the site and changes with it. After the sender chooses a language for the message, only the sender changes it.
 
@@ -46,14 +46,26 @@ In a language with no spaces between the words, `christmas`, `newYear`, `wish` a
 | Other Latin, Cyrillic, Greek | Playpen Sans, also for the basic Latin letters of the same message |
 | Korean | Gaegu |
 | Thai | Playpen Sans Thai |
+| Devanagari (Hindi, Marathi, Nepali) | Playpen Sans Deva |
+| Arabic (also Persian, Urdu, Punjabi in Shahmukhi) | Playpen Sans Arabic |
+| Hebrew | Playpen Sans Hebrew |
+| Tamil | Kavivanar |
+| Telugu | Lakki Reddy |
+| Malayalam | Chilanka |
 | Japanese | Klee One |
 | Chinese | LXGW WenKai TC, with the comma and the full stop of Klee One for China |
-| Georgian, Armenian, Lao, Khmer | Noto Serif |
+| Georgian, Armenian, Lao, Khmer, Bengali, Kannada, Gujarati, Gurmukhi, Sinhala | Noto Serif |
 | Burmese | Padauk |
 
 The fonts for Japanese and Chinese are large, so `FontService` loads their style sheets only when a message needs them. All fonts are under the SIL Open Font License. It needs the copyright notices and the license next to the fonts, so they are in `static/public/assets/font-licenses.txt`. When the site gets a new font, add its notice there.
 
-To add a language, add its file. The code does not change when these fonts have its letters. Each letter of the message moves alone and from left to right, so languages with joined letters or from right to left, such as Hindi and Arabic, do not work yet.
+The style sheets of the packages with 1 script do not tell the browser which letters a font has, so the browser can load a font that a message does not need. `font-scripts.css` tells it for the South Asian scripts, Arabic and Hebrew. Its parts of Unicode must be the same as in `MessageFont`. The marks `।` and `॥` come from Noto Serif Gurmukhi in each language.
+
+The message flies in pieces, and `LetterPieces` makes them. In most languages a piece is 1 letter. In the South Asian scripts, joined letters are 1 piece. In Devanagari, Bengali and Gurmukhi, a whole word is 1 piece, because a line above the letters goes through it. In Arabic, a piece ends after a letter that does not join the next one.
+
+`ReadingOrder` puts the pieces of a line in the right order, also when a line has 2 directions, for example an Arabic greeting with the name `Emma`. It has the rules of Unicode for this (UAX 9), and `ReadingOrderJavaSpec` compares it with Java. The direction of a language comes from the first letter of its `nativeName`. In a language from right to left, the greeting is on the right and the signature is on the left.
+
+To add a language, add its file. The code does not change when these fonts have its letters.
 
 Do not change or remove the code of a language or the `id` of a greeting. The links that people already have use them.
 

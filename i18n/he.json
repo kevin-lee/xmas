@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "code": "he",
+  "englishName": "Hebrew",
+  "nativeName": "עברית",
+  "message": {
+    "greetings": [
+      {
+        "id": "hello",
+        "text": "שלום {name},",
+        "use": "General and gender-neutral"
+      },
+      {
+        "id": "dear-f",
+        "text": "{name} היקרה,",
+        "use": "Warm, feminine"
+      },
+      {
+        "id": "dear-m",
+        "text": "{name} היקר,",
+        "use": "Warm, masculine"
+      },
+      {
+        "id": "name",
+        "text": "{name},",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "חג מולד שמח",
+    "newYear": "ושנה אזרחית טובה!",
+    "wish": "שכל יום יהיה מלא באור, בשמחה ובשלווה.",
+    "closing": "בברכה חמה,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "עבור",
+    "name": "{name}",
+    "noName": "מתנה מיוחדת"
+  },
+  "backTranslation": {
+    "christmas": "Merry Christmas",
+    "newYear": "And a happy civil New Year!",
+    "wish": "May every day be full of light, joy and serenity.",
+    "closing": "With warm greetings,"
+  },
+  "confidence": "high",
+  "notes": "Civil New Year explicitly distinguishes 1 January from Rosh Hashanah."
+}

@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "code": "ml",
+  "englishName": "Malayalam",
+  "nativeName": "മലയാളം",
+  "message": {
+    "greetings": [
+      {
+        "id": "dear",
+        "text": "പ്രിയപ്പെട്ട {name},",
+        "use": "General, warm"
+      },
+      {
+        "id": "respectful",
+        "text": "ബഹുമാനപ്പെട്ട {name},",
+        "use": "Formal and respectful"
+      },
+      {
+        "id": "name",
+        "text": "{name},",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "ക്രിസ്മസ് ആശംസകൾ",
+    "newYear": "പുതുവത്സരാശംസകൾ!",
+    "wish": "ഓരോ ദിനവും സന്തോഷം നിറഞ്ഞതാകട്ടെ.",
+    "closing": "സ്നേഹപൂർവ്വം,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "സ്വീകർത്താവ്",
+    "name": "{name}",
+    "noName": "നിങ്ങൾക്കായി"
+  },
+  "backTranslation": {
+    "christmas": "Christmas wishes",
+    "newYear": "New Year wishes!",
+    "wish": "May every day be filled with happiness.",
+    "closing": "With affection,"
+  },
+  "confidence": "medium",
+  "notes": "Native review recommended for formal address and spelling preferences."
+}

@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "code": "ur",
+  "englishName": "Urdu",
+  "nativeName": "اردو",
+  "message": {
+    "greetings": [
+      {
+        "id": "to",
+        "text": "بنام {name}،",
+        "use": "General, gender-neutral dedication"
+      },
+      {
+        "id": "respectful-f",
+        "text": "محترمہ {name}،",
+        "use": "Formal, feminine"
+      },
+      {
+        "id": "respectful-m",
+        "text": "محترم {name}،",
+        "use": "Formal, masculine"
+      },
+      {
+        "id": "name",
+        "text": "{name}،",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "کرسمس مبارک",
+    "newYear": "اور نیا سال مبارک ہو!",
+    "wish": "ہر دن خوشیوں اور سکون سے بھرا رہے۔",
+    "closing": "نیک تمناؤں کے ساتھ،",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "برائے",
+    "name": "{name}",
+    "noName": "آپ کے لیے"
+  },
+  "backTranslation": {
+    "christmas": "Merry Christmas",
+    "newYear": "And may the New Year be happy!",
+    "wish": "May every day be full of happiness and peace.",
+    "closing": "With good wishes,"
+  },
+  "confidence": "medium",
+  "notes": "Native review recommended for the default dedication and card register."
+}

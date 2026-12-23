@@ -1,0 +1,58 @@
+{
+  "format": 1,
+  "code": "ar",
+  "englishName": "Arabic",
+  "nativeName": "العربية",
+  "message": {
+    "greetings": [
+      {
+        "id": "to",
+        "text": "إلى {name}،",
+        "use": "General, gender-neutral dedication"
+      },
+      {
+        "id": "dear-f",
+        "text": "عزيزتي {name}،",
+        "use": "Warm, feminine"
+      },
+      {
+        "id": "dear-m",
+        "text": "عزيزي {name}،",
+        "use": "Warm, masculine"
+      },
+      {
+        "id": "respectful-f",
+        "text": "السيدة {name}،",
+        "use": "Formal, feminine"
+      },
+      {
+        "id": "respectful-m",
+        "text": "السيد {name}،",
+        "use": "Formal, masculine"
+      },
+      {
+        "id": "name",
+        "text": "{name}،",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "عيد ميلاد مجيد",
+    "newYear": "وعام جديد سعيد!",
+    "wish": "لتكن كل الأيام مليئة بالفرح والسلام.",
+    "closing": "مع أطيب الأمنيات،",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "إلى",
+    "name": "{name}",
+    "noName": "هدية خاصة"
+  },
+  "backTranslation": {
+    "christmas": "Glorious Christmas",
+    "newYear": "And a happy New Year!",
+    "wish": "May all days be filled with joy and peace.",
+    "closing": "With the best wishes,"
+  },
+  "confidence": "high",
+  "notes": "Modern Standard Arabic. Christmas wording is shared across many Arabic-speaking Christian communities."
+}

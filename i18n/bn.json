@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "code": "bn",
+  "englishName": "Bengali",
+  "nativeName": "বাংলা",
+  "message": {
+    "greetings": [
+      {
+        "id": "dear",
+        "text": "প্রিয় {name},",
+        "use": "General, warm"
+      },
+      {
+        "id": "respectful",
+        "text": "শ্রদ্ধেয় {name},",
+        "use": "Formal and respectful"
+      },
+      {
+        "id": "name",
+        "text": "{name},",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "শুভ বড়দিন",
+    "newYear": "ও ইংরেজি নববর্ষের শুভেচ্ছা!",
+    "wish": "প্রতিটি দিন ভরে উঠুক আনন্দ আর ভালোবাসায়।",
+    "closing": "আন্তরিক শুভেচ্ছায়,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "প্রাপক",
+    "name": "{name}",
+    "noName": "আপনার জন্য"
+  },
+  "backTranslation": {
+    "christmas": "Happy Christmas",
+    "newYear": "And greetings for the Gregorian New Year!",
+    "wish": "May every day be filled with joy and love.",
+    "closing": "With sincere wishes,"
+  },
+  "confidence": "high",
+  "notes": "Explicitly refers to the Gregorian New Year rather than Bengali New Year."
+}

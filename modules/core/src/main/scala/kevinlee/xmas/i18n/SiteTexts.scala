@@ -134,6 +134,9 @@ object SiteTexts {
     kleeOne: String,
     wenkai: String,
     padauk: String,
+    kavivanar: String,
+    lakkiReddy: String,
+    chilanka: String,
   )
 }
 

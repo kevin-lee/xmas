@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "code": "gu",
+  "englishName": "Gujarati",
+  "nativeName": "ગુજરાતી",
+  "message": {
+    "greetings": [
+      {
+        "id": "dear",
+        "text": "પ્રિય {name},",
+        "use": "General, warm"
+      },
+      {
+        "id": "respectful",
+        "text": "આદરણીય {name},",
+        "use": "Formal and respectful"
+      },
+      {
+        "id": "name",
+        "text": "{name},",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "નાતાલની શુભકામનાઓ",
+    "newYear": "નવા વર્ષની હાર્દિક શુભકામનાઓ!",
+    "wish": "દરેક દિવસ આનંદ અને પ્રેમથી ભરેલો રહે.",
+    "closing": "સ્નેહપૂર્વક,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "પ્રતિ",
+    "name": "{name}",
+    "noName": "આપના માટે"
+  },
+  "backTranslation": {
+    "christmas": "Christmas good wishes",
+    "newYear": "Heartfelt New Year good wishes!",
+    "wish": "May every day be filled with joy and love.",
+    "closing": "Affectionately,"
+  },
+  "confidence": "medium",
+  "notes": "In this December context the New Year means 1 January, not the Gujarati New Year after Diwali."
+}

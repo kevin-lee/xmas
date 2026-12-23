@@ -1,0 +1,53 @@
+{
+  "format": 1,
+  "code": "pa-Guru",
+  "englishName": "Punjabi (Gurmukhi)",
+  "nativeName": "ਪੰਜਾਬੀ",
+  "message": {
+    "greetings": [
+      {
+        "id": "polite",
+        "text": "{name} ਜੀ,",
+        "use": "General, warm and polite"
+      },
+      {
+        "id": "dear-f",
+        "text": "ਪਿਆਰੀ {name} ਜੀ,",
+        "use": "Warm, feminine"
+      },
+      {
+        "id": "dear-m",
+        "text": "ਪਿਆਰੇ {name} ਜੀ,",
+        "use": "Warm, masculine"
+      },
+      {
+        "id": "respectful",
+        "text": "ਸਤਿਕਾਰਯੋਗ {name} ਜੀ,",
+        "use": "Formal and respectful"
+      },
+      {
+        "id": "name",
+        "text": "{name},",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "ਕ੍ਰਿਸਮਸ ਦੀਆਂ ਵਧਾਈਆਂ",
+    "newYear": "ਨਵਾਂ ਸਾਲ ਮੁਬਾਰਕ!",
+    "wish": "ਹਰ ਦਿਨ ਖੁਸ਼ੀਆਂ ਤੇ ਪਿਆਰ ਨਾਲ ਭਰਿਆ ਰਹੇ।",
+    "closing": "ਸ਼ੁਭ ਕਾਮਨਾਵਾਂ ਸਹਿਤ,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "ਪ੍ਰਾਪਤਕਰਤਾ",
+    "name": "{name}",
+    "noName": "ਤੁਹਾਡੇ ਲਈ"
+  },
+  "backTranslation": {
+    "christmas": "Christmas congratulations",
+    "newYear": "Happy New Year!",
+    "wish": "May every day be filled with happiness and love.",
+    "closing": "With good wishes,"
+  },
+  "confidence": "medium",
+  "notes": "Native review recommended for honorifics and regional card register."
+}

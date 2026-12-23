@@ -16,6 +16,7 @@ object MessageFontSpec extends Properties {
     example("the languages with other Latin letters, Cyrillic or Greek have the other font", languages),
     example("Japanese, China, and Taiwan and Hong Kong each have their font for Chinese characters", han),
     example("a Japanese or Chinese name in another language gets a font too", hanNames),
+    example("the scripts with joined letters and from right to left have their fonts", joined),
     example("a text loads only the fonts of its scripts", loads),
     example("the font of the alphabet is the first one, then the one for Chinese characters", stacks),
   )
@@ -79,6 +80,40 @@ object MessageFontSpec extends Properties {
       fontOf("ja", "Łukasz") ==== MessageFont(AlphabetFont.Playful, HanFont.Japanese.some).some,
     )
   )
+
+  def joined: Result = {
+    def load(code: String): List[String] = Language.parse(code).toList.flatMap { language =>
+      MessageFont.of(language, Nil).familiesFor(language.message.wish.plain).drop(1).sorted
+    }
+    // The mark at the end of a sentence is the same in Hindi, Bengali and Gurmukhi, and it comes from the smallest font.
+    val mark                             = "Noto Serif Gurmukhi"
+    Result.all(
+      List(
+        List("hi", "ne", "bn", "pa-Guru").map(load) ====
+          List(
+            List(mark, "Playpen Sans Deva"),
+            List(mark, "Playpen Sans Deva"),
+            List("Noto Serif Bengali", mark),
+            List(mark),
+          ),
+        List("mr", "ta", "te", "kn", "ml", "gu", "si").map(load) ====
+          List(
+            List("Playpen Sans Deva"),
+            List("Kavivanar"),
+            List("Lakki Reddy"),
+            List("Noto Serif Kannada"),
+            List("Chilanka"),
+            List("Noto Serif Gujarati"),
+            List("Noto Serif Sinhala"),
+          ),
+        List("ar", "fa", "ur", "pa-Arab").map(load) ==== List.fill(4)(List("Playpen Sans Arabic")),
+        load("he") ==== List("Playpen Sans Hebrew"),
+        List("ar", "he", "hi", "ta").map(fontOf(_)) ==== List.fill(4)(MessageFont.Default.some),
+        MessageFont.Default.familiesFor("नेहा محمد דנה").drop(1).sorted ====
+          List("Playpen Sans Arabic", "Playpen Sans Deva", "Playpen Sans Hebrew"),
+      )
+    )
+  }
 
   def loads: Result = Result.all(
     List(

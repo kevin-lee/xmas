@@ -13,6 +13,7 @@ object LanguageSearchSpec extends Properties {
     property("each language is in the results for each of its names and its code", ownNames),
     example("a part of the native name, the English name or the code finds a language", parts),
     example("upper case, accents and the sign in Oʻzbek do not matter", plain),
+    example("the languages with joined letters or from right to left are found by their names", newScripts),
     example("each typed word must fit, in any order", words),
     example("the languages that fit best are first", ranks),
     example("the Korean site also finds the Korean names", korean),
@@ -32,6 +33,10 @@ object LanguageSearchSpec extends Properties {
 
   def all: Result =
     List("", "  ", "-").map(find) ==== List.fill(3)(Languages.all.map(_.code))
+
+  def newScripts: Result =
+    List("हिन्दी", "हिन", "தமிழ்", "עברית", "العربية", "پنجابی", "ਪੰਜਾਬੀ", "සිංහල").map(find(_).headOption) ====
+      List("hi", "hi", "ta", "he", "ar", "pa-Arab", "pa-Guru", "si").map(_.some)
 
   def ownNames: Property =
     for {
@@ -84,8 +89,8 @@ object LanguageSearchSpec extends Properties {
 
   def ranks: Result = Result.all(
     List(
-      // "Azerbaijani" has "ja" too, and it is before Japanese in the list.
-      find("ja") ==== List("ja", "az"),
+      // "Azerbaijani", "Gujarati" and "Punjabi" have "ja" too, and 2 of them are before Japanese in the list.
+      find("ja") ==== List("ja", "az", "gu", "pa-Guru", "pa-Arab"),
       find("ko").headOption ==== "ko".some,
       find("thai").headOption ==== "th".some,
       find("lat").headOption ==== "lv".some,
@@ -138,7 +143,7 @@ object LanguageSearchSpec extends Properties {
     val first   = Languages.all.headOption.map(_.code)
     val last    = Languages.all.lastOption
     val atEnd   = LanguagePicker("", last, chosen = false)
-    val two     = start.searched("ja", english, current)
+    val five    = start.searched("ja", english, current)
     val none    = start.searched("xyz", english, current)
     Result.all(
       List(
@@ -146,7 +151,8 @@ object LanguageSearchSpec extends Properties {
         code(start.moved(-1, english)) ==== "nl".some,
         code(atEnd.moved(1, english)) ==== first,
         atEnd.moved(1, english).moved(-1, english) ==== atEnd,
-        List(1, 2, 3).map(steps => code(two.moved(steps, english))) ==== List("az".some, "ja".some, "az".some),
+        List(1, 4, 5, 6).map(steps => code(five.moved(steps, english))) ====
+          List("az".some, "pa-Arab".some, "ja".some, "az".some),
         none.moved(1, english) ==== none,
       )
     )

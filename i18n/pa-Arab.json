@@ -1,0 +1,53 @@
+{
+  "format": 1,
+  "code": "pa-Arab",
+  "englishName": "Punjabi (Shahmukhi)",
+  "nativeName": "پنجابی",
+  "message": {
+    "greetings": [
+      {
+        "id": "polite",
+        "text": "{name} جی،",
+        "use": "General, warm and polite"
+      },
+      {
+        "id": "dear-f",
+        "text": "پیاری {name} جی،",
+        "use": "Warm, feminine"
+      },
+      {
+        "id": "dear-m",
+        "text": "پیارے {name} جی،",
+        "use": "Warm, masculine"
+      },
+      {
+        "id": "respectful",
+        "text": "ستکار جوگ {name} جی،",
+        "use": "Formal and respectful"
+      },
+      {
+        "id": "name",
+        "text": "{name}،",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "کرسمس دیاں ودھائیاں",
+    "newYear": "نواں سال مبارک ہووے!",
+    "wish": "ہر دن خوشیاں تے پیار نال بھریا رہے۔",
+    "closing": "پیار نال،",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "",
+    "name": "{name} لئی",
+    "noName": "تہاڈے لئی"
+  },
+  "backTranslation": {
+    "christmas": "Christmas congratulations",
+    "newYear": "May the New Year be happy!",
+    "wish": "May every day be full of happiness and love.",
+    "closing": "With love,"
+  },
+  "confidence": "low",
+  "notes": "Native Shahmukhi Punjabi review needed for spelling, regional idiom and gift-tag wording."
+}
