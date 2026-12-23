@@ -19,7 +19,7 @@
     "christmas": "聖誕快樂",
     "newYear": "新年快樂！",
     "wish": "祝你逐工|平安歡喜。",
-    "closing": "送予你|真心的祝福",
+    "closing": "共真心的祝福|送予你",
     "signature": "{sender}"
   },
   "giftTag": {
@@ -31,8 +31,8 @@
     "christmas": "Happy Christmas",
     "newYear": "Happy New Year!",
     "wish": "Wishing you peace and joy every day.",
-    "closing": "Sending you heartfelt blessings"
+    "closing": "Sending heartfelt blessings to you"
   },
   "confidence": "low",
-  "notes": "Native Taiwanese Hokkien review needed for idiomatic wording and preferred Han-character orthography."
+  "notes": "Two other AI agents reviewed the texts, and no native speaker did. In the dictionary of the Ministry of Education of Taiwan, the gift comes before 送予 in the examples. Native review is still needed for idiomatic wording and preferred Han-character orthography."
 }

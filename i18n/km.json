@@ -22,9 +22,9 @@
       }
     ],
     "christmas": "រីករាយ|បុណ្យណូអែល",
-    "newYear": "និង|រីករាយ|ឆ្នាំថ្មី!",
+    "newYear": "និងសួស្ដី|ឆ្នាំថ្មី!",
     "wish": "សូមឱ្យ|រាល់ថ្ងៃ|ពោរពេញដោយ|សុភមង្គល។",
-    "closing": "ដោយ|សេចក្តីរាប់អាន",
+    "closing": "ដោយសេចក្ដីរាប់អាន",
     "signature": "{sender}"
   },
   "giftTag": {
@@ -39,5 +39,5 @@
     "closing": "With cordial regard"
   },
   "confidence": "low",
-  "notes": "Native Khmer review needed for register, wording and break opportunities."
+  "notes": "Two other AI agents reviewed the texts, and no native speaker did. សេចក្ដី and សួស្ដី have the subscript ដ, as in Khmer Wiktionary, and not the similar subscript ត. The reviewers did not agree about the wish: one calls it correct, and the other one suggests សូមឱ្យ|ពោរពេញដោយ|សុភមង្គល|ជារៀងរាល់ថ្ងៃ។ Native review is still needed for register and wording."
 }
