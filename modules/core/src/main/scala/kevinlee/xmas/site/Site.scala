@@ -12,6 +12,12 @@ object Site {
   /** The id of the loading screen. The page has it from the start, and the application hides it. */
   val LoadingId: String = "loading"
 
+  /** The parts of the picture with the Christmas tree on the loading screen and on the welcome screen. `loading.css` has
+    * a place for each.
+    */
+  val SnowLayers: Int = 3
+  val TreeLights: Int = 12
+
   /** The global variable of the page with the Measurement IDs of Google Analytics. The page sets it, and the application
     * reads it.
     */

@@ -33,7 +33,7 @@ object UpdateSpec extends Properties {
     example("the sender comes back from the gift to the same link", backToLink),
     example("a click on a lamp turns it and keeps the choice", lamp),
     example("Send your own starts with an empty form", sendYourOwn),
-    example("a refused clipboard selects the link, and the button gets its text back", copyLink),
+    example("the button of the link shows the result of the copy, and gets its text back", copyLink),
     example("the start sends 1 page view, and the first address from the router sends no other one", firstPageView),
     example("each move to another page sends 1 page view", pageViews),
     property("no page view has a name or the code of a gift, and no title before the first one", privatePageViews),
@@ -342,7 +342,7 @@ object UpdateSpec extends Properties {
 
   def copyLink: Result = Result.all(
     List(
-      effects(shared, Msg.CopyLink) ==== linkOf(shared).map(link => Effect.CopyLink(link.url)).toList,
+      linkOf(after(shared, Msg.LinkCopied(LinkCopy.Copied))).map(_.copy) ==== LinkCopy.Copied.some,
       linkOf(after(shared, Msg.LinkCopied(LinkCopy.Selected))).map(_.copy) ==== LinkCopy.Selected.some,
       effects(shared, Msg.LinkCopied(LinkCopy.Copied)) ==== List(Effect.ResetCopy),
       effects(shared, Msg.LinkCopied(LinkCopy.Ready)) ==== Nil,
@@ -375,7 +375,9 @@ object UpdateSpec extends Properties {
         viewsIn(effects(home, Msg.WrapGift)) ==== Nil,
         effects(home, Msg.FromTyped("Kevin"), Msg.WrapGift).filter(effect => viewsIn(List(effect)).nonEmpty) ====
           List(Effect.TrackPageView(base, TrackedPage.Link)),
-        viewsIn(effects(shared, Msg.QrDrawn(linkOf(shared).fold("")(_.url), "qr"), Msg.CopyLink)) ==== Nil,
+        viewsIn(
+          effects(shared, Msg.QrDrawn(linkOf(shared).fold("")(_.url), "qr"), Msg.LinkCopied(LinkCopy.Copied))
+        ) ==== Nil,
         viewsIn(effects(shared, Msg.VisitGift, Msg.RouteChanged(Route.Gift(card)), Msg.RouteChanged(Route.Home))) ====
           List(TrackedPage.Gift, TrackedPage.Link),
         viewsIn(effects(shared, Msg.ChangeNames)) ==== List(TrackedPage.Form),

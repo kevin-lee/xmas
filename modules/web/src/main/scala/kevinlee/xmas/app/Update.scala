@@ -147,8 +147,6 @@ object Update {
       // The picture of an older link can arrive late.
       withLink(model)(link => (if (link.url === url) link.copy(qr = picture.some) else link, Nil))
 
-    case Msg.CopyLink => withLink(model)(link => (link, List(Effect.CopyLink(link.url))))
-
     case Msg.LinkCopied(result) =>
       withLink(model) { link =>
         (link.copy(copy = result), if (result === LinkCopy.Ready) Nil else List(Effect.ResetCopy))

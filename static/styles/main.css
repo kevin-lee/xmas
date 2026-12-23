@@ -348,12 +348,19 @@ button {
   display: grid;
   place-content: center;
   justify-items: center;
-  gap: 28px;
+  gap: 24px;
+  overflow: hidden;
   padding: 24px;
-  background: radial-gradient(circle at 50% 45%, #4a1a0c, var(--night) 70%);
+  background: radial-gradient(circle at 50% 42%, #3a1a10, #1a0b07 45%, var(--night) 78%);
   color: #ffdc9c;
   text-align: center;
   cursor: pointer;
+}
+
+/* The text and the button are in front of the snow. */
+.welcome h1,
+.welcome button {
+  position: relative;
 }
 
 .welcome h1 {

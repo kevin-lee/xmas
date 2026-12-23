@@ -22,7 +22,6 @@ enum Msg {
   case GreetingChosen(greeting: Greeting)
   case WrapGift
   case QrDrawn(url: String, picture: String)
-  case CopyLink
   case LinkCopied(result: LinkCopy)
   case SaveQr
   case ShareLink

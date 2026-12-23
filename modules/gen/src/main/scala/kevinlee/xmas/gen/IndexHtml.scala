@@ -23,10 +23,6 @@ object IndexHtml {
   val LoadingTitle: String = "Please wait"
   val LoadingNote: String  = "The Christmas room is loading…"
 
-  /** The parts of the picture of the loading screen. `loading.css` has a place for each. */
-  private val SnowLayers: Int = 3
-  private val TreeLights: Int = 12
-
   private def escaped(value: String): Elem[Nothing] = text(HtmlText.escape(value))
 
   private def metaName(key: String, value: String): Html[Nothing] =
@@ -47,9 +43,9 @@ object IndexHtml {
   /** The loading screen: a tree with lights, in falling snow. It shows until the application hides it. */
   private def loading: Html[Nothing] =
     div(id := Site.LoadingId, cls := "wait", attribute("role", "status"))(
-      List.fill(SnowLayers)(div(cls := "wait-snow")()) ++ List(
+      List.fill(Site.SnowLayers)(div(cls := "wait-snow")()) ++ List(
         div(cls := "wait-tree", attribute("aria-hidden", "true"))(
-          span(cls := "wait-star")() :: List.fill(TreeLights)(span(cls := "wait-light")())
+          span(cls := "wait-star")() :: List.fill(Site.TreeLights)(span(cls := "wait-light")())
         ),
         p(cls := "wait-title")(escaped(LoadingTitle)),
         p(cls := "wait-note")(escaped(LoadingNote)),

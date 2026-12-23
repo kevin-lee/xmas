@@ -6,7 +6,7 @@ import kevinlee.xmas.app.*
 import kevinlee.xmas.model.Route
 import kevinlee.xmas.room.{ChristmasEvent, ChristmasQuality}
 import kevinlee.xmas.three.ChristmasScene
-import kevinlee.xmas.util.{Browser, LampService, MusicService, NewTabLinks, QrCode}
+import kevinlee.xmas.util.{Browser, LampService, LinkCopier, MusicService, NewTabLinks, QrCode}
 import kevinlee.xmas.view.{Ids, PageView, Texts}
 import org.scalajs.dom as jsdom
 import tyrian.*
@@ -21,6 +21,7 @@ object Main extends TyrianIOApp[Msg, Model] {
 
   def main(args: Array[String]): Unit = {
     NewTabLinks.install()
+    LinkCopier.install()
     launch("app")
   }
 
@@ -60,6 +61,10 @@ object Main extends TyrianIOApp[Msg, Model] {
       Sub.fromEvent[IO, jsdom.Event, Msg]("durationchange", audio)(progress),
       Sub.fromEvent[IO, jsdom.Event, Msg](MusicService.Blocked, audio)(_ => Msg.MusicBlocked.some),
       Sub.fromEvent[IO, jsdom.Event, Msg]("ended", audio)(_ => Msg.MusicNext.some),
+      Sub.fromEvent[IO, jsdom.Event, Msg](LinkCopier.Copied, jsdom.document)(_ => Msg.LinkCopied(LinkCopy.Copied).some),
+      Sub.fromEvent[IO, jsdom.Event, Msg](LinkCopier.Selected, jsdom.document)(_ =>
+        Msg.LinkCopied(LinkCopy.Selected).some
+      ),
       Sub.fromEvent[IO, jsdom.KeyboardEvent, Msg]("keydown", jsdom.document)(arrowKey),
     )
   }
@@ -111,7 +116,6 @@ object Main extends TyrianIOApp[Msg, Model] {
     case Effect.DrawQr(url) => Cmd.Run(QrCode.picture(url, QrCode.OnPage).map(Msg.QrDrawn(url, _)))
     case Effect.SaveQr(url) =>
       quiet(QrCode.picture(url, QrCode.InFile).flatMap(Browser.download("christmas-message-qr.png", _)))
-    case Effect.CopyLink(url) => Cmd.Run(Browser.copy(url, Ids.ShareUrl).map(Msg.LinkCopied.apply))
     case Effect.ResetCopy => Cmd.Run(IO.sleep(1800.millis).as(Msg.LinkCopied(LinkCopy.Ready)))
     case Effect.ShareLink(card, url) => quiet(Browser.share(Texts.christmasGiftFor(card), url))
     case Effect.Play(track) =>
