@@ -86,6 +86,12 @@ lazy val web = project
       "@fontsource/playpen-sans",
       "@fontsource/noto-serif-georgian",
       "@fontsource/noto-serif-armenian",
+      "@fontsource/klee-one",
+      "@fontsource/lxgw-wenkai-tc",
+      "@fontsource/playpen-sans-thai",
+      "@fontsource/noto-serif-lao",
+      "@fontsource/noto-serif-khmer",
+      "@fontsource/padauk",
       "qrcode-generator",
     ),
     libraryDependencies ++= List(

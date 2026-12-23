@@ -12,12 +12,19 @@ object Graphemes {
 
   private val Joiner: Int = 0x200d
 
+  /** The signs of Khmer and Burmese that put the next letter below the letter before them. */
+  private val Stackers: List[Int] = List(0x17d2, 0x1039)
+
+  /** The vowels of Thai and Lao that have a part above the letter before them. Unicode has them as letters. */
+  private val VowelsWithSign: List[Int] = List(0x0e33, 0x0eb3)
+
   private def isFlagPart(code: Int): Boolean = code >= 0x1f1e6 && code <= 0x1f1ff
 
   /** A code point that belongs to the character before it. */
   private def extendsBefore(code: Int): Boolean = {
     val kind = Character.getType(code)
     code == Joiner ||
+    VowelsWithSign.contains(code) ||
     (code >= 0xfe00 && code <= 0xfe0f) ||
     (code >= 0x1f3fb && code <= 0x1f3ff) ||
     (code >= 0xe0020 && code <= 0xe007f) ||
@@ -43,7 +50,7 @@ object Graphemes {
     // Each character is a list of its code points, the last one first.
     val characters = codePoints(text).foldLeft(List.empty[List[Int]]) {
       case (current :: done, code)
-          if extendsBefore(code) || current.headOption.contains(Joiner) ||
+          if extendsBefore(code) || current.headOption.exists(last => last == Joiner || Stackers.contains(last)) ||
             (isFlagPart(code) && current.sizeIs == 1 && current.forall(isFlagPart)) =>
         (code :: current) :: done
       case (done, code) => List(code) :: done

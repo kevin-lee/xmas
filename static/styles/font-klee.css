@@ -1,0 +1,2 @@
+/* The Japanese font. `FontService` loads this file when a message needs it. */
+@import "@fontsource/klee-one/400.css";

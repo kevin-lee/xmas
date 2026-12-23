@@ -13,10 +13,10 @@ final case class Greeting(id: String, text: Template) derives Eq, Show
 /** The texts of the message in the gift box. `signature` has the name of the sender. */
 final case class MessageTexts(
   greetings: NonEmptyList[Greeting],
-  christmas: String,
-  newYear: String,
-  wish: String,
-  closing: String,
+  christmas: BreakableText,
+  newYear: BreakableText,
+  wish: BreakableText,
+  closing: BreakableText,
   signature: Template,
 )
 

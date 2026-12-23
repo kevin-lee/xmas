@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "code": "zh-Hant-HK",
+  "englishName": "Chinese (Traditional, Hong Kong)",
+  "nativeName": "繁體中文（香港）",
+  "message": {
+    "greetings": [
+      {
+        "id": "dear",
+        "text": "親愛的{name}：",
+        "use": "General, warm"
+      },
+      {
+        "id": "respectful",
+        "text": "尊敬的{name}：",
+        "use": "Formal and respectful"
+      },
+      {
+        "id": "name",
+        "text": "{name}：",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "聖誕快樂",
+    "newYear": "新年快樂！",
+    "wish": "願新的一年|平安順遂，|笑容常在。",
+    "closing": "送上|衷心祝福",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "送給",
+    "name": "{name}",
+    "noName": "送給你"
+  },
+  "backTranslation": {
+    "christmas": "Happy Christmas",
+    "newYear": "Happy New Year!",
+    "wish": "May the new year be peaceful and smooth, with smiles always present.",
+    "closing": "Sending heartfelt blessings"
+  },
+  "confidence": "high",
+  "notes": "Standard written Chinese, rather than colloquial Cantonese."
+}

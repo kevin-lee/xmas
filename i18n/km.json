@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "code": "km",
+  "englishName": "Khmer",
+  "nativeName": "ភាសាខ្មែរ",
+  "message": {
+    "greetings": [
+      {
+        "id": "to",
+        "text": "ជូនចំពោះ {name}",
+        "use": "General and respectful"
+      },
+      {
+        "id": "dear",
+        "text": "ជូន {name}",
+        "use": "Warm gift dedication"
+      },
+      {
+        "id": "name",
+        "text": "{name}",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "រីករាយ|បុណ្យណូអែល",
+    "newYear": "និង|រីករាយ|ឆ្នាំថ្មី!",
+    "wish": "សូមឱ្យ|រាល់ថ្ងៃ|ពោរពេញដោយ|សុភមង្គល។",
+    "closing": "ដោយ|សេចក្តីរាប់អាន",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "ជូនចំពោះ",
+    "name": "{name}",
+    "noName": "សម្រាប់អ្នក"
+  },
+  "backTranslation": {
+    "christmas": "Happy Christmas",
+    "newYear": "And Happy New Year!",
+    "wish": "May every day be full of happiness.",
+    "closing": "With cordial regard"
+  },
+  "confidence": "low",
+  "notes": "Native Khmer review needed for register, wording and break opportunities."
+}

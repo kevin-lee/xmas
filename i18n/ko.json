@@ -118,8 +118,11 @@
       "qrcodeGenerator": "링크의 QR 코드",
       "gochiHand": "손글씨 글꼴",
       "gaegu": "한국어 손글씨 글꼴",
-      "playpenSans": "확장 라틴 문자와 키릴 문자, 그리스 문자 메시지의 글꼴",
-      "notoSerif": "조지아어와 아르메니아어 메시지의 글꼴"
+      "playpenSans": "확장 라틴 문자와 키릴 문자, 그리스 문자, 태국 문자 메시지의 글꼴",
+      "notoSerif": "조지아어, 아르메니아어, 라오어, 크메르어 메시지의 글꼴",
+      "kleeOne": "일본어 메시지의 글꼴",
+      "wenkai": "중국어 메시지의 글꼴",
+      "padauk": "버마어 메시지의 글꼴"
     }
   },
   "backTranslation": {

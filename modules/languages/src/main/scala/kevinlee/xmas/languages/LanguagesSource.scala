@@ -29,6 +29,12 @@ object LanguagesSource {
   private def fields(texts: List[NamedText], indent: String): String =
     texts.map(text => s"$indent${text.name} = ${valueOf(text.text)},\n").mkString
 
+  private def messageFields(texts: List[NamedText], indent: String): String =
+    texts.map { text =>
+      if (LanguageFile.Breakable.contains(text.name)) s"$indent${text.name} = BreakableText(${literal(text.text)}),\n"
+      else fields(List(text), indent)
+    }.mkString
+
   private def siteCode(sections: List[Section]): String = {
     val parts = sections
       .map(section => s"""      ${section.name} = SiteTexts.${capitalized(section.name)}(
@@ -57,7 +63,7 @@ object LanguagesSource {
        |    message = MessageTexts(
        |      greetings = NonEmptyList.of(
        |$greetings      ),
-       |${fields(language.message, "      ")}    ),
+       |${messageFields(language.message, "      ")}    ),
        |    giftTag = GiftTagTexts(
        |${fields(language.giftTag, "      ")}    ),
        |  )

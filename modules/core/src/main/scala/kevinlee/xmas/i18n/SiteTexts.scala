@@ -127,6 +127,9 @@ object SiteTexts {
     gaegu: String,
     playpenSans: String,
     notoSerif: String,
+    kleeOne: String,
+    wenkai: String,
+    padauk: String,
   )
 }
 

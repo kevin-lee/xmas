@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "code": "my",
+  "englishName": "Burmese",
+  "nativeName": "မြန်မာဘာသာ",
+  "message": {
+    "greetings": [
+      {
+        "id": "to",
+        "text": "{name} သို့",
+        "use": "General and polite"
+      },
+      {
+        "id": "dear",
+        "text": "ချစ်ခင်ရသော {name}",
+        "use": "Warm and familiar"
+      },
+      {
+        "id": "name",
+        "text": "{name}",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "ပျော်ရွှင်ဖွယ်|ခရစ္စမတ်",
+    "newYear": "နှစ်သစ်မှာ|ပျော်ရွှင်ပါစေ။",
+    "wish": "နေ့ရက်တိုင်း|ပျော်ရွှင်မှုများ|ပြည့်စုံပါစေ။",
+    "closing": "မေတ္တာဖြင့်",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "",
+    "name": "{name} သို့",
+    "noName": "သင့်အတွက်"
+  },
+  "backTranslation": {
+    "christmas": "Happy Christmas",
+    "newYear": "May you be happy in the New Year.",
+    "wish": "May every day be filled with happiness.",
+    "closing": "With loving kindness"
+  },
+  "confidence": "low",
+  "notes": "Native Burmese review needed for natural card register, spelling and line breaks."
+}

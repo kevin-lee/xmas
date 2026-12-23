@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "code": "yue-Hant-HK",
+  "englishName": "Cantonese (Hong Kong)",
+  "nativeName": "廣東話（香港）",
+  "message": {
+    "greetings": [
+      {
+        "id": "dear",
+        "text": "親愛嘅{name}：",
+        "use": "Warm and familiar"
+      },
+      {
+        "id": "hello",
+        "text": "{name}，你好！",
+        "use": "Polite general greeting"
+      },
+      {
+        "id": "name",
+        "text": "{name}：",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "聖誕快樂",
+    "newYear": "新年快樂！",
+    "wish": "祝你日日|開開心心，|平平安安。",
+    "closing": "送上|衷心祝福",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "送畀",
+    "name": "{name}",
+    "noName": "送畀你"
+  },
+  "backTranslation": {
+    "christmas": "Happy Christmas",
+    "newYear": "Happy New Year!",
+    "wish": "Wishing you happiness and peace every day.",
+    "closing": "Sending heartfelt blessings"
+  },
+  "confidence": "medium",
+  "notes": "Written colloquial Cantonese varies in orthography and register."
+}

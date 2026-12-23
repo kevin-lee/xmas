@@ -1,14 +1,15 @@
 package kevinlee.xmas.message
 
 import cats.derived.*
+import cats.syntax.all.*
 import cats.{Eq, Show}
 import kevinlee.xmas.i18n.Language
 import kevinlee.xmas.model.{Graphemes, PersonName}
 
-/** The hand-written font of a message. The whole message has one font, because a word with letters of 2 fonts looks
-  * wrong. The Korean, Georgian and Armenian letters have their own fonts in both cases.
+/** The font of the Latin, Greek and Cyrillic letters. The whole message has one of them, because a word with letters of
+  * 2 fonts looks wrong.
   */
-enum MessageFont derives Eq, Show {
+enum AlphabetFont derives Eq, Show {
 
   /** The marker font of the site. It has the basic Latin letters. */
   case Marker
@@ -17,38 +18,108 @@ enum MessageFont derives Eq, Show {
   case Playful
 }
 
+/** The font of the Japanese and Chinese characters. The same character can have another shape in another language. These
+  * fonts are large, so the page loads their style sheets only for a message that needs them.
+  */
+enum HanFont derives Eq, Show {
+  case Japanese
+
+  /** Taiwan and Hong Kong, where the comma and the full stop are in the middle. */
+  case Traditional
+
+  /** China, where the comma and the full stop are at the bottom. */
+  case Simplified
+}
+
+/** The hand-written fonts of a message. The other scripts, for example Korean and Thai, have their own fonts, which are
+  * always there.
+  */
+final case class MessageFont(alphabet: AlphabetFont, han: Option[HanFont]) derives Eq, Show
+
 object MessageFont {
 
-  private val OtherLetters: List[String] = List("Gaegu", "Noto Serif Georgian", "Noto Serif Armenian")
+  /** The font for basic Latin letters, and for each script with its own font. */
+  val Default: MessageFont = MessageFont(AlphabetFont.Marker, none[HanFont])
+
+  /** The fonts of the other scripts, with the parts of Unicode that have their letters. */
+  private val OtherScripts: List[(String, List[Range])] = List(
+    "Gaegu"               -> List(0x1100 to 0x11ff, 0x3130 to 0x318f, 0xac00 to 0xd7a3),
+    "Playpen Sans Thai"   -> List(0x0e00 to 0x0e7f),
+    "Noto Serif Georgian" -> List(0x10a0 to 0x10ff, 0x1c90 to 0x1cbf, 0x2d00 to 0x2d2f),
+    "Noto Serif Armenian" -> List(0x0530 to 0x058f),
+    "Noto Serif Lao"      -> List(0x0e80 to 0x0eff),
+    "Noto Serif Khmer"    -> List(0x1780 to 0x17ff),
+    "Padauk"              -> List(0x1000 to 0x109f),
+  )
 
   /** The letters after the basic Latin ones that the marker font has too. */
   private val AlsoInMarker: String = "ıŒœ"
 
-  /** The parts of Unicode with the letters that only [[Playful]] has: Latin, Greek and Cyrillic. */
+  /** The parts of Unicode with the letters that only [[AlphabetFont.Playful]] has: Latin, Greek and Cyrillic. */
   private val PlayfulRanges: List[Range] = List(0x0100 to 0x02ff, 0x0370 to 0x052f, 0x1e00 to 0x1fff)
 
-  /** The font for a text. */
-  def of(text: String): MessageFont = {
-    val needsPlayful = Graphemes
-      .codePoints(text)
-      .exists(code => PlayfulRanges.exists(_.contains(code)) && AlsoInMarker.indexOf(code) < 0)
-    if (needsPlayful) MessageFont.Playful else MessageFont.Marker
+  /** The Japanese letters that are not Chinese characters. */
+  private val KanaRanges: List[Range] = List(0x3040 to 0x30ff, 0x31f0 to 0x31ff, 0xff66 to 0xff9f)
+
+  /** The Chinese characters, and the marks that Japanese and Chinese use. */
+  private val HanRanges: List[Range] =
+    List(0x2e80 to 0x303f, 0x3400 to 0x4dbf, 0x4e00 to 0x9fff, 0xf900 to 0xfaff, 0xff00 to 0xff65, 0x20000 to 0x3ffff)
+
+  private def hasIn(codes: List[Int], ranges: List[Range]): Boolean =
+    codes.exists(code => ranges.exists(_.contains(code)))
+
+  /** The font for Chinese characters in a language that has them. */
+  private def hanOf(language: Language): Option[HanFont] = language.code.split('-').toList match {
+    case "ja" :: _ => HanFont.Japanese.some
+    case "zh" :: "Hans" :: _ => HanFont.Simplified.some
+    case ("zh" | "yue" | "nan") :: _ => HanFont.Traditional.some
+    case _ => none[HanFont]
   }
 
-  /** The font for a message in `language` with these names. */
+  /** The fonts for a text in `language`. A name can have letters of any other language. */
+  def of(language: Language, text: String): MessageFont = {
+    val codes        = Graphemes.codePoints(text)
+    val needsPlayful = hasIn(codes.filter(code => AlsoInMarker.indexOf(code) < 0), PlayfulRanges)
+    val hasKana      = hasIn(codes, KanaRanges)
+    val guessed      = if (hasKana) HanFont.Japanese else HanFont.Traditional
+    MessageFont(
+      if (needsPlayful) AlphabetFont.Playful else AlphabetFont.Marker,
+      Option.when(hasKana || hasIn(codes, HanRanges))(hanOf(language).getOrElse(guessed)),
+    )
+  }
+
+  /** The fonts for a message in `language` with these names. */
   def of(language: Language, names: List[PersonName]): MessageFont = {
     val texts     = language.message
     val greetings = texts.greetings.toList.map(_.text.value)
-    val message   = List(texts.christmas, texts.newYear, texts.wish, texts.closing, texts.signature.value)
-    of((greetings ++ message ++ names.map(_.value)).mkString)
+    val message   = List(texts.christmas, texts.newYear, texts.wish, texts.closing).map(_.plain)
+    of(language, (greetings ++ message ++ (texts.signature.value :: names.map(_.value))).mkString)
   }
 
   extension (font: MessageFont) {
 
-    /** The names of the fonts that the page must load. */
-    def families: List[String] = font match {
-      case MessageFont.Marker => "Gochi Hand" :: OtherLetters
-      case MessageFont.Playful => "Playpen Sans" :: OtherLetters
+    /** The fonts for the alphabet and for the Chinese characters. */
+    private def mainFamilies: List[String] = {
+      val alphabet = font.alphabet match {
+        case AlphabetFont.Marker => "Gochi Hand"
+        case AlphabetFont.Playful => "Playpen Sans"
+      }
+      // The Korean font has some Japanese letters too, so it comes after these fonts.
+      val han      = font.han.toList.flatMap {
+        case HanFont.Japanese => List("Klee One", "LXGW WenKai TC")
+        case HanFont.Traditional => List("LXGW WenKai TC", "Klee One")
+        case HanFont.Simplified => List("Klee Marks", "LXGW WenKai TC", "Klee One")
+      }
+      alphabet :: han
+    }
+
+    /** The names of all fonts, in the order in which the browser looks for a letter. */
+    def families: List[String] = mainFamilies ++ OtherScripts.map { case (family, _) => family }
+
+    /** The names of the fonts that the page must load for `text`. */
+    def familiesFor(text: String): List[String] = {
+      val codes = Graphemes.codePoints(text)
+      mainFamilies ++ OtherScripts.collect { case (family, ranges) if hasIn(codes, ranges) => family }
     }
 
     /** The value for the style `font-family` and for a canvas. The last fonts are on some devices. */

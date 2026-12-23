@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "code": "lo",
+  "englishName": "Lao",
+  "nativeName": "ພາສາລາວ",
+  "message": {
+    "greetings": [
+      {
+        "id": "to",
+        "text": "ເຖິງ {name}",
+        "use": "General, warm"
+      },
+      {
+        "id": "respectful",
+        "text": "ຮຽນ {name}",
+        "use": "Formal and respectful"
+      },
+      {
+        "id": "name",
+        "text": "{name}",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "ສຸກສັນ|ວັນຄຣິດສະມາດ",
+    "newYear": "ສະບາຍດີ|ປີໃໝ່!",
+    "wish": "ຂໍໃຫ້|ທຸກໆມື້|ເຕັມໄປດ້ວຍ|ຄວາມສຸກ",
+    "closing": "ດ້ວຍ|ຄວາມປາຖະໜາດີ",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "ເຖິງ",
+    "name": "{name}",
+    "noName": "ສຳລັບທ່ານ"
+  },
+  "backTranslation": {
+    "christmas": "Happy Christmas Day",
+    "newYear": "Happy New Year!",
+    "wish": "May every day be full of happiness",
+    "closing": "With good wishes"
+  },
+  "confidence": "low",
+  "notes": "Native Lao review needed for Christmas loanword spelling and line breaks."
+}

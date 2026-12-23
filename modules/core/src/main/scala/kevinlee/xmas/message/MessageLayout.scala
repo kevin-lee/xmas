@@ -49,29 +49,34 @@ object MessageLayout {
     font: Double
   )
 
-  private def pieces(word: String, limit: Double, measure: String => Double): List[Piece] =
-    if (measure(word) <= limit) List(Piece(word, joined = true))
+  private def pieces(word: Piece, limit: Double, measure: String => Double): List[Piece] =
+    if (measure(word.text) <= limit) List(word)
     else
       Graphemes
-        .split(word)
+        .split(word.text)
         .foldLeft(List.empty[String]) {
           case (row :: rows, letter) if measure(row + letter) <= limit => (row + letter) :: rows
           case (rows, letter) => letter :: rows
         }
         .reverse
         .zipWithIndex
-        .map { case (text, index) => Piece(text, joined = index === 0) }
+        .map { case (text, index) => Piece(text, joined = index === 0 && word.joined) }
 
-  /** Breaks a text at its spaces, and breaks a word that is longer than a row. `limit` is in ems. */
-  private def wrap(text: String, limit: Double, measure: String => Double): List[String] =
-    text
-      .split(' ')
-      .toList
+  /** The words of a line. A word after a space is `joined` with it, and a word at the start of a part has no space. */
+  private def words(line: MessageLine): List[Piece] =
+    line
+      .parts
+      .flatMap(_.split(' ').toList.zipWithIndex.map { case (word, index) => Piece(word, joined = index > 0) })
+
+  /** Breaks a line at its spaces and between its parts, and breaks a word that is longer than a row. `limit` is in ems. */
+  private def wrap(line: MessageLine, limit: Double, measure: String => Double): List[String] =
+    words(line)
       .flatMap(word => pieces(word, limit, measure))
       .foldLeft(List.empty[String]) {
-        case (row :: rows, piece) if piece.joined && measure(row + " " + piece.text) <= limit =>
-          (row + " " + piece.text) :: rows
-        case (rows, piece) => piece.text :: rows
+        case (row :: rows, piece) =>
+          val longer = row + (if (piece.joined) " " else "") + piece.text
+          if (measure(longer) <= limit) longer :: rows else piece.text :: row :: rows
+        case (Nil, piece) => List(piece.text)
       }
       .reverse
 
@@ -82,11 +87,11 @@ object MessageLayout {
     area: MessageArea
   ): Attempt = {
     val rows   = lines.flatMap { line =>
-      wrap(line.text, limit / line.scale, measure).zipWithIndex.map {
-        case (text, index) => line.copy(text = text, gap = if (index === 0) line.gap else 0.0)
+      wrap(line, limit / line.scale, measure).zipWithIndex.map {
+        case (text, index) => line.copy(parts = List(text), gap = if (index === 0) line.gap else 0.0)
       }
     }
-    val broken = lines.exists(line => line.text.split(' ').exists(word => measure(word) > limit / line.scale))
+    val broken = lines.exists(line => words(line).exists(word => measure(word.text) > limit / line.scale))
     val width  = rows.map(row => measure(row.text) * row.scale).maxOption.getOrElse(0.0)
     val height = rows.map(row => row.gap + row.scale * Lead).sum
     val font   =

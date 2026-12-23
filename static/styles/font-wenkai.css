@@ -1,0 +1,14 @@
+/* The Chinese font. `FontService` loads this file when a message needs it. */
+@import "@fontsource/lxgw-wenkai-tc/400.css";
+
+/* In China, the comma and the full stop are at the bottom of the line. LXGW WenKai TC has them in the middle, as in
+ * Taiwan and Hong Kong, so `MessageFont` takes them from the Japanese font for Simplified Chinese.
+ */
+@font-face {
+  font-family: "Klee Marks";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../../node_modules/@fontsource/klee-one/files/klee-one-119-400-normal.woff2") format("woff2");
+  unicode-range: U+3001-3002, U+FF0C;
+}
