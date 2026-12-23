@@ -121,11 +121,14 @@
       "qrcodeGenerator": "The QR code of the link",
       "gochiHand": "The font of the hand-written texts",
       "gaegu": "The font of the hand-written Korean texts",
-      "playpenSans": "The font of the messages with other Latin, Cyrillic, Greek or Thai letters",
-      "notoSerif": "The font of the Georgian, Armenian, Lao and Khmer messages",
+      "playpenSans": "The font of the messages with other Latin, Cyrillic, Greek, Thai, Devanagari, Arabic or Hebrew letters",
+      "notoSerif": "The font of the Georgian, Armenian, Lao, Khmer, Bengali, Kannada, Gujarati, Gurmukhi and Sinhala messages",
       "kleeOne": "The font of the Japanese messages",
       "wenkai": "The font of the Chinese messages",
-      "padauk": "The font of the Burmese messages"
+      "padauk": "The font of the Burmese messages",
+      "kavivanar": "The font of the Tamil messages",
+      "lakkiReddy": "The font of the Telugu messages",
+      "chilanka": "The font of the Malayalam messages"
     }
   },
   "backTranslation": {

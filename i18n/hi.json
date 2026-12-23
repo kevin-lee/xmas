@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "code": "hi",
+  "englishName": "Hindi",
+  "nativeName": "हिन्दी",
+  "message": {
+    "greetings": [
+      {
+        "id": "dear",
+        "text": "प्रिय {name},",
+        "use": "General, warm and gender-neutral"
+      },
+      {
+        "id": "respectful",
+        "text": "आदरणीय {name},",
+        "use": "Formal and respectful"
+      },
+      {
+        "id": "name",
+        "text": "{name},",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "क्रिसमस की शुभकामनाएँ",
+    "newYear": "और नववर्ष की हार्दिक शुभकामनाएँ!",
+    "wish": "हर दिन खुशियों और प्यार से भरा रहे।",
+    "closing": "स्नेह सहित,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "प्रति",
+    "name": "{name}",
+    "noName": "आपके लिए"
+  },
+  "backTranslation": {
+    "christmas": "Christmas wishes",
+    "newYear": "And heartfelt New Year wishes!",
+    "wish": "May every day be filled with happiness and love.",
+    "closing": "With affection,"
+  },
+  "confidence": "high",
+  "notes": ""
+}

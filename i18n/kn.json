@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "code": "kn",
+  "englishName": "Kannada",
+  "nativeName": "ಕನ್ನಡ",
+  "message": {
+    "greetings": [
+      {
+        "id": "dear",
+        "text": "ಪ್ರಿಯ {name},",
+        "use": "General, warm"
+      },
+      {
+        "id": "respectful",
+        "text": "ಗೌರವಾನ್ವಿತ {name},",
+        "use": "Formal and respectful"
+      },
+      {
+        "id": "name",
+        "text": "{name},",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "ಕ್ರಿಸ್ಮಸ್ ಶುಭಾಶಯಗಳು",
+    "newYear": "ಹೊಸ ವರ್ಷದ ಶುಭಾಶಯಗಳು!",
+    "wish": "ಪ್ರತಿ ದಿನವೂ ಸಂತೋಷದಿಂದ ತುಂಬಿರಲಿ.",
+    "closing": "ಪ್ರೀತಿಯಿಂದ,",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "ಸ್ವೀಕರಿಸುವವರು",
+    "name": "{name}",
+    "noName": "ನಿಮಗಾಗಿ"
+  },
+  "backTranslation": {
+    "christmas": "Christmas wishes",
+    "newYear": "New Year wishes!",
+    "wish": "May every day be filled with happiness.",
+    "closing": "With love,"
+  },
+  "confidence": "medium",
+  "notes": "Native review recommended for the formal greeting and warmth of the closing."
+}

@@ -33,7 +33,7 @@ object SiteLanguageSpec extends Properties {
     Result.all(
       List(
         names ==== names.sortBy(_.toLowerCase),
-        names.take(3) ==== List("Albanian", "Armenian", "Azerbaijani"),
+        names.take(3) ==== List("Albanian", "Arabic", "Armenian"),
         names
           .slice(names.indexOf("English") - 1, names.indexOf("English") + 2) ==== List("Dutch", "English", "Estonian"),
       )

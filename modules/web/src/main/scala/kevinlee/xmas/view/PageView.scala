@@ -157,9 +157,13 @@ object PageView {
     )
   }
 
-  /** The language and the font of a text of a message. */
+  /** The language, the direction and the font of a text of a message. */
   private def written(language: Language, names: List[PersonName]): List[tyrian.Attr[Msg]] =
-    List(attribute("lang", language.code), styles("font-family" -> MessageFont.of(language, names).stack))
+    List(
+      attribute("lang", language.code),
+      attribute("dir", language.direction.code),
+      styles("font-family" -> MessageFont.of(language, names).stack),
+    )
 
   /** The ways to start the message in its language, each with the real name. With no name there is no choice. */
   private def greetings(texts: SiteTexts.Form, form: GiftForm): Html[Msg] = {

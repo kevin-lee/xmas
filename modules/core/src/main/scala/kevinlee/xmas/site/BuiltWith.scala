@@ -214,6 +214,24 @@ object BuiltWith {
       "https://software.sil.org/padauk/",
       _.padauk,
     ),
+    StackItem(
+      "Kavivanar",
+      StackGroup.WebLibrary,
+      "https://fonts.google.com/specimen/Kavivanar",
+      _.kavivanar,
+    ),
+    StackItem(
+      "Lakki Reddy",
+      StackGroup.WebLibrary,
+      "https://fonts.google.com/specimen/Lakki+Reddy",
+      _.lakkiReddy,
+    ),
+    StackItem(
+      "Chilanka",
+      StackGroup.WebLibrary,
+      "https://gitlab.com/smc/fonts/chilanka",
+      _.chilanka,
+    ),
   )
 
   /** The items of each group, in the order of [[StackGroup.all]]. */

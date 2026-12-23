@@ -5,7 +5,7 @@ import hedgehog.*
 import hedgehog.runner.*
 import kevinlee.xmas.XmasGens
 import kevinlee.xmas.i18n.BreakableText
-import kevinlee.xmas.model.Graphemes
+import kevinlee.xmas.model.{Graphemes, TextDirection}
 
 object MessageLayoutSpec extends Properties {
 
@@ -19,6 +19,10 @@ object MessageLayoutSpec extends Properties {
     property("each letter is nearer to the visitor than the letter before it, and all are almost in 1 plane", stacks),
     example("a line with no spaces breaks only between its parts, and the reader sees no mark", parts),
     example("a line with parts and spaces keeps its spaces", partsAndSpaces),
+    example("a line from right to left starts on the right, and its pieces stay in the order of reading", rightToLeft),
+    example("a Latin name in a line from right to left goes from left to right", otherDirection),
+    example("a long word in a script with joined letters breaks only between its pieces", breaksBetweenPieces),
+    example("a row in Devanagari is higher, because its signs are far above and below the letters", highRows),
     example("a message with no lines has no letters", noLines),
   )
 
@@ -30,7 +34,8 @@ object MessageLayoutSpec extends Properties {
       height <- Gen.double(Range.linearFrac(0.8, 2.0))
     } yield MessageArea(width, height, 0.23)
 
-  private def rows(text: String): List[String] = rowsOf(MessageLine.of(text, LineAlign.Middle, 1.0, 0.0))
+  private def rows(text: String): List[String] =
+    rowsOf(MessageLine.of(text, TextDirection.LeftToRight, LineAlign.Middle, 1.0, 0.0))
 
   private def rowsOf(line: MessageLine): List[String] =
     MessageLayout
@@ -57,7 +62,7 @@ object MessageLayoutSpec extends Properties {
       area <- genArea.forAll
       lines = MessageLine.of(card)
     } yield MessageLayout.of(lines, measure, area).letters.map(_.letter) ====
-      lines.flatMap(line => Graphemes.split(line.text)).filter(_.trim.nonEmpty)
+      lines.flatMap(line => LetterPieces.split(line.text)).filter(_.trim.nonEmpty)
 
   def insideArea: Property =
     for {
@@ -80,8 +85,10 @@ object MessageLayoutSpec extends Properties {
       card <- XmasGens.genCard.forAll
       lines = MessageLine.of(card)
       wide  = lines.map(line => measure(line.text) * line.scale).maxOption.getOrElse(1.0)
+      // The height of a message with each line in 1 row. A row in Devanagari is higher.
+      high  = if (lines.exists(_.text.exists(letter => letter >= 0x0900 && letter <= 0x097f))) 9.9 else 7.8
       out   = MessageLayout.of(lines, measure, MessageArea(1.1, 1.8, 0.23))
-    } yield Result.assert(out.font >= math.min(0.23, math.min(1.1 / wide, 1.8 / 7.8)) * 0.99).log(out.font.toString)
+    } yield Result.assert(out.font >= math.min(0.23, math.min(1.1 / wide, 1.8 / high)) * 0.99).log(out.font.toString)
 
   def stacks: Property =
     for {
@@ -98,7 +105,7 @@ object MessageLayoutSpec extends Properties {
 
   def parts: Result = {
     def rowsOfParts(text: String): List[String] =
-      rowsOf(MessageLine(BreakableText(text).parts, LineAlign.Middle, 1.0, 0.0))
+      rowsOf(MessageLine(BreakableText(text).parts, TextDirection.LeftToRight, LineAlign.Middle, 1.0, 0.0))
     Result.all(
       List(
         // It fits in 1 row, so nothing breaks.
@@ -111,12 +118,80 @@ object MessageLayoutSpec extends Properties {
   }
 
   def partsAndSpaces: Result = {
-    val line   = MessageLine(List("aa bb", "cc"), LineAlign.Middle, 1.0, 0.0)
+    val line   = MessageLine(List("aa bb", "cc"), TextDirection.LeftToRight, LineAlign.Middle, 1.0, 0.0)
     val placed = MessageLayout.of(List(line), measure, MessageArea(780.0, 270.0, 230.0)).letters.map(_.x)
     val steps  = placed.zip(placed.drop(1)).map { case (one, next) => next - one }
     // The space is 1 letter wide, and there is no space before "cc".
     Result.all(
       List(line.text ==== "aa bbcc", Result.assert(steps.lift(1).exists(_ > steps.lift(3).getOrElse(0.0) * 1.5)))
+    )
+  }
+
+  /** The pieces from the left to the right of the page, in 1 row. */
+  private def fromLeft(text: String, direction: TextDirection): List[(String, TextDirection)] =
+    MessageLayout
+      .of(List(MessageLine.of(text, direction, LineAlign.Middle, 1.0, 0.0)), measure, MessageArea(780.0, 270.0, 100.0))
+      .letters
+      .sortBy(_.x)
+      .map(letter => (letter.letter, letter.direction))
+
+  def rightToLeft: Result = {
+    val line    = MessageLine.of("חג שמח", TextDirection.RightToLeft, LineAlign.Middle, 1.0, 0.0)
+    val letters = MessageLayout.of(List(line), measure, MessageArea(780.0, 270.0, 100.0)).letters
+    Result.all(
+      List(
+        letters.map(_.letter) ==== List("ח", "ג", "ש", "מ", "ח"),
+        letters.map(_.x) ==== letters.map(_.x).sorted.reverse,
+        // The line is 6 letters wide, and each letter is half as wide as it is high.
+        letters.headOption.map(_.x) ==== 125.0.some,
+        fromLeft("ميلاد", TextDirection.RightToLeft).map(_._1) ==== List("د", "ميلا"),
+      )
+    )
+  }
+
+  def otherDirection: Result = Result.all(
+    List(
+      fromLeft("אל Em,", TextDirection.RightToLeft) ==== List(
+        ",".->(TextDirection.RightToLeft),
+        "E".->(TextDirection.LeftToRight),
+        "m".->(TextDirection.LeftToRight),
+        "ל".->(TextDirection.RightToLeft),
+        "א".->(TextDirection.RightToLeft),
+      ),
+      fromLeft("To דן,", TextDirection.LeftToRight).map(_._1) ==== List("T", "o", "ן", "ד", ","),
+    )
+  )
+
+  def highRows: Result = {
+    def step(first: String, second: String): Double    = {
+      val lines = List(first, second).map(MessageLine.of(_, TextDirection.LeftToRight, LineAlign.Middle, 1.0, 0.0))
+      MessageLayout.of(lines, measure, MessageArea(780.0, 1000.0, 100.0)).letters.map(_.y) match {
+        case one :: other :: Nil => one - other
+        case _ => 0.0
+      }
+    }
+    def close(found: Double, expected: Double): Result =
+      Result.assert(math.abs(found - expected) < 1e-6).log(s"$found, expected $expected")
+    Result.all(
+      List(
+        close(step("a", "b"), 112.0),
+        close(step("ক", "ক"), 112.0),
+        close(step("क", "क"), 145.0),
+        // Only the row with these letters is higher.
+        close(step("a", "क"), 128.5),
+      )
+    )
+  }
+
+  def breaksBetweenPieces: Result = {
+    val word   = "क्रिसमस" * 16
+    val broken = rows(word)
+    Result.all(
+      List(
+        Result.assert(broken.length > 1).log(broken.toString),
+        broken.mkString ==== word,
+        broken.flatMap(LetterPieces.smallest) ==== LetterPieces.smallest(word),
+      )
     )
   }
 

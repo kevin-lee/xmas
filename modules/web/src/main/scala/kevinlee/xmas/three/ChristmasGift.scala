@@ -218,19 +218,23 @@ final private[three] class ChristmasGift(kit: ChristmasKit) {
     g.fill()
     g.textAlign = "center"
     g.textBaseline = "middle"
+    CanvasPaint.turnText(g, tag.direction)
     g.fillStyle = "#9c5a34"
     g.font = "84px " + font.stack
     tag.above.foreach(word => g.fillText(word, middle, 108.0))
     val center = if (tag.above.isDefined) 310.0 else h / 2.0
     val layout =
       MessageLayout.of(
-        List(MessageLine.of(tag.text, LineAlign.Middle, 1.0, 0.0)),
+        List(MessageLine.of(tag.text, tag.direction, LineAlign.Middle, 1.0, 0.0)),
         handFont.measure(font),
         MessageArea(780.0, 270.0, 230.0)
       )
     g.fillStyle = "#8e1018"
     g.font = layout.font.toString + "px " + font.stack
-    layout.letters.foreach(letter => g.fillText(letter.letter, middle + letter.x, center - letter.y))
+    layout.letters.foreach { letter =>
+      CanvasPaint.turnText(g, letter.direction)
+      g.fillText(letter.letter, middle + letter.x, center - letter.y)
+    }
   }
 
   private val redrawTag: () => Unit = {

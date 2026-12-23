@@ -11,6 +11,17 @@ Noto Serif Armenian: Copyright 2022 The Noto Project Authors (https://github.com
 Noto Serif Lao: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/lao)
 Noto Serif Khmer: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/khmer)
 Padauk: Copyright (c) 2002-2022 SIL International
+Playpen Sans Deva: Copyright 2023 The Playpen Sans Project Authors (https://github.com/TypeTogether/Playpen-Sans)
+Playpen Sans Arabic: Copyright 2023 The Playpen Sans Project Authors (https://github.com/TypeTogether/Playpen-Sans)
+Playpen Sans Hebrew: Copyright 2023 The Playpen Sans Project Authors (https://github.com/TypeTogether/Playpen-Sans)
+Kavivanar: Copyright (c) 2015, Tharique Azeez (http://thariqueazeez.com|zeezat@gmail.com)
+Lakki Reddy: Copyright (c) 2011 Silicon Andhra (fonts.siliconandhra.org). Copyright (c) 2010 by Font Diner, Inc DBA Sideshow.
+Chilanka: Copyright 2020 The Chilanka Project Authors (https://gitlab.com/smc/fonts/chilanka)
+Noto Serif Bengali: Copyright 2025 The Noto Project Authors (https://github.com/notofonts/bengali)
+Noto Serif Kannada: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/kannada)
+Noto Serif Gujarati: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/gujarati)
+Noto Serif Gurmukhi: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/gurmukhi)
+Noto Serif Sinhala: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/sinhala)
 
 -----------------------------------------------------------
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007

@@ -1,0 +1,104 @@
+/* The fonts of the South Asian scripts, of Arabic and of Hebrew. The style sheets of the packages for 1 script have no
+ * `unicode-range`, so the browser would load each of these fonts for a character that no font has. The ranges here are the
+ * parts of Unicode in `MessageFont`. The marks at the end of a sentence (U+0964 and U+0965) are only in Noto Serif
+ * Gurmukhi, the smallest font with them, because Hindi, Bengali and Gurmukhi share them.
+ */
+
+@font-face {
+  font-family: "Playpen Sans Deva";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../../node_modules/@fontsource/playpen-sans-deva/files/playpen-sans-deva-devanagari-400-normal.woff2") format("woff2");
+  unicode-range: U+0900-0963, U+0966-097F, U+200C-200D;
+}
+
+@font-face {
+  font-family: "Playpen Sans Arabic";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../../node_modules/@fontsource/playpen-sans-arabic/files/playpen-sans-arabic-arabic-400-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFC, U+200C-200D;
+}
+
+@font-face {
+  font-family: "Playpen Sans Hebrew";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../../node_modules/@fontsource/playpen-sans-hebrew/files/playpen-sans-hebrew-hebrew-400-normal.woff2") format("woff2");
+  unicode-range: U+0590-05FF, U+FB1D-FB4F, U+200C-200D;
+}
+
+@font-face {
+  font-family: "Kavivanar";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../../node_modules/@fontsource/kavivanar/files/kavivanar-tamil-400-normal.woff2") format("woff2");
+  unicode-range: U+0B80-0BFF, U+200C-200D;
+}
+
+@font-face {
+  font-family: "Lakki Reddy";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../../node_modules/@fontsource/lakki-reddy/files/lakki-reddy-telugu-400-normal.woff2") format("woff2");
+  unicode-range: U+0C00-0C7F, U+200C-200D;
+}
+
+@font-face {
+  font-family: "Chilanka";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../../node_modules/@fontsource/chilanka/files/chilanka-malayalam-400-normal.woff2") format("woff2");
+  unicode-range: U+0D00-0D7F, U+200C-200D;
+}
+
+@font-face {
+  font-family: "Noto Serif Bengali";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../../node_modules/@fontsource/noto-serif-bengali/files/noto-serif-bengali-bengali-400-normal.woff2") format("woff2");
+  unicode-range: U+0980-09FF, U+200C-200D;
+}
+
+@font-face {
+  font-family: "Noto Serif Kannada";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../../node_modules/@fontsource/noto-serif-kannada/files/noto-serif-kannada-kannada-400-normal.woff2") format("woff2");
+  unicode-range: U+0C80-0CFF, U+200C-200D;
+}
+
+@font-face {
+  font-family: "Noto Serif Gujarati";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../../node_modules/@fontsource/noto-serif-gujarati/files/noto-serif-gujarati-gujarati-400-normal.woff2") format("woff2");
+  unicode-range: U+0A80-0AFF, U+200C-200D;
+}
+
+@font-face {
+  font-family: "Noto Serif Gurmukhi";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../../node_modules/@fontsource/noto-serif-gurmukhi/files/noto-serif-gurmukhi-gurmukhi-400-normal.woff2") format("woff2");
+  unicode-range: U+0964-0965, U+0A00-0A7F, U+200C-200D;
+}
+
+@font-face {
+  font-family: "Noto Serif Sinhala";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../../node_modules/@fontsource/noto-serif-sinhala/files/noto-serif-sinhala-sinhala-400-normal.woff2") format("woff2");
+  unicode-range: U+0D80-0DFF, U+200C-200D;
+}

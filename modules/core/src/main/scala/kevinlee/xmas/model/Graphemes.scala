@@ -12,6 +12,9 @@ object Graphemes {
 
   private val Joiner: Int = 0x200d
 
+  /** The sign that keeps 2 letters apart that would join, for example in Persian. It has no width. */
+  private val NonJoiner: Int = 0x200c
+
   /** The signs of Khmer and Burmese that put the next letter below the letter before them. */
   private val Stackers: List[Int] = List(0x17d2, 0x1039)
 
@@ -24,6 +27,7 @@ object Graphemes {
   private def extendsBefore(code: Int): Boolean = {
     val kind = Character.getType(code)
     code == Joiner ||
+    code == NonJoiner ||
     VowelsWithSign.contains(code) ||
     (code >= 0xfe00 && code <= 0xfe0f) ||
     (code >= 0x1f3fb && code <= 0x1f3ff) ||

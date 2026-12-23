@@ -3,13 +3,14 @@ package kevinlee.xmas.message
 import hedgehog.*
 import hedgehog.runner.*
 import kevinlee.xmas.i18n.Language
-import kevinlee.xmas.model.{GiftCard, PersonName, Receiver, Route}
+import kevinlee.xmas.model.{GiftCard, PersonName, Receiver, Route, TextDirection}
 
 object MessageLineSpec extends Properties {
 
   override def tests: List[Test] = List(
     example("the links that people already have show the English message", oldLinks),
     example("a Korean gift has the Korean message, with each greeting", korean),
+    example("a language from right to left has the greeting on the right and the signature on the left", sides),
   )
 
   private def linesOf(link: String): List[(String, LineAlign, Double, Double)] = Route.parse(link) match {
@@ -34,6 +35,22 @@ object MessageLineSpec extends Properties {
         ).map(_ :: rest),
         textsOf(None) ==== rest,
       )
+    )
+  }
+
+  def sides: Result = {
+    def sidesOf(code: String): Option[List[(LineAlign, TextDirection)]] = Language.parse(code).map { language =>
+      val to = Receiver(PersonName.unsafeFrom("Emma"), language.defaultGreeting)
+      MessageLine
+        .of(GiftCard(PersonName.unsafeFrom("Kevin"), Some(to), language))
+        .map(line => (line.align, line.direction))
+    }
+    def expected(start: LineAlign, end: LineAlign, direction: TextDirection): Option[List[(LineAlign, TextDirection)]] =
+      Some(List(start, LineAlign.Middle, LineAlign.Middle, LineAlign.Middle, end, end).map((_, direction)))
+    Result.all(
+      List("ar", "fa", "he", "ur", "pa-Arab")
+        .map(sidesOf(_) ==== expected(LineAlign.Right, LineAlign.Left, TextDirection.RightToLeft)) ++
+        List("en", "hi").map(sidesOf(_) ==== expected(LineAlign.Left, LineAlign.Right, TextDirection.LeftToRight))
     )
   }
 

@@ -27,6 +27,7 @@ object PageViewSpec extends Properties {
     example("the button that opens and closes the gift has its own style and a gift icon", giftButton),
     example("the greetings of a message have a font with all their letters", greetingFont),
     example("nobody sees the marks for the line breaks", noMarks),
+    example("a message from right to left has this direction in the form and in the letter with no room", rightToLeft),
     example("the form has a button with the language of the message, outside of the search", languageButton),
     example("the pop-up has each language of a message, with its name in the language of the site", messageLanguages),
     example("the pop-up shows only the results of the search, or a text when there are none", searchResults),
@@ -256,6 +257,28 @@ object PageViewSpec extends Properties {
     )
   }
 
+  def rightToLeft: Result = Language.parse("ar").fold(Result.failure) { arabic =>
+    def directionsOf(model: Model): List[String] =
+      "<(?:p|span)[^>]*lang=\"(?:ar|en)\"[^>]*dir=\"([a-z]*)\""
+        .r
+        .findAllMatchIn(PageView.view(model).toString)
+        .map(_.group(1))
+        .toList
+    val named                                    = after(home, Msg.FromTyped("Kevin"), Msg.ToTyped("Emma"))
+    val card                                     = GiftCard(PersonName.unsafeFrom("Kevin"), none[Receiver], arabic)
+    val gift                                     = after(
+      Model.initial("https://xmas.kevinly.dev/", Languages.English, Route.Gift(card)).copy(room = RoomState.Missing),
+      Msg.ToggleGift,
+    )
+    Result.all(
+      List(
+        directionsOf(named) ==== List.fill(2)("ltr"),
+        directionsOf(after(named, Msg.MessageLanguageChosen(arabic))) ==== List.fill(6)("rtl"),
+        directionsOf(gift) ==== List.fill(5)("rtl"),
+      )
+    )
+  }
+
   def noMarks: Result = Language.parse("ja").fold(Result.failure) { japanese =>
     val form = after(home, Msg.FromTyped("Kevin"), Msg.MessageLanguageChosen(japanese))
     val card = GiftCard(PersonName.unsafeFrom("Kevin"), none[Receiver], japanese)
@@ -393,6 +416,9 @@ object PageViewSpec extends Properties {
         resultsOf(after(open, Msg.LanguageSearched("ja"))) ==== List(
           ("ja", List("日本語", "Japanese"), true, false),
           ("az", List("Azərbaycan dili", "Azerbaijani"), false, false),
+          ("gu", List("ગુજરાતી", "Gujarati"), false, false),
+          ("pa-Guru", List("ਪੰਜਾਬੀ", "Punjabi (Gurmukhi)"), false, false),
+          ("pa-Arab", List("پنجابی", "Punjabi (Shahmukhi)"), false, false),
         ),
         resultsOf(none) ==== Nil,
         Result.assert(popUpOf(none).contains(">" + empty + "<")),

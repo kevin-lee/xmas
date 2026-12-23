@@ -1,8 +1,16 @@
 package kevinlee.xmas.three
 
 import cats.syntax.all.*
-import kevinlee.xmas.message.{LetterFlight, MessageArea, MessageFont, MessageLayout, MessageLine, PlacedLetter}
-import kevinlee.xmas.model.{GiftCard, Vec3}
+import kevinlee.xmas.message.{
+  LetterFlight,
+  LetterPicture,
+  MessageArea,
+  MessageFont,
+  MessageLayout,
+  MessageLine,
+  PlacedLetter
+}
+import kevinlee.xmas.model.{GiftCard, TextDirection, Vec3}
 import kevinlee.xmas.three.Gl.Obj
 
 import scala.scalajs.js
@@ -19,8 +27,18 @@ final private[three] class ChristmasLetters(kit: ChristmasKit, source: Vec3) {
 
   // scalafix:off DisableSyntax.asInstanceOf
 
-  /** One letter: its mesh, its place in the message, 2 random numbers for its way, and its turns on the way. */
-  final private case class Letter(mesh: Obj, place: PlacedLetter, chanceA: Double, chanceB: Double, spin: Double)
+  /** The material of a letter, and how much wider than high its picture is. */
+  final private case class Picture(material: Obj, aspect: Double)
+
+  /** One letter: its mesh, how much wider than high the mesh is, its place in the message, 2 random numbers for its way, and its turns on the way. */
+  final private case class Letter(
+    mesh: Obj,
+    aspect: Double,
+    place: PlacedLetter,
+    chanceA: Double,
+    chanceB: Double,
+    spin: Double,
+  )
 
   private val handFont: HandFont = {
     val (_, g) = kit.canvas(8, 8)
@@ -54,13 +72,13 @@ final private[three] class ChristmasLetters(kit: ChristmasKit, source: Vec3) {
 
   // Mutable interop state, confined to this three.js boundary.
   // scalafix:off DisableSyntax.var
-  private var card: Option[GiftCard]            = none[GiftCard]
-  private var font: MessageFont                 = MessageFont.Default
-  private var letters: Vector[Letter]           = Vector.empty
-  private var pictures: Map[String, Obj]        = Map.empty
-  private var laidFor: Option[(Double, Double)] = none[(Double, Double)]
-  private var width: Double                     = 1.0
-  private var height: Double                    = 1.0
+  private var card: Option[GiftCard]                          = none[GiftCard]
+  private var font: MessageFont                               = MessageFont.Default
+  private var letters: Vector[Letter]                         = Vector.empty
+  private var pictures: Map[(String, TextDirection), Picture] = Map.empty
+  private var laidFor: Option[(Double, Double)]               = none[(Double, Double)]
+  private var width: Double                                   = 1.0
+  private var height: Double                                  = 1.0
   // scalafix:on DisableSyntax.var
 
   private val right: Obj  = Gl.vector3(0.0, 0.0, 0.0)
@@ -71,11 +89,13 @@ final private[three] class ChristmasLetters(kit: ChristmasKit, source: Vec3) {
   private val alongZ: Obj = Gl.vector3(0.0, 0.0, 1.0)
   private val alongY: Obj = Gl.vector3(0.0, 1.0, 0.0)
 
-  /** The material of a letter. The same letter has one material in the whole message. */
-  private def picture(letter: String): Obj =
+  /** The picture of a letter. The same letter has one picture in the whole message. */
+  private def picture(letter: String, direction: TextDirection): Picture =
     pictures.getOrElse(
-      letter, {
-        val texture  = kit.ctex(LetterPaint.Canvas, LetterPaint.Canvas, Wrap.Clamp)(LetterPaint.gold(letter, font))
+      (letter, direction), {
+        val wide     = LetterPicture.width(handFont.measure(font)(letter))
+        val texture  =
+          kit.ctex(wide, LetterPicture.Height, Wrap.Clamp)(LetterPaint.gold(letter, direction, font))
         // The letters write their depth. Without it, the pass that darkens corners (ambient occlusion)
         // draws the corners of the tree behind them on their faces.
         val material = Gl.basic(
@@ -83,8 +103,9 @@ final private[three] class ChristmasLetters(kit: ChristmasKit, source: Vec3) {
         )
         // A little brighter than white, so that the letters glow.
         val _        = material.color.setRGB(1.12, 1.05, 0.9)
-        pictures = pictures.updated(letter, material)
-        material
+        val made     = Picture(material, wide.toDouble / LetterPicture.Height.toDouble)
+        pictures = pictures.updated((letter, direction), made)
+        made
       },
     )
 
@@ -99,9 +120,9 @@ final private[three] class ChristmasLetters(kit: ChristmasKit, source: Vec3) {
   /** Shows the message of another card, or draws the letters again after a font arrived. */
   def write(next: Option[GiftCard], nextFont: MessageFont): Unit = {
     clear()
-    pictures.values.foreach { material =>
-      val _ = material.map.applyDynamic("dispose")()
-      val _ = material.applyDynamic("dispose")()
+    pictures.values.foreach { picture =>
+      val _ = picture.material.map.applyDynamic("dispose")()
+      val _ = picture.material.applyDynamic("dispose")()
     }
     pictures = Map.empty
     card = next
@@ -131,11 +152,12 @@ final private[three] class ChristmasLetters(kit: ChristmasKit, source: Vec3) {
       letters = layout
         .letters
         .map { place =>
-          val mesh = Gl.mesh(quad, picture(place.letter))
+          val painted = picture(place.letter, place.direction)
+          val mesh    = Gl.mesh(quad, painted.material)
           mesh.renderOrder = 21
           mesh.frustumCulled = false
-          val _    = sheet.add(mesh)
-          Letter(mesh, place, random.next(), random.next(), (random.next() - 0.5) * 7.0)
+          val _       = sheet.add(mesh)
+          Letter(mesh, painted.aspect, place, random.next(), random.next(), (random.next() - 0.5) * 7.0)
         }
         .toVector
       width = layout.width
@@ -190,7 +212,8 @@ final private[three] class ChristmasLetters(kit: ChristmasKit, source: Vec3) {
           val _     = turn.setFromAxisAngle(alongY, free * math.sin(clock * 1.7 + letter.chanceA * 11.0) * 0.8)
           val _     = letter.mesh.quaternion.copy(facing).multiply(roll).multiply(turn)
           val grown = if (out > 0.0) 0.12 + 0.88 * math.min(1.0, out * 1.5) else 0.001
-          val _     = letter.mesh.scale.setScalar(letter.place.size * LetterPaint.MeshPerFont * grown)
+          val high  = letter.place.size * LetterPaint.MeshPerFont * grown
+          val _     = letter.mesh.scale.set(high * letter.aspect, high, high)
       }
     } else ()
   }

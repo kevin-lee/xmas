@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "code": "fa",
+  "englishName": "Persian",
+  "nativeName": "فارسی",
+  "message": {
+    "greetings": [
+      {
+        "id": "dear",
+        "text": "{name} عزیز،",
+        "use": "General, warm and gender-neutral"
+      },
+      {
+        "id": "respectful",
+        "text": "{name} گرامی،",
+        "use": "Formal and respectful"
+      },
+      {
+        "id": "name",
+        "text": "{name}،",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "کریسمس مبارک",
+    "newYear": "و سال نو میلادی مبارک!",
+    "wish": "آرزو می‌کنم هر روز پر از شادی و آرامش باشد.",
+    "closing": "با مهر و بهترین آرزوها،",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "برای",
+    "name": "{name}",
+    "noName": "هدیه‌ای ویژه"
+  },
+  "backTranslation": {
+    "christmas": "Merry Christmas",
+    "newYear": "And Happy Gregorian New Year!",
+    "wish": "I wish every day to be full of joy and peace.",
+    "closing": "With affection and best wishes,"
+  },
+  "confidence": "high",
+  "notes": "Explicitly refers to the Gregorian New Year rather than Nowruz."
+}

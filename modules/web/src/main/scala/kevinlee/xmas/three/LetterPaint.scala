@@ -1,6 +1,7 @@
 package kevinlee.xmas.three
 
-import kevinlee.xmas.message.MessageFont
+import kevinlee.xmas.message.{LetterPicture, MessageFont}
+import kevinlee.xmas.model.TextDirection
 import kevinlee.xmas.three.CanvasPaint.Ctx
 
 /** Measures the hand-written font, for the layout of the message and of the name on the tag. */
@@ -17,20 +18,18 @@ private[three] object HandFont {
   private val Probe: Int = 100
 }
 
-/** The picture of one golden letter, on a square canvas. */
+/** The picture of one golden letter, or of the letters that move together. */
 private[three] object LetterPaint {
 
-  /** The size of the canvas and of the letter on it, in pixels. */
-  val Canvas: Int = 256
-  val Font: Int   = 112
+  /** The picture of a letter of the size 1 is this high in the room. */
+  val MeshPerFont: Double = LetterPicture.Height.toDouble / LetterPicture.Font.toDouble
 
-  /** A mesh of the size 1 shows the whole canvas, so a letter of the size 1 needs a mesh this large. */
-  val MeshPerFont: Double = Canvas.toDouble / Font.toDouble
-
-  def gold(letter: String, font: MessageFont)(g: Ctx, w: Double, h: Double): Unit = {
+  /** `direction` turns a mark such as a bracket in the right way. */
+  def gold(letter: String, direction: TextDirection, font: MessageFont)(g: Ctx, w: Double, h: Double): Unit = {
     g.clearRect(0.0, 0.0, w, h)
-    g.font = Font.toString + "px " + font.stack
+    g.font = LetterPicture.Font.toString + "px " + font.stack
     g.textAlign = "center"
+    CanvasPaint.turnText(g, direction)
     g.textBaseline = "middle"
     g.lineJoin = "round"
     // A dark edge keeps the letter readable in front of the lights of the tree.

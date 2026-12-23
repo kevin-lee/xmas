@@ -13,6 +13,7 @@
 @import "@fontsource/padauk/myanmar-400.css";
 @import "@fontsource/noto-serif-georgian/georgian-400.css";
 @import "@fontsource/noto-serif-armenian/armenian-400.css";
+@import "./font-scripts.css";
 @import "./player.css";
 @import "./loading.css";
 @import "./pop-up.css";
@@ -32,7 +33,7 @@
   --x-red: #a8141e;
   --x-gold: #e9c46a;
   --x-hand: var(--font-hand);
-  --font-hand: "Gochi Hand", "Gaegu", "Playpen Sans", "Playpen Sans Thai", "Noto Serif Georgian", "Noto Serif Armenian", "Noto Serif Lao", "Noto Serif Khmer", "Padauk", "Marker Felt", cursive;
+  --font-hand: "Gochi Hand", "Gaegu", "Playpen Sans", "Playpen Sans Deva", "Playpen Sans Arabic", "Playpen Sans Hebrew", "Kavivanar", "Lakki Reddy", "Chilanka", "Noto Serif Bengali", "Noto Serif Kannada", "Noto Serif Gujarati", "Noto Serif Gurmukhi", "Noto Serif Sinhala", "Playpen Sans Thai", "Noto Serif Georgian", "Noto Serif Armenian", "Noto Serif Lao", "Noto Serif Khmer", "Padauk", "Marker Felt", cursive;
   --font-body: -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans", sans-serif;
   --font-mono: ui-monospace, "SF Mono", Consolas, monospace;
 }
