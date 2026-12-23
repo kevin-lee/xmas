@@ -17,8 +17,20 @@ object IndexHtml {
     "Send a Christmas message in a gift box under the tree. Share it with a link or a QR code."
 
   /** What a message app shows for a shared link. */
-  val SocialTitle: String       = "A Christmas gift is waiting under the tree"
+  val SocialTitle: String       = "A Christmas message is waiting under the tree"
   val SocialDescription: String = "Open the gift box in the Christmas living room to read the message."
+
+  /** The picture that a message app shows for a shared link. It is the same for each link, because the names are in the
+    * part of the link that the app does not send. `path` is its place in `static/public`, and also on the site.
+    */
+  object SocialPicture {
+    val path: String     = "assets/link-preview.jpg"
+    val mimeType: String = "image/jpeg"
+    val width: Int       = 1200
+    val height: Int      = 630
+    val alt: String      =
+      "A red gift box with the tag “For you” under a Christmas tree with lights, next to a fireplace"
+  }
 
   /** The page is the same file for each visitor, so its texts are in English. The application changes them later. */
   private val texts: SiteTexts = Languages.English.texts
@@ -65,6 +77,13 @@ object IndexHtml {
           metaProperty("og:description", SocialDescription),
           metaProperty("og:type", "website"),
           metaProperty("og:url", Site.Url),
+          metaProperty("og:image", Site.Url + SocialPicture.path),
+          metaProperty("og:image:type", SocialPicture.mimeType),
+          metaProperty("og:image:width", SocialPicture.width.toString),
+          metaProperty("og:image:height", SocialPicture.height.toString),
+          metaProperty("og:image:alt", SocialPicture.alt),
+          // Without it, X shows only a small picture next to the text.
+          metaName("twitter:card", "summary_large_image"),
         ) ++ analytics.toList.flatMap(googleTag) ++ List(
           link(rel := "icon", href := "/favicon.svg", tpe := "image/svg+xml"),
           link(rel := "stylesheet", href := "/static/styles/main.css"),
