@@ -200,7 +200,8 @@ button {
   font: 400 21px / 1.25 var(--font-hand);
 }
 
-.greet input:checked + span {
+/* Not `:checked`: after a tap, WebKit (each browser on an iPhone) does not style the text again. */
+.greet input[checked] + span {
   border-color: var(--red);
   background: #fffaf0;
   color: var(--red);
