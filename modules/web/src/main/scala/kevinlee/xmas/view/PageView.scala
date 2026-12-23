@@ -5,7 +5,7 @@ import kevinlee.xmas.app.*
 import kevinlee.xmas.message.{GiftBox, MessageLine}
 import kevinlee.xmas.model.{GiftCard, Greeting}
 import kevinlee.xmas.site.Site
-import kevinlee.xmas.util.LinkCopier
+import kevinlee.xmas.util.{EnterKey, LinkCopier}
 import org.scalajs.dom
 import tyrian.{Elem, Html}
 import tyrian.Html.*
@@ -60,6 +60,8 @@ object PageView {
         "Your name",
         form.from,
         Option.when(form.checked && form.sender.isEmpty)("Enter your name."),
+        "next",
+        Ids.To,
         Msg.FromTyped.apply,
       ),
       field(
@@ -68,6 +70,8 @@ object PageView {
         "Their name",
         form.to,
         none[String],
+        "done",
+        Ids.greeting(form.greeting),
         Msg.ToTyped.apply,
       ),
       greetings(form),
@@ -75,26 +79,34 @@ object PageView {
     )
   }
 
+  /** `enterLabel` is the label of the Enter key on the keyboard of a phone. With a name in the field, Enter goes
+    * to the input with the id `next`, see [[EnterKey]].
+    */
   private def field(
     fieldId: String,
     name: String,
     hint: String,
     content: String,
     error: Option[String],
+    enterLabel: String,
+    next: String,
     msg: String => Msg,
   ): Html[Msg] = {
-    val errorId = fieldId + "-error"
+    val errorId    = fieldId + "-error"
+    val attributes = List[tyrian.Attr[Msg]](
+      id := fieldId,
+      attribute("type", "text"),
+      attribute("placeholder", hint),
+      attribute("aria-describedby", errorId),
+      attribute("aria-invalid", error.isDefined.toString),
+      attribute("enterkeyhint", enterLabel),
+      attribute(EnterKey.NextId, next),
+      value := content,
+      onInput(msg),
+    )
     div(cls := "field")(
       label(attribute("for", fieldId))(text(name)),
-      input(
-        id := fieldId,
-        attribute("type", "text"),
-        attribute("placeholder", hint),
-        attribute("aria-describedby", errorId),
-        attribute("aria-invalid", error.isDefined.toString),
-        value := content,
-        onInput(msg),
-      ),
+      input(attributes),
       span(id := errorId, cls := "error", attribute("role", "alert"))(text(error.getOrElse(""))),
     )
   }
@@ -106,6 +118,7 @@ object PageView {
       .fold(List(p(text("Merry Christmas"))))(name =>
         Greeting.all.map { greeting =>
           val radio = List[tyrian.Attr[Msg]](
+            id := Ids.greeting(greeting),
             attribute("type", "radio"),
             attribute("name", "greeting"),
             value := greeting.code,
