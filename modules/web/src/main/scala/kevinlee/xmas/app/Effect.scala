@@ -27,7 +27,13 @@ enum Effect derives Eq, Show {
 
   /** Shows a `<dialog>` in front of the page. The page behind it then gets no click and no focus. */
   case ShowDialog(id: String)
+
+  /** Shows a `<dialog>`, and scrolls its list to the element `shown`. */
+  case ShowDialogAt(id: String, shown: String)
   case HideDialog(id: String)
+
+  /** Scrolls a list until the element is in view. */
+  case ScrollTo(id: String)
 
   /** Sends a page view to Google Analytics. A [[TrackedPage]] has no names, so Google does not get them. */
   case TrackPageView(base: String, page: TrackedPage)

@@ -21,11 +21,27 @@ final case class Capabilities(
 ) derives Eq,
       Show
 
+/** Who chose the language of the message in the form. */
+enum LanguageChoice derives Eq, Show {
+
+  /** Nobody chose it, so it is the language of the site, and it changes with it. */
+  case FollowsSite
+
+  /** The sender chose it, or the form is the one of a link. A change of the language of the site does not change it. */
+  case Chosen
+}
+
 /** What the sender typed and chose. `language` is the language of the message, and `greeting` is one of its greetings.
   * `checked` is true after the sender pressed the button, and then the form shows what is missing.
   */
-final case class GiftForm(from: String, to: String, language: Language, greeting: Greeting, checked: Boolean)
-    derives Eq,
+final case class GiftForm(
+  from: String,
+  to: String,
+  language: Language,
+  languageChoice: LanguageChoice,
+  greeting: Greeting,
+  checked: Boolean,
+) derives Eq,
       Show {
 
   def sender: Option[PersonName]   = GiftForm.nameOf(from)
@@ -34,14 +50,23 @@ final case class GiftForm(from: String, to: String, language: Language, greeting
   /** The card, when the name of the sender is there. The receiver is optional. */
   def card: Option[GiftCard] = sender.map(GiftCard(_, receiver.map(Receiver(_, greeting)), language))
 
-  /** The form with the message in another language. */
-  def in(next: Language): GiftForm = copy(language = next, greeting = next.greetingLike(greeting))
+  private def in(next: Language): GiftForm = copy(language = next, greeting = next.greetingLike(greeting))
+
+  /** The form after the sender chose a language for the message. */
+  def withChosen(next: Language): GiftForm = in(next).copy(languageChoice = LanguageChoice.Chosen)
+
+  /** The form after a change of the language of the site. */
+  def withSite(next: Language): GiftForm = languageChoice match {
+    case LanguageChoice.FollowsSite => in(next)
+    case LanguageChoice.Chosen => this
+  }
 }
 
 object GiftForm {
 
-  /** A form with no names, for a message in `language`. */
-  def empty(language: Language): GiftForm = GiftForm("", "", language, language.defaultGreeting, checked = false)
+  /** A new form with no names. The message starts in `site`, the language of the site. */
+  def empty(site: Language): GiftForm =
+    GiftForm("", "", site, LanguageChoice.FollowsSite, site.defaultGreeting, checked = false)
 
   /** The name in a typed text. Some devices type "é" as "e" and an accent, or "한" as 3 letters. The
     * composed form of Unicode (NFC) makes them 1 character, so the link is short and always the same.
@@ -53,6 +78,7 @@ object GiftForm {
     card.from.value,
     card.to.fold("")(_.name.value),
     card.language,
+    LanguageChoice.Chosen,
     card.to.fold(card.language.defaultGreeting)(_.greeting),
     checked = false,
   )
@@ -105,7 +131,8 @@ enum Welcome derives Eq, Show {
 }
 
 /** `site` is the language of the site. `titleHasName` is false until Google Analytics can no longer read the title of the
-  * browser tab. `builtWithOpen` is true while the pop-up with the libraries of the site shows.
+  * browser tab. `builtWithOpen` is true while the pop-up with the libraries of the site shows, and `languagePicker` is
+  * there while the pop-up with the languages of a message shows.
   */
 final case class Model(
   base: String,
@@ -123,8 +150,12 @@ final case class Model(
   lamps: RoomLamps,
   titleHasName: Boolean,
   builtWithOpen: Boolean,
+  languagePicker: Option[LanguagePicker],
 ) derives Eq,
       Show {
+
+  /** Whether a pop-up is in front of the page. */
+  def hasPopUp: Boolean = builtWithOpen || languagePicker.isDefined
 
   /** The page that shows. Until the room is there or failed, the visitor sees only the loading screen. */
   def shownPage: Option[Page] = room match {
@@ -182,6 +213,7 @@ object Model {
     lamps = RoomLamps.Default,
     titleHasName = false,
     builtWithOpen = false,
+    languagePicker = none[LanguagePicker],
   )
 
   def pageOf(route: Route): Page = route match {

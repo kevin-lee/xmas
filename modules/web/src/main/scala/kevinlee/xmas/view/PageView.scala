@@ -35,38 +35,30 @@ object PageView {
       },
       BuiltWithView.opener(model).getOrElse(tyrian.Empty),
       BuiltWithView.popUp(model).getOrElse(tyrian.Empty),
+      LanguagesView.popUp(model).getOrElse(tyrian.Empty),
     )
   }
 
   // --- the languages ---------------------------------------------------------------------------------
 
-  /** A list of languages, each with its own name. */
-  private def languageList(
-    listId: String,
-    languages: List[Language],
-    chosen: Language,
-    more: List[tyrian.Attr[Msg]],
-    msg: String => Msg,
-  ): Html[Msg] =
-    select(List[tyrian.Attr[Msg]](id := listId, onChange(msg)) ++ more)(
-      languages.map(language =>
-        option(
-          value := language.code,
-          attribute("lang", language.code),
-          selected(language === chosen),
-        )(text(language.nativeName))
-      )
-    )
-
-  /** The switch for the language of the site. */
+  /** The switch for the language of the site. Each language has its own name. */
   private def siteLanguages(site: SiteLanguage): Html[Msg] =
     div(cls := "languages")(
-      languageList(
-        Ids.SiteLanguage,
-        Languages.sites.map(_.language),
-        site.language,
-        List(attribute("aria-label", site.texts.page.language)),
-        code => SiteLanguage.parse(code).fold(Msg.NoOp)(Msg.SiteLanguageChosen.apply),
+      select(
+        id := Ids.SiteLanguage,
+        attribute("aria-label", site.texts.page.language),
+        onChange(code => SiteLanguage.parse(code).fold(Msg.NoOp)(Msg.SiteLanguageChosen.apply)),
+      )(
+        Languages
+          .sites
+          .map(_.language)
+          .map(language =>
+            option(
+              value := language.code,
+              attribute("lang", language.code),
+              selected(language === site.language),
+            )(text(language.nativeName))
+          )
       )
     )
 
@@ -108,16 +100,7 @@ object PageView {
         Ids.greeting(form.greeting),
         Msg.ToTyped.apply,
       ),
-      div(cls := "choice")(
-        label(attribute("for", Ids.MessageLanguage))(text(texts.messageLanguage)),
-        languageList(
-          Ids.MessageLanguage,
-          Languages.all,
-          form.language,
-          Nil,
-          code => Language.parse(code).fold(Msg.NoOp)(Msg.MessageLanguageChosen.apply),
-        ),
-      ),
+      LanguagesView.opener(texts, form.language),
       greetings(texts, form),
       button(cls := "main", attribute("type", "submit"))(text(texts.submit)),
     )

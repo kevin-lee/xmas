@@ -119,6 +119,23 @@ object Browser {
       }
       .handleError(_ => ())
 
+  private val nextFrame: IO[Unit] = IO.async_ { done =>
+    val _ = dom.window.requestAnimationFrame(_ => done(().asRight))
+  }
+
+  /** Scrolls the list of an element until the element is in view. The application draws the page in a frame of the
+    * browser, so this waits for the page with the last change.
+    */
+  def scrollTo(id: String): IO[Unit] =
+    nextFrame *> nextFrame *> IO {
+      Option(dom.document.getElementById(id)).foreach { element =>
+        // The types of the browser do not have the options of this function.
+        element
+          .asInstanceOf[js.Dynamic] // scalafix:ok DisableSyntax.asInstanceOf
+          .scrollIntoView(js.Dynamic.literal(block = "nearest"))
+      }
+    }
+
   /** Closes a `<dialog>`. The browser then sends the event `close`, as it does after Escape. */
   def hideDialog(id: String): IO[Unit] = IO {
     dom.document.getElementById(id) match {

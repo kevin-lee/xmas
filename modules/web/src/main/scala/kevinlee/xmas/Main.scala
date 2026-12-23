@@ -16,7 +16,8 @@ import kevinlee.xmas.util.{
   LinkCopier,
   MusicService,
   NewTabLinks,
-  QrCode
+  QrCode,
+  VisibleHeight
 }
 import kevinlee.xmas.view.{Ids, PageView}
 import org.scalajs.dom as jsdom
@@ -34,6 +35,7 @@ object Main extends TyrianIOApp[Msg, Model] {
     NewTabLinks.install()
     LinkCopier.install()
     EnterKey.install()
+    VisibleHeight.install()
     launch("app")
   }
 
@@ -122,6 +124,8 @@ object Main extends TyrianIOApp[Msg, Model] {
       Cmd.Run(Browser.trackPageView(base, page).as(Msg.PageViewSent).handleError(_ => Msg.NoOp))
     case Effect.Focus(id) => quiet(Browser.focus(id))
     case Effect.ShowDialog(id) => quiet(Browser.showDialog(id))
+    case Effect.ShowDialogAt(id, shown) => quiet(Browser.showDialog(id) *> Browser.scrollTo(shown))
+    case Effect.ScrollTo(id) => quiet(Browser.scrollTo(id))
     case Effect.HideDialog(id) => quiet(Browser.hideDialog(id))
     case Effect.WriteGift(to, language, card) =>
       // The form and the letter with no room need the font too.

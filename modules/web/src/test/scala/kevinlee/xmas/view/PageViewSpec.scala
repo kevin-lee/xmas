@@ -6,7 +6,7 @@ import hedgehog.runner.*
 import kevinlee.xmas.app.{Model, Msg, RoomState, Update}
 import kevinlee.xmas.i18n.{Language, Languages, SiteLanguage}
 import kevinlee.xmas.model.{GiftCard, PersonName, Receiver, Route}
-import kevinlee.xmas.util.EnterKey
+import kevinlee.xmas.util.{EnterKey, ListKeys}
 
 /** Tests of the HTML of the form. */
 object PageViewSpec extends Properties {
@@ -22,7 +22,10 @@ object PageViewSpec extends Properties {
     example("each page but the welcome screen has the switch for the language of the site", switch),
     example("the greetings of a message have a font with all their letters", greetingFont),
     example("nobody sees the marks for the line breaks", noMarks),
-    example("the form has each language of a message", messageLanguages),
+    example("the form has a button with the language of the message, outside of the search", languageButton),
+    example("the pop-up has each language of a message, with its name in the language of the site", messageLanguages),
+    example("the pop-up shows only the results of the search, or a text when there are none", searchResults),
+    example("the search has the name of the marked language for a screen reader", searchField),
   )
 
   private val home: Model =
@@ -77,7 +80,7 @@ object PageViewSpec extends Properties {
 
   /** The texts of a page in their order, with the hints and the labels in the attributes. */
   private def textsOf(model: Model): List[String] = {
-    // The lists of languages are not here, because they have their own tests.
+    // The list of the languages of the site is not here, because it has its own test.
     val html = PageView.view(model).toString.replaceAll("<select.*?</select>", "")
     ">([^<>]+)<|(?:placeholder|aria-label|alt)=\"([^\"]+)\""
       .r
@@ -109,11 +112,12 @@ object PageViewSpec extends Properties {
           "To (optional)",
           "Their name",
           "Language of the message",
+          "English",
           "The message starts with",
           "Merry Christmas",
           "Wrap the gift",
         ) ++ badge,
-        textsOf(named).slice(7, 10) ==== List("The message starts with", "Dear Emma,", "Emma,"),
+        textsOf(named).slice(8, 11) ==== List("The message starts with", "Dear Emma,", "Emma,"),
         textsOf(after(home, Msg.RouteChanged(Route.BrokenGift))).take(1) ====
           List("This link is not complete. Ask the sender for the link again, or make a new gift here."),
         textsOf(after(named, Msg.WrapGift)) ==== List(
@@ -161,7 +165,7 @@ object PageViewSpec extends Properties {
       List(
         hasNoEnglish(after(start, Msg.WrapGift)),
         hasNoEnglish(named, "Emma"),
-        textsOf(named).slice(7, 11) ==== List("메시지의 첫 줄", "Emma에게,", "Emma께,", "Emma,"),
+        textsOf(named).slice(8, 12) ==== List("메시지의 첫 줄", "Emma에게,", "Emma께,", "Emma,"),
         hasNoEnglish(after(named, Msg.WrapGift), "Emma"),
         hasNoEnglish(gift, "Emma"),
         hasNoEnglish(after(gift, Msg.MusicBlocked), "Emma"),
@@ -246,8 +250,103 @@ object PageViewSpec extends Properties {
     )
   }
 
+  /** The pop-up with the languages, or an empty text when it is closed. */
+  private def popUpOf(model: Model): String =
+    ("<dialog id=\"" + Ids.LanguagesDialog + "\".*?</dialog>")
+      .r
+      .findFirstIn(PageView.view(model).toString)
+      .getOrElse("")
+
+  /** The languages in the pop-up: the code, the texts, whether it has the mark, and whether it is the one of now. */
+  private def resultsOf(model: Model): List[(String, List[String], Boolean, Boolean)] =
+    "<li([^>]*)>(.*?)</li>"
+      .r
+      .findAllMatchIn(popUpOf(model))
+      .map { found =>
+        val item = found.group(1)
+        (
+          attributeOf("lang")(found.group(2)).getOrElse(""),
+          ">([^<>]+)<".r.findAllMatchIn(found.group(2)).map(_.group(1)).toList,
+          item.contains("aria-selected=\"true\""),
+          item.contains("aria-current=\"true\""),
+        )
+      }
+      .toList
+
+  def languageButton: Result = Language.parse("ka").fold(Result.failure) { georgian =>
+    val page   = PageView.view(after(home, Msg.MessageLanguageChosen(georgian))).toString
+    val open   = PageView.view(after(home, Msg.OpenLanguages)).toString
+    val button = ("<button id=\"" + Ids.MessageLanguage + "\"[^>]*>.*?</button>").r.findFirstIn(page).getOrElse("")
+    val form   = "<form.*</form>".r.findFirstIn(open).getOrElse("")
+    Result.all(
+      List(
+        Result.assert(button.contains("type=\"button\"")).log(button),
+        Result.assert(button.contains("lang=\"ka\">ქართული<")).log(button),
+        // The label and the language together are its name.
+        attributeOf("aria-labelledby")(button) ==== "message-language-label message-language".some,
+        Result.assert(page.contains("id=\"message-language-label\"")),
+        popUpOf(home) ==== "",
+        // Enter in an input of the form submits it.
+        Result.assert(form.nonEmpty && !form.contains(Ids.LanguageSearch)).log(form),
+      )
+    )
+  }
+
   def messageLanguages: Result = SiteLanguage.parse("ko").fold(Result.failure) { korean =>
-    optionsOf(Ids.MessageLanguage, after(home, Msg.MessageLanguageChosen(korean.language))) ====
-      optionsWith(Languages.all, "ko")
+    val chosen = resultsOf(after(home, Msg.MessageLanguageChosen(korean.language), Msg.OpenLanguages))
+    val onSite = resultsOf(after(home, Msg.SiteLanguageChosen(korean), Msg.OpenLanguages))
+    Result.all(
+      List(
+        chosen ==== Languages.all.map { language =>
+          val now = language.code === "ko"
+          (language.code, List(language.nativeName, language.englishName).distinct, now, now)
+        },
+        onSite.map(_._1) ==== Languages.all.map(_.code),
+        onSite.find(_._1 === "ka").map(_._2) ==== List("ქართული", "조지아어").some,
+        onSite.find(_._1 === "ko").map(_._2) ==== List("한국어").some,
+      )
+    )
+  }
+
+  def searchResults: Result = {
+    val open  = after(home, Msg.OpenLanguages)
+    val none  = after(open, Msg.LanguageSearched("xyz"))
+    val empty = "No language has this name."
+    Result.all(
+      List(
+        resultsOf(after(open, Msg.LanguageSearched("ja"))) ==== List(
+          ("ja", List("日本語", "Japanese"), true, false),
+          ("az", List("Azərbaycan dili", "Azerbaijani"), false, false),
+        ),
+        resultsOf(none) ==== Nil,
+        Result.assert(popUpOf(none).contains(">" + empty + "<")),
+        Result.assert(!popUpOf(open).contains(empty)),
+        // The element is there before its text, so that a screen reader reads the text.
+        Result.assert(popUpOf(open).contains("role=\"status\"")),
+      )
+    )
+  }
+
+  def searchField: Result = {
+    val open                        = after(home, Msg.OpenLanguages)
+    def field(model: Model): String = "<input[^>]*>".r.findFirstIn(popUpOf(model)).getOrElse("")
+    def attribute(model: Model, name: String): Option[String] = attributeOf(name)(field(model))
+    Result.all(
+      List(
+        attribute(open, "id") ==== Ids.LanguageSearch.some,
+        attribute(open, "aria-label") ==== "Search for a language".some,
+        attribute(open, "aria-controls") ==== Ids.LanguageList.some,
+        attribute(open, "aria-activedescendant") ==== "message-language-en".some,
+        attribute(after(open, Msg.LanguageMarkMoved(1)), "aria-activedescendant") ====
+          "message-language-et".some,
+        attribute(after(open, Msg.LanguageSearched("xyz")), "aria-activedescendant") ==== none,
+        Result.assert(popUpOf(open).contains("id=\"message-language-en\"")),
+        // The search is not a name, so Enter in it does not go to another input.
+        attribute(open, EnterKey.NextId) ==== none,
+        List(ListKeys.Action.Move(-1), ListKeys.Action.Choose, ListKeys.Action.Ignore, ListKeys.Action.LeaveToBrowser)
+          .map(action => LanguagesView.msgOf(action).toString) ====
+          List(Msg.LanguageMarkMoved(-1), Msg.MarkedLanguageChosen, Msg.NoOp, Msg.NoOp).map(_.toString),
+      )
+    )
   }
 }

@@ -59,6 +59,7 @@ object LanguagesSource {
        |
        |  val language: Language = Language(
        |    code = ${literal(language.code)},
+       |    englishName = ${literal(language.englishName)},
        |    nativeName = ${literal(language.nativeName)},
        |    message = MessageTexts(
        |      greetings = NonEmptyList.of(
@@ -88,8 +89,8 @@ object LanguagesSource {
        |  /** The language of the site when no other language fits, and of each link that has no language. */
        |  val English: SiteLanguage = ${objectName(languages.head.code)}.site
        |
-       |  /** The languages of a message. */
-       |  val all: List[Language] = ${listOf(languages.toList, "language")}
+       |  /** The languages of a message, in the alphabetical order of their English names. */
+       |  val all: List[Language] = ${listOf(languages.toList.sorted(using LanguageFile.byEnglishName), "language")}
        |
        |  /** The languages that also have the texts of the site. */
        |  val sites: List[SiteLanguage] = ${listOf(languages.filter(_.site.isDefined), "site")}

@@ -1,0 +1,99 @@
+/* The pop-up with the languages of a message. It keeps its size while the list gets shorter. */
+
+.languages-pop-up {
+  width: min(440px, calc(100vw - 40px));
+  height: min(600px, calc(var(--visible-height, 100dvh) - 40px));
+  overflow: hidden;
+}
+
+/* The title is on 1 line, so that the list gets the place. */
+.languages-pop-up h2 {
+  font-size: 25px;
+}
+
+.languages-pop-up .pop-up-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* Not less than 16px: an iPhone zooms the page for a smaller text in an input. */
+.languages-pop-up input {
+  flex: none;
+  width: 100%;
+  padding: 10px 12px;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  background: #fffaf0;
+  font-size: 17px;
+}
+
+.languages-pop-up input:focus {
+  outline: 0;
+  border-color: var(--red);
+}
+
+.languages-pop-up input::placeholder {
+  color: #806a4b;
+}
+
+.languages-pop-up ul {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin-top: 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.languages-pop-up li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 12px;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.languages-pop-up li:hover {
+  background: #efe0bd;
+}
+
+/* The language that Enter chooses. */
+.languages-pop-up li[aria-selected="true"] {
+  border-color: var(--red);
+  background: #fffaf0;
+}
+
+.languages-pop-up li[aria-current] .native {
+  color: var(--red);
+  font-weight: 650;
+}
+
+.languages-pop-up li[aria-current] .native::before {
+  content: "✓ " / "";
+}
+
+.languages-pop-up .site-name {
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.no-language {
+  color: var(--soft);
+}
+
+.no-language:not(:empty) {
+  margin-top: 4px;
+}
+
+@media (max-width: 760px) {
+  /* The keyboard of a phone covers the lower part of the page. */
+  .languages-pop-up {
+    margin-top: 20px;
+  }
+}

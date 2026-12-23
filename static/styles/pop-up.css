@@ -1,0 +1,63 @@
+/* The frame of a pop-up: the box, the title and the close button. */
+
+.pop-up {
+  width: min(660px, calc(100vw - 40px));
+  max-height: calc(100dvh - 40px);
+  margin: auto;
+  border: 0;
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow:
+    0 0 0 1px #b98a3c,
+    0 0 0 7px var(--paper),
+    0 0 0 9px var(--red),
+    0 24px 70px rgba(0, 0, 0, 0.6);
+  overscroll-behavior: contain;
+}
+
+.pop-up::backdrop {
+  background: rgba(11, 6, 4, 0.72);
+}
+
+/* The panel fills the dialog, so a click on the dialog itself is a click outside. */
+.pop-up-panel {
+  padding: 0 24px 24px;
+}
+
+/* The close button stays in view while the list scrolls. */
+.pop-up-head {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0 10px;
+  background: var(--paper);
+}
+
+.pop-up h2 {
+  flex: 1;
+  font: 400 32px / 1.1 var(--font-hand);
+  color: var(--red);
+  word-break: keep-all;
+}
+
+.pop-up-close {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--soft);
+  font-size: 28px;
+  line-height: 1;
+}
+
+.pop-up-close:hover {
+  background: #efe0bd;
+}
+
+@media (max-width: 760px) {
+  .pop-up-panel {
+    padding: 0 16px 16px;
+  }
+}

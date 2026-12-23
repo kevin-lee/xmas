@@ -4,15 +4,10 @@ import cats.syntax.all.*
 import kevinlee.xmas.app.{Model, Msg, Page, Welcome}
 import kevinlee.xmas.i18n.SiteTexts
 import kevinlee.xmas.site.{BuiltWith, StackGroup, StackItem}
-import org.scalajs.dom
 import tyrian.Html
 import tyrian.Html.*
 
-/** The button with the Scala logo, and the pop-up with Scala 3 and the libraries and tools that build the site.
-  *
-  * The pop-up is a `<dialog>`. `Browser.showDialog` shows it as a modal dialog, so the page behind it gets no click and
-  * no focus, and the browser closes it on Escape.
-  */
+/** The button with the Scala logo, and the pop-up with Scala 3 and the libraries and tools that build the site. */
 object BuiltWithView {
 
   /** The official Scala logo, with no changes. */
@@ -52,32 +47,23 @@ object BuiltWithView {
   def popUp(model: Model): Option[Html[Msg]] = {
     val texts = model.site.texts.builtWith
     Option.when(model.builtWithOpen)(
-      tag("dialog")(
-        id := Ids.BuiltWithDialog,
-        cls := "built-with",
-        attribute("aria-labelledby", Ids.BuiltWithTitle),
-        // The browser sends `close` each time the dialog closes, also after Escape.
-        onEvent("close", (_: dom.Event) => Msg.BuiltWithClosed),
-        onEvent("click", (e: dom.MouseEvent) => clickIn(e.target == e.currentTarget)).noPreventDefault,
+      PopUpView.view(
+        PopUpView.Frame(
+          id = Ids.BuiltWithDialog,
+          titleId = Ids.BuiltWithTitle,
+          classes = "built-with",
+          title = texts.name,
+          closeLabel = texts.close,
+          close = Msg.CloseBuiltWith,
+          closed = Msg.BuiltWithClosed,
+        ),
+        logo.some,
       )(
-        div(cls := "built-with-panel")(
-          div(cls := "built-with-head")(
-            logo,
-            h2(id := Ids.BuiltWithTitle)(text(texts.name)),
-            tyrian
-              .Html
-              .button(
-                cls := "built-with-close",
-                attribute("type", "button"),
-                attribute("aria-label", texts.close),
-                title := texts.close,
-                onClick(Msg.CloseBuiltWith),
-              )(text("×")),
-          ),
+        List(
           p(text(texts.intro)),
           div(BuiltWith.byGroup.map { case (group, items) => groupView(model.site.texts, group, items) }),
         )
-      ).setKey(Ids.BuiltWithDialog)
+      )
     )
   }
 
@@ -96,9 +82,4 @@ object BuiltWithView {
       }),
     )
   }
-
-  /** A click in the dialog. `onDialog` is true when the click is on the dialog itself, which is the dark area around
-    * the panel. Such a click closes the pop-up, and a click in the panel does not.
-    */
-  def clickIn(onDialog: Boolean): Msg = if (onDialog) Msg.CloseBuiltWith else Msg.NoOp
 }

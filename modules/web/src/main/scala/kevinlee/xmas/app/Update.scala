@@ -1,12 +1,13 @@
 package kevinlee.xmas.app
 
 import cats.syntax.all.*
-import kevinlee.xmas.i18n.SiteLanguage
+import kevinlee.xmas.i18n.{Language, SiteLanguage}
 import kevinlee.xmas.message.GiftBox
 import kevinlee.xmas.model.{GiftCard, Route}
 import kevinlee.xmas.music.MusicPlayer
 import kevinlee.xmas.room.RecordPlayerPanel
 import kevinlee.xmas.site.TrackedPage
+import kevinlee.xmas.util.LanguageNames
 import kevinlee.xmas.view.{Ids, Texts}
 
 /** The decisions of the application, as pure functions. */
@@ -66,7 +67,11 @@ object Update {
       case Route.Gift(_) | Route.BrokenGift => none[SharedLink]
     }
     // The Back button of the browser can change the page while the pop-up is open.
-    val updated = model.copy(page = link.fold(Model.pageOf(route))(Page.Share.apply), builtWithOpen = false)
+    val updated = model.copy(
+      page = link.fold(Model.pageOf(route))(Page.Share.apply),
+      builtWithOpen = false,
+      languagePicker = none[LanguagePicker],
+    )
     val back    = link.toList.flatMap { shared =>
       Effect.Focus(Ids.ShareTitle) :: Option.when(shared.qr.isEmpty)(Effect.DrawQr(shared.url)).toList
     }
@@ -81,18 +86,31 @@ object Update {
     (updated, effects)
   }
 
-  /** The message in the form follows the language of the site, until the sender chooses another language for it. A gift
-    * and a link do not change, because their language is in the link, and the form of a link keeps the language too.
+  /** The message in the form follows the language of the site, until the sender chooses a language for it. A gift and a
+    * link do not change, because their language is in the link, and the form of a link keeps the language too.
     */
   private def withSite(model: Model, site: SiteLanguage): Result = {
-    val moved           = model.copy(site = site)
-    val hasLink         = linkOn(model.page).orElse(model.preview).isDefined
-    val follows         = !hasLink && model.form.language === model.site.language
-    val (next, effects) = if (follows) withForm(moved, model.form.in(site.language)) else only(moved)
+    val (next, effects) = withForm(model.copy(site = site), model.form.withSite(site.language))
     (
       next,
       List(Effect.ShowSiteLanguage(site), Effect.StoreSiteLanguage(site), Effect.SetTitle(titleOf(next))) ++ effects,
     )
+  }
+
+  /** The languages in the pop-up, with a new search or a new mark. */
+  private def withPicker(model: Model)(change: LanguagePicker => LanguagePicker): Result =
+    model.languagePicker.fold(only(model)) { picker =>
+      val next = change(picker)
+      (
+        model.copy(languagePicker = next.some),
+        next.marked.map(language => Effect.ScrollTo(Ids.messageLanguage(language))).toList,
+      )
+    }
+
+  /** The browser closes the pop-up and then sends [[Msg.LanguagesClosed]]. */
+  private def chooseLanguage(model: Model, language: Language): Result = {
+    val (next, effects) = withForm(model, model.form.withChosen(language))
+    (next, effects ++ model.languagePicker.as(Effect.HideDialog(Ids.LanguagesDialog)).toList)
   }
 
   private def withMusic(model: Model)(change: MusicPlayer => (MusicPlayer, List[Effect])): Result =
@@ -170,7 +188,25 @@ object Update {
 
     case Msg.FromTyped(text) => withForm(model, model.form.copy(from = text))
     case Msg.ToTyped(text) => withForm(model, model.form.copy(to = text))
-    case Msg.MessageLanguageChosen(language) => withForm(model, model.form.in(language))
+    case Msg.MessageLanguageChosen(language) => chooseLanguage(model, language)
+
+    case Msg.OpenLanguages =>
+      val current = model.form.language
+      (
+        model.copy(languagePicker = LanguagePicker.start(current).some),
+        List(Effect.ShowDialogAt(Ids.LanguagesDialog, Ids.messageLanguage(current))),
+      )
+    case Msg.LanguageSearched(query) =>
+      withPicker(model)(_.searched(query, LanguageNames.in(model.site), model.form.language))
+    case Msg.LanguageMarkMoved(steps) => withPicker(model)(_.moved(steps, LanguageNames.in(model.site)))
+    case Msg.MarkedLanguageChosen =>
+      model.languagePicker.flatMap(_.marked).fold(only(model))(chooseLanguage(model, _))
+    case Msg.CloseLanguages => (model, List(Effect.HideDialog(Ids.LanguagesDialog)))
+    case Msg.LanguagesClosed =>
+      if (model.languagePicker.isDefined)
+        (model.copy(languagePicker = none[LanguagePicker]), List(Effect.Focus(Ids.MessageLanguage)))
+      else only(model)
+
     case Msg.GreetingChosen(greeting) => withForm(model, model.form.copy(greeting = greeting))
     case Msg.WrapGift => wrap(model)
 
@@ -223,8 +259,8 @@ object Update {
     case Msg.SendYourOwn => (model.copy(form = GiftForm.empty(model.site.language)), List(Effect.Go(Route.Home)))
     case Msg.BackToLink => (model, List(Effect.Go(Route.Home)))
     case Msg.EnterRoom => (model.copy(welcome = Welcome.Done), List(Effect.Focus(Ids.GiftButton)))
-    // The arrow keys scroll the pop-up while it is open.
-    case Msg.ArrowPressed(steps) => (model, if (model.builtWithOpen) Nil else List(Effect.TurnCamera(steps)))
+    // The arrow keys scroll a pop-up while it is open.
+    case Msg.ArrowPressed(steps) => (model, if (model.hasPopUp) Nil else List(Effect.TurnCamera(steps)))
 
     case Msg.OpenBuiltWith => (model.copy(builtWithOpen = true), List(Effect.ShowDialog(Ids.BuiltWithDialog)))
     case Msg.CloseBuiltWith => (model, List(Effect.HideDialog(Ids.BuiltWithDialog)))

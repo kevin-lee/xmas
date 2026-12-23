@@ -42,7 +42,12 @@ object UpdateSpec extends Properties {
     property("no page view has a name or the code of a gift, and no title before the first one", privatePageViews),
     example("the switch changes the language of the site, and the browser keeps it", siteLanguage),
     example("the message follows the language of the site until the sender chooses another one", messageFollows),
+    example("the message keeps the language that the sender chose, also when the site had the same one", messageStays),
     example("another language for the message changes the greeting and the tag", messageLanguage),
+    example("the pop-up with the languages opens at the language of now, and the focus goes back", opensLanguages),
+    example("the search moves the mark, and Enter chooses the language with the mark", searchesLanguage),
+    example("a search with no result chooses nothing", findsNoLanguage),
+    example("the pop-up with the languages keeps the arrow keys, and closes on another page", languagesInFront),
     example("the language of a gift stays the one of its link", giftKeepsLanguage),
     example("the share sheet gets the title in the language of the site", shareTitle),
     example("the title of the browser gets the name after the Google tag is ready", titleGetsName),
@@ -540,7 +545,14 @@ object UpdateSpec extends Properties {
         Model.initial(base, korean, Route.Home).form ==== GiftForm.empty(korean.language),
         // The names stay.
         after(home, (named :+ Msg.SiteLanguageChosen(korean))*).form ====
-          GiftForm("케빈", "지우", korean.language, korean.language.defaultGreeting, checked = false),
+          GiftForm(
+            "케빈",
+            "지우",
+            korean.language,
+            LanguageChoice.FollowsSite,
+            korean.language.defaultGreeting,
+            checked = false,
+          ),
         after(home, Msg.SiteLanguageChosen(korean), Msg.MessageLanguageChosen(english), Msg.SiteLanguageChosen(site))
           .form
           .language ==== english,
@@ -556,6 +568,35 @@ object UpdateSpec extends Properties {
     )
   }
 
+  def messageStays: Result = inKorean { korean =>
+    val toKorean  = Msg.SiteLanguageChosen(korean)
+    val toEnglish = Msg.SiteLanguageChosen(site)
+    val chosen    = after(home, Msg.ToTyped("Emma"), Msg.MessageLanguageChosen(english))
+    val nameOnly  = Msg.GreetingChosen(korean.language.message.greetings.last)
+    Result.all(
+      List(
+        // The sender chose the language that the site has now.
+        after(chosen, toKorean).form ==== chosen.form,
+        after(
+          Model.initial(base, korean, Route.Home),
+          Msg.MessageLanguageChosen(english),
+          toEnglish,
+          toKorean,
+        ).form.language ==== english,
+        // The tag of the gift box does not change.
+        effects(chosen, toKorean).filter {
+          case Effect.WriteGift(_, _, _) => true
+          case _ => false
+        } ==== Nil,
+        // A choice of the greeting is not a choice of the language.
+        after(home, toKorean, nameOnly, toEnglish).form.language ==== english,
+        // A new form follows the site again.
+        after(chosen, Msg.SendYourOwn, toKorean).form ==== GiftForm.empty(korean.language),
+        after(gift, Msg.RouteChanged(Route.Home), toKorean).form ==== GiftForm.empty(korean.language),
+      )
+    )
+  }
+
   def messageLanguage: Result = inKorean { korean =>
     val language       = korean.language
     val nameOnly       = Msg.GreetingChosen(english.message.greetings.last)
@@ -567,6 +608,80 @@ object UpdateSpec extends Properties {
         asked.lastOption ==== Effect.WriteGift(PersonName.fromInput("지우"), language, none).some,
         after(home, nameOnly, Msg.MessageLanguageChosen(language)).form.greeting ==== language.message.greetings.last,
         effects(model, Msg.MessageLanguageChosen(language)) ==== Nil,
+      )
+    )
+  }
+
+  def opensLanguages: Result = {
+    val (open, shown)    = Update(home, Msg.OpenLanguages)
+    val (asked, hidden)  = Update(open, Msg.CloseLanguages)
+    val (closed, focus)  = Update(open, Msg.LanguagesClosed)
+    // The browser can report the end of a pop-up that is already closed.
+    val (again, nothing) = Update(closed, Msg.LanguagesClosed)
+    Result.all(
+      List(
+        home.languagePicker ==== none[LanguagePicker],
+        open ==== home.copy(languagePicker = LanguagePicker("", english.some).some),
+        shown ==== List(Effect.ShowDialogAt(Ids.LanguagesDialog, "message-language-en")),
+        asked ==== open,
+        hidden ==== List(Effect.HideDialog(Ids.LanguagesDialog)),
+        // The form does not change, so the message still follows the site.
+        closed ==== home,
+        focus ==== List(Effect.Focus(Ids.MessageLanguage)),
+        again ==== home,
+        nothing ==== Nil,
+      )
+    )
+  }
+
+  def searchesLanguage: Result = {
+    val open              = after(home, Msg.OpenLanguages)
+    val (found, scrolled) = Update(open, Msg.LanguageSearched("ja"))
+    val (chosen, asked)   = Update(found, Msg.MarkedLanguageChosen)
+    val clicked           = Language.parse("ka").map(georgian => Update(found, Msg.MessageLanguageChosen(georgian)))
+    Result.all(
+      List(
+        found.languagePicker.flatMap(_.marked).map(_.code) ==== "ja".some,
+        scrolled ==== List(Effect.ScrollTo("message-language-ja")),
+        effects(found, Msg.LanguageMarkMoved(1)) ==== List(Effect.ScrollTo("message-language-az")),
+        // The language of the message changes only with the choice.
+        found.form ==== home.form,
+        chosen.form.language.code ==== "ja",
+        chosen.form.languageChoice ==== LanguageChoice.Chosen,
+        asked.lastOption ==== Effect.HideDialog(Ids.LanguagesDialog).some,
+        clicked.map(_._1.form.language.code) ==== "ka".some,
+        clicked.flatMap(_._2.lastOption) ==== Effect.HideDialog(Ids.LanguagesDialog).some,
+        // The Korean site finds a Korean name.
+        SiteLanguage
+          .parse("ko")
+          .map(korean =>
+            after(home, Msg.SiteLanguageChosen(korean), Msg.OpenLanguages, Msg.LanguageSearched("조지아"))
+              .languagePicker
+              .flatMap(_.marked)
+              .map(_.code)
+          ) ==== "ka".some.some,
+      )
+    )
+  }
+
+  def findsNoLanguage: Result = {
+    val open = after(home, Msg.OpenLanguages, Msg.LanguageSearched("xyz"))
+    Result.all(
+      List(
+        Update(open, Msg.MarkedLanguageChosen) ==== ((open, Nil)),
+        Update(open, Msg.LanguageMarkMoved(1)) ==== ((open, Nil)),
+        // Late keys of a pop-up that is closed.
+        effects(home, Msg.LanguageSearched("ja"), Msg.LanguageMarkMoved(1), Msg.MarkedLanguageChosen) ==== Nil,
+      )
+    )
+  }
+
+  def languagesInFront: Result = {
+    val open = after(home, Msg.OpenLanguages)
+    Result.all(
+      List(
+        Update(open, Msg.ArrowPressed(1)) ==== ((open, Nil)),
+        after(open, Msg.RouteChanged(Route.Gift(card))).languagePicker ==== none[LanguagePicker],
       )
     )
   }

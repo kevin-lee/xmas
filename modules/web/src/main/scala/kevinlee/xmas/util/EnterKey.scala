@@ -46,6 +46,10 @@ object EnterKey {
   /** Safari ends the composition before it sends the key event, but the event then has this old key code. */
   private val ComposingKeyCode: Int = 229
 
+  /** Whether the key is for an input method, for example the Korean one, that makes a letter. */
+  private[util] def isComposing(event: dom.KeyboardEvent): Boolean =
+    event.isComposing || event.keyCode === ComposingKeyCode
+
   private def run(event: dom.KeyboardEvent, action: Action): Unit = action match {
     case Action.LeaveToBrowser => ()
     case Action.Ignore => event.preventDefault()
@@ -61,8 +65,7 @@ object EnterKey {
   private val listener: js.Function1[dom.KeyboardEvent, Unit] = e =>
     e.target match {
       case input: dom.HTMLInputElement if e.key === "Enter" && Option(input.form).isDefined =>
-        val composing = e.isComposing || e.keyCode === ComposingKeyCode
-        run(e, actionOf(composing, e.repeat, nextOf(Option(input.getAttribute(NextId)), input.value)))
+        run(e, actionOf(isComposing(e), e.repeat, nextOf(Option(input.getAttribute(NextId)), input.value)))
       case _ => ()
     }
 
