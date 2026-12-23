@@ -18,6 +18,7 @@ object MessageFontSpec extends Properties {
     example("a Japanese or Chinese name in another language gets a font too", hanNames),
     example("the scripts with joined letters and from right to left have their fonts", joined),
     example("a text loads only the fonts of its scripts", loads),
+    example("the rare letters of Armenian, Khmer and Burmese have the font of their script", rareLetters),
     example("the font of the alphabet is the first one, then the one for Chinese characters", stacks),
   )
 
@@ -131,6 +132,16 @@ object MessageFontSpec extends Properties {
       MessageFont(AlphabetFont.Marker, HanFont.Japanese.some).familiesFor("メリー 지우") ====
         List("Gochi Hand", "Klee One", "LXGW WenKai TC", "Gaegu"),
     )
+  )
+
+  def rareLetters: Result = Result.all(
+    List(
+      "\ufb13\ufb17" -> "Noto Serif Armenian",
+      "\u19e0\u19ff" -> "Noto Serif Khmer",
+      "\ua92e"       -> "Padauk",
+      "\ua9e0\ua9fe" -> "Padauk",
+      "\uaa60\uaa7f" -> "Padauk",
+    ).map { case (text, family) => MessageFont.Default.familiesFor(text) ==== List("Gochi Hand", family) }
   )
 
   def stacks: Result = Result.all(

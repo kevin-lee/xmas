@@ -59,7 +59,7 @@ In a language with no spaces between the words, `christmas`, `newYear`, `wish` a
 
 The fonts for Japanese and Chinese are large, so `FontService` loads their style sheets only when a message needs them. All fonts are under the SIL Open Font License. It needs the copyright notices and the license next to the fonts, so they are in `static/public/assets/font-licenses.txt`. When the site gets a new font, add its notice there.
 
-The style sheets of the packages with 1 script do not tell the browser which letters a font has, so the browser can load a font that a message does not need. `font-scripts.css` tells it for the South Asian scripts, Arabic and Hebrew. Its parts of Unicode must be the same as in `MessageFont`. The marks `।` and `॥` come from Noto Serif Gurmukhi in each language.
+The style sheets of the packages with 1 script do not tell the browser which letters a font has, so the browser can load a font that a message does not need. `font-scripts.css` tells it for each font of 1 script, and for the 6 files of Playpen Sans. The parts of Unicode of a script must be the same as in `MessageFont`, and `FontStylesSpec` compares them. Each letter is in only 1 file of Playpen Sans, because the page loads each file whose range has the letter. The marks `।` and `॥` come from Noto Serif Gurmukhi in each language.
 
 The message flies in pieces, and `LetterPieces` makes them. In most languages a piece is 1 letter. In the South Asian scripts, joined letters are 1 piece. In Devanagari, Bengali and Gurmukhi, a whole word is 1 piece, because a line above the letters goes through it. In Arabic, a piece ends after a letter that does not join the next one.
 

@@ -1,18 +1,5 @@
 @import "@fontsource/gochi-hand/latin-400.css";
 @import "@fontsource/gaegu/400.css";
-/* Not `400.css` of Playpen Sans: it also has emoji, and the emoji of the device are in color. */
-@import "@fontsource/playpen-sans/latin-400.css";
-@import "@fontsource/playpen-sans/latin-ext-400.css";
-@import "@fontsource/playpen-sans/vietnamese-400.css";
-@import "@fontsource/playpen-sans/cyrillic-400.css";
-@import "@fontsource/playpen-sans/cyrillic-ext-400.css";
-@import "@fontsource/playpen-sans/greek-400.css";
-@import "@fontsource/playpen-sans-thai/thai-400.css";
-@import "@fontsource/noto-serif-lao/lao-400.css";
-@import "@fontsource/noto-serif-khmer/khmer-400.css";
-@import "@fontsource/padauk/myanmar-400.css";
-@import "@fontsource/noto-serif-georgian/georgian-400.css";
-@import "@fontsource/noto-serif-armenian/armenian-400.css";
 @import "./font-scripts.css";
 @import "./player.css";
 @import "./loading.css";
