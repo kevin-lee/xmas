@@ -11,7 +11,7 @@ object MusicPlayerControlsSpec extends Properties {
     example("a play mode text that is not a code gives no mode", modeUnknown),
     property("play and pause change only the playing state", playToggle),
     property("the mode button changes only the mode", modeButton),
-    property("a new volume is from 0 to 100, and nothing else changes", volumeChange),
+    property("a new volume is from 0 to 100 and turns the sound on, and nothing else changes", volumeChange),
     property("the player starts with a track for each roll, with no history", startAnyRoll),
     property("in shuffle, the first track is the track of the roll", startShuffle),
     example("the number of a track is its place in the list, from 1", trackNumbers),
@@ -67,7 +67,8 @@ object MusicPlayerControlsSpec extends Properties {
       Result.all(
         List(
           Result.assert(changed.volume >= 0 && changed.volume <= 100).log(changed.volume.toString),
-          changed.copy(volume = player.volume) ==== player,
+          changed.muted ==== false,
+          changed.copy(volume = player.volume, muted = player.muted) ==== player,
           Result.assert(percent < 0 || percent > 100 || changed.volume == percent),
         )
       )

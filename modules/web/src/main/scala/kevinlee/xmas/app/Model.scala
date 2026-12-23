@@ -5,14 +5,20 @@ import cats.syntax.all.*
 import cats.{Eq, Show}
 import kevinlee.xmas.message.GiftBox
 import kevinlee.xmas.model.{GiftCard, Greeting, PersonName, Receiver, Route}
-import kevinlee.xmas.music.{MusicPlayer, Track}
+import kevinlee.xmas.music.{MusicPlayer, Track, VolumeControl}
 import kevinlee.xmas.room.{RecordPlayerPanel, RoomLamps}
 
 import scala.scalajs.js.JSStringOps.*
 import scala.scalajs.js.UnicodeNormalizationForm
 
 /** What the browser can do. */
-final case class Capabilities(webgl: Boolean, coarsePointer: Boolean, canShare: Boolean) derives Eq, Show
+final case class Capabilities(
+  webgl: Boolean,
+  coarsePointer: Boolean,
+  canShare: Boolean,
+  volume: VolumeControl,
+) derives Eq,
+      Show
 
 /** What the sender typed. `checked` is true after the sender pressed the button, and then the form shows what is missing. */
 final case class GiftForm(from: String, to: String, greeting: Greeting, checked: Boolean) derives Eq, Show {
@@ -128,6 +134,9 @@ final case class Model(
 
   /** The track that must play now. The music plays only on the gift page. */
   def wantedTrack: Option[Track] = giftCard *> music.filter(_.playing).map(_.track)
+
+  /** What the music player offers for the volume on this device. */
+  def volumeControl: VolumeControl = capabilities.fold(VolumeControl.Default)(_.volume)
 
   /** How the music player shows. When the visitor did not choose, it makes room for the message. */
   def shownPlayer: RecordPlayerPanel = page match {

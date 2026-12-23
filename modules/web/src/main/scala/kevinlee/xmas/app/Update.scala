@@ -89,6 +89,12 @@ object Update {
       (updated, effects :+ Effect.Play(updated.wantedTrack))
     }
 
+  private def withSound(model: Model)(change: MusicPlayer => MusicPlayer): Result =
+    withMusic(model) { player =>
+      val next = change(player)
+      (next, List(Effect.SetSound(next.volume, next.muted), Effect.StoreSound(next.volume, next.muted)))
+    }
+
   private def withLink(model: Model)(change: SharedLink => (SharedLink, List[Effect])): Result = model.page match {
     case Page.Share(link) =>
       val (next, effects) = change(link)
@@ -204,7 +210,7 @@ object Update {
 
     case Msg.MusicLoaded(player) =>
       val updated = model.copy(music = player.some)
-      (updated, List(Effect.Play(updated.wantedTrack)))
+      (updated, List(Effect.SetSound(player.volume, player.muted), Effect.Play(updated.wantedTrack)))
 
     case Msg.ToggleMusic =>
       withMusic(model) { player =>
@@ -226,6 +232,9 @@ object Update {
         val next = player.toggleMode
         (next, List(Effect.StoreMode(next.mode)))
       }
+
+    case Msg.ToggleMuted => withSound(model)(_.toggleMuted)
+    case Msg.SetVolume(percent) => withSound(model)(_.withVolume(percent))
 
     case Msg.SeekMusic(seconds) => (model.copy(musicTime = seconds), List(Effect.Seek(seconds)))
 

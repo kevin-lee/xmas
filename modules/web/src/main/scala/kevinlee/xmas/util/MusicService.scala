@@ -25,13 +25,14 @@ object MusicService {
 
   private val PlayingKey = "xmas.music"
   private val ModeKey    = "xmas.music.mode"
+  private val VolumeKey  = "xmas.music.volume"
+  private val MutedKey   = "xmas.music.muted"
 
   /** The audio element. The application listens to its events: `timeupdate`, `durationchange` and `ended`. */
   val element: dom.HTMLAudioElement = {
     val audio =
       dom.document.createElement("audio").asInstanceOf[dom.HTMLAudioElement] // scalafix:ok DisableSyntax.asInstanceOf
     audio.preload = "auto"
-    audio.volume = MusicPlayer.DefaultVolume.toDouble / 100.0
     audio
   }
 
@@ -56,12 +57,17 @@ object MusicService {
     for {
       playing <- Browser.read(PlayingKey).map(stored => !stored.contains("off"))
       mode    <- Browser.read(ModeKey).map(_.flatMap(PlayMode.parse).getOrElse(PlayMode.Default))
+      volume  <- Browser.read(VolumeKey).map(_.flatMap(MusicPlayer.parseVolume).getOrElse(MusicPlayer.DefaultVolume))
+      muted   <- Browser.read(MutedKey).map(_.contains("on"))
       r       <- roll
-    } yield MusicPlayer.start(playing, mode, MusicPlayer.DefaultVolume, muted = false, r)
+    } yield MusicPlayer.start(playing, mode, volume, muted, r)
 
   def writePlaying(playing: Boolean): IO[Unit] = Browser.write(PlayingKey, if (playing) "on" else "off")
 
   def writeMode(mode: PlayMode): IO[Unit] = Browser.write(ModeKey, mode.code)
+
+  def writeSound(volume: Int, muted: Boolean): IO[Unit] =
+    Browser.write(VolumeKey, volume.toString) *> Browser.write(MutedKey, if (muted) "on" else "off")
 
   // --- playback ----------------------------------------------------------------------
 
@@ -71,6 +77,18 @@ object MusicService {
       listenToVisibility()
       wanted = track
       sync()
+    }
+
+  /** Sets the volume in percent and the mute. iOS ignores the volume, but not the mute.
+    *
+    * A browser can play muted music before the first click of the visitor, and it can pause that
+    * music when the sound comes on. So the music that must play then plays again.
+    */
+  def setSound(volume: Int, muted: Boolean): IO[Unit] =
+    IO {
+      element.volume = volume.toDouble / 100.0
+      element.muted = muted
+      if (!muted) sync()
     }
 
   /** The time in seconds in the current track. */

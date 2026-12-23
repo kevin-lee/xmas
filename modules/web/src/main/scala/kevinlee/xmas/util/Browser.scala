@@ -4,6 +4,7 @@ import cats.data.NonEmptyList
 import cats.effect.IO
 import cats.syntax.all.*
 import kevinlee.xmas.app.Capabilities
+import kevinlee.xmas.music.VolumeControl
 import kevinlee.xmas.site.{Site, TrackedPage}
 import org.scalajs.dom
 
@@ -29,8 +30,16 @@ object Browser {
       webgl = webgl,
       coarsePointer = matches("(pointer: coarse)"),
       canShare = !js.isUndefined(js.Dynamic.global.navigator.share),
+      volume = VolumeControl.of(dom.window.navigator.userAgent, touchPoints),
     )
   }
+
+  /** The number of fingers that the screen can follow. It is 0 with no touch screen. */
+  private def touchPoints: Int =
+    (js.Dynamic.global.navigator.maxTouchPoints: Any) match {
+      case count: Int => count
+      case _ => 0
+    }
 
   /** True on a small page, such as a phone. `player.css` uses the same query: with no choice of the
     * visitor, the music player is then collapsed.

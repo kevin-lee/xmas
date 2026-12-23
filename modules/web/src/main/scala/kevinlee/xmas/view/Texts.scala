@@ -13,6 +13,10 @@ object Texts {
   val MusicShuffle: String  = "Shuffle"
   val MusicInOrder: String  = "In order"
   val MusicSeek: String     = "Track position"
+  val MusicVolume: String   = "Volume"
+  val MusicMute: String     = "Mute"
+  val MusicUnmute: String   = "Unmute"
+  val MusicMuted: String    = "Muted"
   val MusicUnfold: String   = "Show the music player"
   val MusicFold: String     = "Fold the music player"
 

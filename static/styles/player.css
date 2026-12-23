@@ -188,18 +188,10 @@ a.ct-record:hover {
   box-shadow: 0 0 8px #6aff7a;
 }
 
-.ct-side {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  min-width: 0;
-}
-
 /* The record sleeve: a red and gold band at the top of cream paper. */
 .ct-sleeve {
-  flex: 1;
+  position: relative;
+  z-index: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -248,56 +240,61 @@ a.ct-record:hover {
   flex: none;
 }
 
-/* The place in the track: a thin bar that the visitor can move. */
-.ct-seek {
+/* A thin bar that the visitor can move: the place in the track, and the volume. */
+.ct-bar {
+  --fill: var(--x-red);
+  --rest: #d9c8a4;
   appearance: none;
   -webkit-appearance: none;
   width: 100%;
   height: 16px;
-  margin-top: auto;
   background: transparent;
   cursor: pointer;
 }
 
-.ct-seek::-webkit-slider-runnable-track {
+.ct-bar::-webkit-slider-runnable-track {
   height: 5px;
   border-radius: 3px;
-  background: linear-gradient(90deg, var(--x-red) var(--progress, 0%), #d9c8a4 var(--progress, 0%));
+  background: linear-gradient(90deg, var(--fill) var(--progress, 0%), var(--rest) var(--progress, 0%));
 }
 
-.ct-seek::-moz-range-track {
+.ct-bar::-moz-range-track {
   height: 5px;
   border-radius: 3px;
-  background: linear-gradient(90deg, var(--x-red) var(--progress, 0%), #d9c8a4 var(--progress, 0%));
+  background: linear-gradient(90deg, var(--fill) var(--progress, 0%), var(--rest) var(--progress, 0%));
 }
 
-.ct-seek::-webkit-slider-thumb {
+.ct-bar::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: 11px;
   height: 11px;
   margin-top: -3px;
   border-radius: 50%;
-  background: var(--x-red);
+  background: var(--fill);
 }
 
-.ct-seek::-moz-range-thumb {
+.ct-bar::-moz-range-thumb {
   width: 11px;
   height: 11px;
   border: 0;
   border-radius: 50%;
-  background: var(--x-red);
+  background: var(--fill);
 }
 
-.ct-seek:disabled {
+.ct-bar:disabled {
   cursor: default;
 }
 
-.ct-seek:disabled::-webkit-slider-thumb {
+.ct-bar:disabled::-webkit-slider-thumb {
   visibility: hidden;
 }
 
-.ct-seek:disabled::-moz-range-thumb {
+.ct-bar:disabled::-moz-range-thumb {
   visibility: hidden;
+}
+
+.ct-seek {
+  margin-top: auto;
 }
 
 .ct-times {
@@ -307,9 +304,14 @@ a.ct-record:hover {
   color: #7a5a3a;
 }
 
+/* The keys go across the whole player, so that they are large. */
 .ct-keys {
+  position: relative;
+  z-index: 1;
+  grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 6px;
 }
 
@@ -351,6 +353,34 @@ a.ct-record:hover {
 
 .ct-fold {
   background: linear-gradient(#ffcf7a, #e9a645);
+}
+
+/* The mute button, the volume bar and the volume in percent. The bar is gold, so that it does not
+   look like the place in the track. */
+.ct-sound {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) 38px;
+  align-items: center;
+  gap: 7px;
+  margin-top: 7px;
+  color: #7a5a3a;
+}
+
+.ct-sound .ct-key {
+  height: 24px;
+}
+
+.ct-sound .ct-bar {
+  --fill: #b9791f;
+}
+
+.ct-sound.silent .ct-bar {
+  --fill: #a08c70;
+}
+
+.ct-percent {
+  font: 500 10.5px var(--font-mono);
+  text-align: right;
 }
 
 /* The button of the collapsed player: a small record. It glows with a slow pulse, so that the
@@ -470,6 +500,14 @@ a.ct-record:hover {
   --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M2 8V5h10M10 3l2 2-2 2M14 8v3H4M6 13l-2-2 2-2'/%3E%3C/svg%3E");
 }
 
+.k-icon-volume {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 5.5h3L8 2v12L4 10.5H1z'/%3E%3Cpath d='M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3a7 7 0 0 1 0 10' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+.k-icon-muted {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 5.5h3L8 2v12L4 10.5H1z'/%3E%3Cpath d='M10.5 6l4 4M14.5 6l-4 4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
 .k-icon-stow {
   --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M4 3l5 5-5 5M13 3v10'/%3E%3C/svg%3E");
 }
@@ -498,6 +536,14 @@ a.ct-record:hover {
     height: 120px;
   }
 
+  .ct-sleeve {
+    padding: 13px 10px 6px;
+  }
+
+  .ct-sound {
+    margin-top: 3px;
+  }
+
   .ct-platter {
     left: 6px;
     top: 10px;
@@ -507,5 +553,16 @@ a.ct-record:hover {
 
   .ct-arm {
     scale: 0.82;
+  }
+}
+
+/* On the smallest phones, the volume bar gets the space of the percent. */
+@media (max-width: 350px) {
+  .ct-sound {
+    grid-template-columns: 26px minmax(0, 1fr);
+  }
+
+  .ct-percent {
+    display: none;
   }
 }
