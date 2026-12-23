@@ -353,12 +353,159 @@ button {
 
 /* ---- the gift ------------------------------------------------------------------------------------- */
 
+/* It is only as wide as its button, so that the visitor can drag the room next to it. */
 .bar {
   position: fixed;
-  right: 28px;
-  bottom: 28px;
+  left: 0;
+  right: 0;
+  bottom: 20px;
+  width: fit-content;
+  margin-inline: auto;
+}
+
+/* The button that opens and closes the gift. It must not look like the buttons of the menu. */
+.gift-button {
+  position: relative;
   display: flex;
+  align-items: center;
   gap: 12px;
+  padding: 13px 32px 13px 26px;
+  border-radius: 999px;
+  background: linear-gradient(#ffe9ae, #e9b84e);
+  box-shadow:
+    0 0 0 3px #fff3cf,
+    0 12px 24px rgba(0, 0, 0, 0.55);
+  color: #5a0d12;
+  font-size: 20px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.gift-button:hover {
+  background: linear-gradient(#fff4d0, #f6c95f);
+}
+
+.gift-button:focus-visible {
+  outline-color: var(--red);
+  outline-offset: 5px;
+}
+
+/* The glow. Only its opacity changes, so the browser does not draw the shadow again for each frame. */
+.gift-button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 34px 12px rgba(255, 190, 84, 0.95);
+  pointer-events: none;
+  animation: gift-glow 1.4s ease-in-out infinite alternate;
+}
+
+/* The closed gift waits for a click, and its button shakes a little now and then, as the box in the room does. */
+.gift:not(.open) .gift-button {
+  animation: gift-shake 5s linear infinite;
+}
+
+.gift:not(.open) .gift-button:hover {
+  animation: none;
+}
+
+/* The rug is gold too, so the glow of the closed gift has a white center and a red edge. */
+.gift:not(.open) .gift-button::before {
+  box-shadow:
+    0 0 14px 6px #fffbe8,
+    0 0 38px 16px #ffc13d,
+    0 0 80px 30px rgba(255, 84, 30, 0.9);
+  animation: gift-pulse 0.9s ease-in-out infinite alternate;
+}
+
+/* A ring of light that leaves the button with each pulse. */
+.gift:not(.open) .gift-button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 3px solid #fff6d6;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: gift-ring 1.8s ease-out infinite;
+}
+
+.gift-icon {
+  width: 28px;
+  height: 28px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a8141e' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M3 8h18v4H3zM5 12h14v9H5zM12 8v13M12 8C9 8 6 7 7 4.5S11 4 12 8c1-4 4-6 5-3.5S15 8 12 8z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* On a phone it must not cover the Scala badge, and on a low screen the name on the gift box. */
+@media (max-width: 760px), (max-height: 700px) {
+  .gift-button {
+    gap: 9px;
+    padding: 10px 20px 10px 16px;
+    font-size: 17px;
+  }
+
+  .gift-icon {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+@media (max-height: 700px) {
+  .bar {
+    bottom: 12px;
+  }
+}
+
+@keyframes gift-glow {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes gift-pulse {
+  from {
+    opacity: 0.1;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes gift-ring {
+  0%,
+  45% {
+    opacity: 0;
+    transform: none;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.3, 1.9);
+  }
+}
+
+@keyframes gift-shake {
+  0%,
+  86%,
+  100% {
+    transform: none;
+  }
+  88%,
+  92% {
+    transform: rotate(-2.5deg) scale(1.04);
+  }
+  90%,
+  94% {
+    transform: rotate(2.5deg) scale(1.04);
+  }
+  97% {
+    transform: rotate(-1deg);
+  }
 }
 
 /* The language of the site. On the gift page it is in the menu, because the music player has this corner. */
@@ -405,8 +552,7 @@ button {
   z-index: 20;
 }
 
-.menu button,
-.bar button {
+.menu button {
   padding: 11px 20px;
   border: 1px solid rgba(233, 196, 106, 0.55);
   border-radius: 999px;
@@ -416,8 +562,7 @@ button {
   font-weight: 600;
 }
 
-.menu button:hover,
-.bar button:hover {
+.menu button:hover {
   background: rgba(80, 20, 14, 0.9);
 }
 
@@ -521,15 +666,20 @@ button {
   }
 
   .bar {
-    left: 0;
-    right: 0;
     bottom: max(18px, env(safe-area-inset-bottom));
-    justify-content: center;
   }
 
   .flat .card,
   .flat .letter {
     left: 16px;
     transform: none;
+  }
+}
+
+/* The button is in the middle of the place next to the Scala badge. */
+@media (max-width: 370px) {
+  .bar {
+    left: 64px;
+    right: 8px;
   }
 }

@@ -236,8 +236,14 @@ object PageView {
             else Nil
           ),
           tag("nav")(cls := "bar")(
-            button(id := Ids.GiftButton, attribute("type", "button"), onClick(Msg.ToggleGift))(
-              text(if (box.isOpen) texts.gift.close else texts.gift.open)
+            button(
+              id := Ids.GiftButton,
+              cls := "gift-button",
+              attribute("type", "button"),
+              onClick(Msg.ToggleGift),
+            )(
+              span(cls := "gift-icon", attribute("aria-hidden", "true"))(),
+              text(if (box.isOpen) texts.gift.close else texts.gift.open),
             )
           ),
         )
