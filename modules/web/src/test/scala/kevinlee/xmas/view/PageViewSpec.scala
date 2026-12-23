@@ -20,6 +20,7 @@ object PageViewSpec extends Properties {
     example("the English pages have their texts", englishTexts),
     example("the Korean pages have no English text, and the message stays in its language", koreanTexts),
     example("each page but the welcome screen has the switch for the language of the site", switch),
+    example("the button that opens and closes the gift has its own style and a gift icon", giftButton),
     example("the greetings of a message have a font with all their letters", greetingFont),
     example("nobody sees the marks for the line breaks", noMarks),
     example("the form has a button with the language of the message, outside of the search", languageButton),
@@ -247,6 +248,32 @@ object PageViewSpec extends Properties {
         // The style sheet hides the list on a phone while the message shows.
         Result.assert(PageView.view(after(gift, Msg.ToggleGift)).toString.contains("class=\"gift open\"")) :+
         Result.assert(PageView.view(gift).toString.contains("class=\"gift\""))
+    )
+  }
+
+  def giftButton: Result = {
+    val gift                                       = giftOf("#/m/WyJLZXZpbiIsIkVtbWEiXQ")
+    def buttonOf(model: Model): String             =
+      ("<button[^>]*id=\"" + Ids.GiftButton + "\".*?</button>")
+        .r
+        .findFirstIn(PageView.view(model).toString)
+        .getOrElse("")
+    def check(model: Model, label: String): Result = {
+      val html = buttonOf(model)
+      Result.all(
+        List(
+          attributeOf("class")(html) ==== "gift-button".some,
+          // The icon is only a picture, so a screen reader reads only the text.
+          Result.assert(html.contains("<span class=\"gift-icon\" aria-hidden=\"true\"></span>" + label)).log(html),
+        )
+      )
+    }
+    Result.all(
+      List(
+        check(gift, "Open the gift"),
+        check(after(gift, Msg.ToggleGift), "Put the message back"),
+        check(after(gift, Msg.ToggleGift, Msg.ToggleGift), "Open the gift"),
+      )
     )
   }
 
