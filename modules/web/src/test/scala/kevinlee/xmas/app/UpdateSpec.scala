@@ -3,8 +3,9 @@ package kevinlee.xmas.app
 import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
+import kevinlee.xmas.i18n.{Greeting, Language, Languages, SiteLanguage}
 import kevinlee.xmas.message.GiftBox
-import kevinlee.xmas.model.{GiftCard, Greeting, PersonName, Receiver, Route}
+import kevinlee.xmas.model.{GiftCard, PersonName, Receiver, Route}
 import kevinlee.xmas.music.{MusicPlayer, PlayMode, Track, VolumeControl}
 import kevinlee.xmas.room.{RecordPlayerPanel, RoomLamp}
 import kevinlee.xmas.site.TrackedPage
@@ -39,6 +40,11 @@ object UpdateSpec extends Properties {
     example("the start sends 1 page view, and the first address from the router sends no other one", firstPageView),
     example("each move to another page sends 1 page view", pageViews),
     property("no page view has a name or the code of a gift, and no title before the first one", privatePageViews),
+    example("the switch changes the language of the site, and the browser keeps it", siteLanguage),
+    example("the message follows the language of the site until the sender chooses another one", messageFollows),
+    example("another language for the message changes the greeting and the tag", messageLanguage),
+    example("the language of a gift stays the one of its link", giftKeepsLanguage),
+    example("the share sheet gets the title in the language of the site", shareTitle),
     example("the title of the browser gets the name after the Google tag is ready", titleGetsName),
     example("the arrow keys turn the camera", arrowsTurnCamera),
     example("the pop-up opens as a dialog, and the focus goes back to its button when it closes", builtWith),
@@ -48,11 +54,15 @@ object UpdateSpec extends Properties {
 
   private val base: String = "https://xmas.kevinly.dev/"
 
-  private val card: GiftCard =
-    GiftCard(PersonName.unsafeFrom("Kevin"), Receiver(PersonName.unsafeFrom("Emma"), Greeting.Dear).some)
+  private val site: SiteLanguage = Languages.English
+  private val english: Language  = site.language
+  private val dear: Greeting     = english.defaultGreeting
 
-  private val home: Model = Model.initial(base, Route.Home)
-  private val gift: Model = Model.initial(base, Route.Gift(card))
+  private val card: GiftCard =
+    GiftCard(PersonName.unsafeFrom("Kevin"), Receiver(PersonName.unsafeFrom("Emma"), dear).some, english)
+
+  private val home: Model = Model.initial(base, site, Route.Home)
+  private val gift: Model = Model.initial(base, site, Route.Gift(card))
 
   private val player: MusicPlayer =
     MusicPlayer.start(playing = true, PlayMode.InOrder, 45, muted = false, 0)
@@ -68,17 +78,27 @@ object UpdateSpec extends Properties {
     for {
       from     <- genName.forAll
       to       <- genName.forAll
-      greeting <- Gen.element1(Greeting.Dear, Greeting.NameOnly).forAll
+      language <- Gen.elementUnsafe(Languages.all).forAll
+      greeting <- Gen.elementUnsafe(language.message.greetings.toList).forAll
     } yield {
       val model =
-        after(home, Msg.FromTyped("  " + from), Msg.ToTyped(to + " "), Msg.GreetingChosen(greeting), Msg.WrapGift)
+        after(
+          home,
+          Msg.FromTyped("  " + from),
+          Msg.ToTyped(to + " "),
+          Msg.MessageLanguageChosen(language),
+          Msg.GreetingChosen(greeting),
+          Msg.WrapGift,
+        )
       model.page match {
         case Page.Share(link) =>
           Result.all(
             List(
               Result.assert(link.url.startsWith(base + "#/m/")).log(link.url),
               Route.parse(link.url.stripPrefix(base)) ====
-                Route.Gift(GiftCard(PersonName.unsafeFrom(from), Receiver(PersonName.unsafeFrom(to), greeting).some)),
+                Route.Gift(
+                  GiftCard(PersonName.unsafeFrom(from), Receiver(PersonName.unsafeFrom(to), greeting).some, language)
+                ),
             )
           )
         case Page.Ask(_) | Page.Gift(_, _, _) => Result.failure.log(model.show)
@@ -116,34 +136,39 @@ object UpdateSpec extends Properties {
   }
 
   def noReceiver: Result = {
-    val generic        = GiftCard(PersonName.unsafeFrom("Kevin"), none[Receiver])
+    val generic        = GiftCard(PersonName.unsafeFrom("Kevin"), none[Receiver], english)
     val (model, asked) =
       Update.all(
         home,
-        List(Msg.FromTyped("Kevin"), Msg.ToTyped("  "), Msg.GreetingChosen(Greeting.NameOnly), Msg.WrapGift)
+        List(
+          Msg.FromTyped("Kevin"),
+          Msg.ToTyped("  "),
+          Msg.GreetingChosen(english.message.greetings.last),
+          Msg.WrapGift
+        )
       )
     val opened         = Update(model, Msg.RouteChanged(Route.Gift(generic)))
     Result.all(
       List(
         linkOf(model).map(_.card) ==== generic.some,
         linkOf(model).map(_.url) ==== (base + Route.render(Route.Gift(generic))).some,
-        Result.assert(asked.contains(Effect.WriteGift(none, none))),
-        Result.assert(opened._2.contains(Effect.WriteGift(none, generic.some))),
+        Result.assert(asked.contains(Effect.WriteGift(none, english, none))),
+        Result.assert(opened._2.contains(Effect.WriteGift(none, english, generic.some))),
         Update.titleOf(opened._1) ==== "A Xmas message for you",
-        Texts.christmasGiftFor(generic) ==== "A Christmas gift for you",
-        Texts.christmasGiftFor(card) ==== "A Christmas gift for Emma",
-        Texts.christmasMessageFor(generic) ==== "A Christmas message for you",
-        Texts.christmasMessageFor(card) ==== "A Christmas message for Emma",
-        Texts.ready(generic) ==== "Your gift is ready",
-        Texts.ready(card) ==== "The gift for Emma is ready",
+        Texts.shareTitleFor(site.texts, generic) ==== "A Christmas gift for you",
+        Texts.shareTitleFor(site.texts, card) ==== "A Christmas gift for Emma",
+        Texts.headingFor(site.texts, generic) ==== "A Christmas message for you",
+        Texts.headingFor(site.texts, card) ==== "A Christmas message for Emma",
+        Texts.readyFor(site.texts, generic) ==== "Your gift is ready",
+        Texts.readyFor(site.texts, card) ==== "The gift for Emma is ready",
       )
     )
   }
 
   def tagFollowsTyping: Result =
     effects(home, Msg.ToTyped("E"), Msg.ToTyped("Em"), Msg.ToTyped("Em ")) ==== List(
-      Effect.WriteGift(PersonName.fromInput("E"), none),
-      Effect.WriteGift(PersonName.fromInput("Em"), none),
+      Effect.WriteGift(PersonName.fromInput("E"), english, none),
+      Effect.WriteGift(PersonName.fromInput("Em"), english, none),
     )
 
   private val shared: Model = after(home, Msg.FromTyped("Kevin"), Msg.ToTyped("Emma"), Msg.WrapGift)
@@ -166,7 +191,7 @@ object UpdateSpec extends Properties {
       List(
         effects(shared, Msg.VisitGift) ==== List(Effect.Go(Route.Gift(card))),
         model.page ==== Page.Gift(card, GiftBox.Closed, settled = true),
-        Result.assert(asked.contains(Effect.WriteGift(card.to.map(_.name), card.some))),
+        Result.assert(asked.contains(Effect.WriteGift(card.to.map(_.name), english, card.some))),
         Result.assert(asked.contains(Effect.SetTitle("A Xmas message for you"))),
       )
     )
@@ -217,7 +242,7 @@ object UpdateSpec extends Properties {
 
   def loadingScreen: Result = {
     val capabilities = Capabilities(webgl = true, coarsePointer = false, canShare = false, VolumeControl.BarAndMute)
-    val pages        = List(home, gift, Model.initial(base, Route.BrokenGift))
+    val pages        = List(home, gift, Model.initial(base, site, Route.BrokenGift))
     def ends(model: Model, msg: Msg): Result = {
       val (next, asked) = Update(model, msg)
       Result.all(
@@ -244,7 +269,7 @@ object UpdateSpec extends Properties {
   }
 
   def otherGift: Result = {
-    val other = card.copy(to = Receiver(PersonName.unsafeFrom("Noah"), Greeting.Dear).some)
+    val other = card.copy(to = Receiver(PersonName.unsafeFrom("Noah"), dear).some)
     Update.boxOf(after(gift, Msg.ToggleGift, Msg.RouteChanged(Route.Gift(other)))) ==== GiftBox.Closed.some
   }
 
@@ -377,7 +402,8 @@ object UpdateSpec extends Properties {
   }
 
   def sendYourOwn: Result = Update(shared, Msg.SendYourOwn) match {
-    case (model, asked) => Result.all(List(model.form ==== GiftForm.Empty, asked ==== List(Effect.Go(Route.Home))))
+    case (model, asked) =>
+      Result.all(List(model.form ==== GiftForm.empty(english), asked ==== List(Effect.Go(Route.Home))))
   }
 
   def copyLink: Result = Result.all(
@@ -393,12 +419,15 @@ object UpdateSpec extends Properties {
     effects.collect { case Effect.TrackPageView(_, page) => page }
 
   def firstPageView: Result = {
-    val broken = Model.initial(base, Route.BrokenGift)
+    val broken = Model.initial(base, site, Route.BrokenGift)
     Result.all(
       List(
-        Update.start(home) ==== List(Effect.TrackPageView(base, TrackedPage.Form)),
-        Update.start(gift) ==== List(Effect.TrackPageView(base, TrackedPage.Gift)),
-        Update.start(broken) ==== List(Effect.TrackPageView(base, TrackedPage.BrokenLink)),
+        Update.start(home) ====
+          List(Effect.ShowSiteLanguage(site), Effect.TrackPageView(base, TrackedPage.Form)),
+        Update.start(gift) ====
+          List(Effect.ShowSiteLanguage(site), Effect.TrackPageView(base, TrackedPage.Gift)),
+        Update.start(broken) ====
+          List(Effect.ShowSiteLanguage(site), Effect.TrackPageView(base, TrackedPage.BrokenLink)),
         // Tyrian sends the first address through the router too.
         viewsIn(effects(home, Msg.RouteChanged(Route.Home), Msg.RoomMounted)) ==== Nil,
         viewsIn(effects(gift, Msg.RouteChanged(Route.Gift(card)), Msg.RoomMounted)) ==== Nil,
@@ -432,8 +461,8 @@ object UpdateSpec extends Properties {
 
   def titleGetsName: Result = {
     val sent   = after(gift, Msg.PageViewSent)
-    val nobody = Model.initial(base, Route.Gift(card.copy(to = none[Receiver])))
-    val other  = Route.Gift(card.copy(to = Receiver(PersonName.unsafeFrom("Noah"), Greeting.Dear).some))
+    val nobody = Model.initial(base, site, Route.Gift(card.copy(to = none[Receiver])))
+    val other  = Route.Gift(card.copy(to = Receiver(PersonName.unsafeFrom("Noah"), dear).some))
     Result.all(
       List(
         Update.titleOf(gift) ==== "A Xmas message for you",
@@ -454,13 +483,13 @@ object UpdateSpec extends Properties {
       from <- genName.forAll
       to   <- genName.forAll
     } yield {
-      val secret    = GiftCard(PersonName.unsafeFrom(from), Receiver(PersonName.unsafeFrom(to), Greeting.Dear).some)
+      val secret    = GiftCard(PersonName.unsafeFrom(from), Receiver(PersonName.unsafeFrom(to), dear).some, english)
       val route     = Route.Gift(secret)
       val asked     =
-        Update.start(Model.initial(base, route)) ++
+        Update.start(Model.initial(base, site, route)) ++
           effects(home, Msg.FromTyped(from), Msg.ToTyped(to), Msg.WrapGift, Msg.VisitGift, Msg.RouteChanged(route))
       val later     = effects(
-        Model.initial(base, route),
+        Model.initial(base, site, route),
         Msg.PageViewSent,
         Msg.RouteChanged(Route.Home),
         Msg.RouteChanged(route),
@@ -478,6 +507,106 @@ object UpdateSpec extends Properties {
           )
       )
     }
+
+  /** Runs a test with the Korean site. */
+  private def inKorean(test: SiteLanguage => Result): Result = SiteLanguage.parse("ko").fold(Result.failure)(test)
+
+  def siteLanguage: Result = inKorean { korean =>
+    val (model, asked) = Update(home, Msg.SiteLanguageChosen(korean))
+    Result.all(
+      List(
+        model.site ==== korean,
+        asked ==== List(
+          Effect.ShowSiteLanguage(korean),
+          Effect.StoreSiteLanguage(korean),
+          Effect.SetTitle("크리스마스 메시지 보내기"),
+          Effect.WriteGift(none, korean.language, none),
+        ),
+        Update.start(Model.initial(base, korean, Route.Home)).headOption ==== Effect.ShowSiteLanguage(korean).some,
+        // It is the same page for the visitor.
+        viewsIn(asked) ==== Nil,
+        after(gift, Msg.SiteLanguageChosen(korean), Msg.PageViewSent).titleHasName ==== true,
+        Update.titleOf(after(gift, Msg.SiteLanguageChosen(korean))) ==== "크리스마스 메시지가 왔어요",
+        Update.titleOf(after(gift, Msg.SiteLanguageChosen(korean), Msg.PageViewSent)) ====
+          "Emma, 크리스마스 메시지가 왔어요",
+      )
+    )
+  }
+
+  def messageFollows: Result = inKorean { korean =>
+    val named = List(Msg.FromTyped("케빈"), Msg.ToTyped("지우"))
+    Result.all(
+      List(
+        Model.initial(base, korean, Route.Home).form ==== GiftForm.empty(korean.language),
+        // The names stay.
+        after(home, (named :+ Msg.SiteLanguageChosen(korean))*).form ====
+          GiftForm("케빈", "지우", korean.language, korean.language.defaultGreeting, checked = false),
+        after(home, Msg.SiteLanguageChosen(korean), Msg.MessageLanguageChosen(english), Msg.SiteLanguageChosen(site))
+          .form
+          .language ==== english,
+        after(home, Msg.MessageLanguageChosen(korean.language), Msg.SiteLanguageChosen(korean)).form.language ====
+          korean.language,
+        after(
+          Model.initial(base, korean, Route.Home),
+          Msg.MessageLanguageChosen(english),
+          Msg.SiteLanguageChosen(korean),
+        ).form.language ==== english,
+        after(gift, Msg.SiteLanguageChosen(korean), Msg.SendYourOwn).form ==== GiftForm.empty(korean.language),
+      )
+    )
+  }
+
+  def messageLanguage: Result = inKorean { korean =>
+    val language       = korean.language
+    val nameOnly       = Msg.GreetingChosen(english.message.greetings.last)
+    val (model, asked) = Update.all(home, List(Msg.ToTyped("지우"), Msg.MessageLanguageChosen(language)))
+    Result.all(
+      List(
+        model.site ==== site,
+        model.form.greeting ==== language.defaultGreeting,
+        asked.lastOption ==== Effect.WriteGift(PersonName.fromInput("지우"), language, none).some,
+        after(home, nameOnly, Msg.MessageLanguageChosen(language)).form.greeting ==== language.message.greetings.last,
+        effects(model, Msg.MessageLanguageChosen(language)) ==== Nil,
+      )
+    )
+  }
+
+  def giftKeepsLanguage: Result = inKorean { korean =>
+    val secret        = GiftCard(PersonName.unsafeFrom("케빈"), none[Receiver], korean.language)
+    val opened        = Model.initial(base, site, Route.Gift(secret))
+    val (next, asked) = Update(opened, Msg.SiteLanguageChosen(korean))
+    val sent          = after(home, Msg.FromTyped("Kevin"), Msg.WrapGift)
+    val toKorean      = Msg.SiteLanguageChosen(korean)
+    Result.all(
+      List(
+        opened.messageLanguage ==== korean.language,
+        next.page ==== opened.page,
+        // The letters in the room do not start again.
+        asked ==== List(
+          Effect.ShowSiteLanguage(korean),
+          Effect.StoreSiteLanguage(korean),
+          Effect.SetTitle("크리스마스 메시지가 왔어요"),
+        ),
+        after(sent, Msg.SiteLanguageChosen(korean)).page ==== sent.page,
+        after(sent, Msg.SiteLanguageChosen(korean), Msg.ChangeNames).form.language ==== english,
+        after(sent, Msg.VisitGift, Msg.RouteChanged(Route.Gift(sent.form.card.getOrElse(card))), toKorean).form ====
+          sent.form,
+        // A receiver who goes back from the gift gets a form in the language of the site.
+        after(gift, toKorean, Msg.RouteChanged(Route.Home)).form ==== GiftForm.empty(korean.language),
+      )
+    )
+  }
+
+  def shareTitle: Result = inKorean { korean =>
+    val url = linkOf(shared).fold("")(_.url)
+    Result.all(
+      List(
+        effects(shared, Msg.ShareLink) ==== List(Effect.ShareLink("A Christmas gift for Emma", url)),
+        effects(after(shared, Msg.SiteLanguageChosen(korean)), Msg.ShareLink) ====
+          List(Effect.ShareLink("Emma, 크리스마스 선물이 도착했어요", url)),
+      )
+    )
+  }
 
   def arrowsTurnCamera: Result =
     Update(gift, Msg.ArrowPressed(-1)) ==== ((gift, List(Effect.TurnCamera(-1))))

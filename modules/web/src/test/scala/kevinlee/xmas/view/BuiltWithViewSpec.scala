@@ -4,6 +4,7 @@ import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
 import kevinlee.xmas.app.{Model, Msg, RoomState, Update}
+import kevinlee.xmas.i18n.{Languages, SiteLanguage, SiteTexts}
 import kevinlee.xmas.model.{GiftCard, PersonName, Receiver, Route}
 import kevinlee.xmas.site.{BuiltWith, StackGroup}
 
@@ -16,13 +17,16 @@ object BuiltWithViewSpec extends Properties {
     example("the loading screen and the welcome screen have no button", noButton),
     example("the pop-up shows only while it is open", popUpOnlyOpen),
     example("the pop-up lists each item with its text and a link that opens in a new tab", lists),
+    example("the badge and the pop-up are in the language of the site", korean),
     example("a click outside the pop-up closes it, and a click in it does not", clicks),
   )
 
-  private val card: GiftCard = GiftCard(PersonName.unsafeFrom("Kevin"), none[Receiver])
+  private val texts: SiteTexts = Languages.English.texts
+
+  private val card: GiftCard = GiftCard(PersonName.unsafeFrom("Kevin"), none[Receiver], Languages.English.language)
 
   private def ready(route: Route): Model =
-    Model.initial("https://xmas.kevinly.dev/", route).copy(room = RoomState.Ready)
+    Model.initial("https://xmas.kevinly.dev/", Languages.English, route).copy(room = RoomState.Ready)
 
   private val form: Model = ready(Route.Home)
   private val gift: Model = ready(Route.Gift(card))
@@ -43,7 +47,7 @@ object BuiltWithViewSpec extends Properties {
   /** What both kinds of the button have. */
   private def common(page: String): List[Result] = List(
     count(page, button) ==== 1,
-    has(page, "aria-label=\"" + Texts.BuiltWithHint + "\""),
+    has(page, "aria-label=\"" + texts.builtWith.hint + "\""),
     has(page, "aria-haspopup=\"dialog\""),
     has(page, "src=\"assets/scala-logo.svg\""),
   )
@@ -85,20 +89,31 @@ object BuiltWithViewSpec extends Properties {
     Result.all(
       List(
         has(page, "aria-labelledby=\"" + Ids.BuiltWithTitle + "\""),
-        has(page, "aria-label=\"" + Texts.Close + "\""),
+        has(page, "aria-label=\"" + texts.builtWith.close + "\""),
         links.length ==== BuiltWith.all.length,
         links.filterNot(_.contains("target=\"_blank\"")) ==== Nil,
         links.filterNot(_.contains("rel=\"noopener noreferrer\"")) ==== Nil,
       ) ++
-        StackGroup.all.map(group => has(page, ">" + group.label + "<")) ++
+        StackGroup.all.map(group => has(page, ">" + group.label(texts.builtWith) + "<")) ++
         BuiltWith.all.flatMap { item =>
           List(
             has(page, "href=\"" + item.link + "\""),
             has(page, ">" + item.name + "<"),
             has(page, ">" + item.host + "<"),
-            has(page, ">" + item.about + "<"),
+            has(page, ">" + item.about(texts.libraries) + "<"),
           )
         }
+    )
+  }
+
+  def korean: Result = SiteLanguage.parse("ko").fold(Result.failure) { site =>
+    val start = after(form, Msg.SiteLanguageChosen(site))
+    val page  = BuiltWithView.popUp(after(start, Msg.OpenBuiltWith)).fold("")(_.toString)
+    val words = StackGroup.all.map(_.label(site.texts.builtWith)) ++ BuiltWith.all.map(_.about(site.texts.libraries))
+    val old   = StackGroup.all.map(_.label(texts.builtWith)) ++ BuiltWith.all.map(_.about(texts.libraries))
+    Result.all(
+      List(has(html(start), ">Scala로 만들었어요<"), has(page, ">Scala로 만들었어요<"), has(page, "aria-label=\"닫기\"")) ++
+        words.map(word => has(page, ">" + word + "<")) ++ old.map(word => hasNot(page, ">" + word + "<"))
     )
   }
 

@@ -2,6 +2,7 @@ package kevinlee.xmas.app
 
 import cats.derived.*
 import cats.{Eq, Show}
+import kevinlee.xmas.i18n.{Language, SiteLanguage}
 import kevinlee.xmas.message.GiftBox
 import kevinlee.xmas.model.{GiftCard, PersonName, Route}
 import kevinlee.xmas.music.{PlayMode, Track}
@@ -18,6 +19,10 @@ enum Effect derives Eq, Show {
   case EndLoading
   case Go(route: Route)
   case SetTitle(title: String)
+
+  /** Tells the browser the language of the page, and changes the texts of the loading screen. */
+  case ShowSiteLanguage(site: SiteLanguage)
+  case StoreSiteLanguage(site: SiteLanguage)
   case Focus(id: String)
 
   /** Shows a `<dialog>` in front of the page. The page behind it then gets no click and no focus. */
@@ -28,7 +33,7 @@ enum Effect derives Eq, Show {
   case TrackPageView(base: String, page: TrackedPage)
 
   // the scene
-  case WriteGift(to: Option[PersonName], card: Option[GiftCard])
+  case WriteGift(to: Option[PersonName], language: Language, card: Option[GiftCard])
   case TurnGift(box: GiftBox)
   case ResetGift
   case TurnCamera(steps: Int)
@@ -40,7 +45,7 @@ enum Effect derives Eq, Show {
   case DrawQr(url: String)
   case SaveQr(url: String)
   case ResetCopy
-  case ShareLink(card: GiftCard, url: String)
+  case ShareLink(title: String, url: String)
 
   // the music
   case Play(track: Option[Track])

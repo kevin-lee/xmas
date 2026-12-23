@@ -3,8 +3,9 @@ package kevinlee.xmas.app
 import cats.derived.*
 import cats.syntax.all.*
 import cats.{Eq, Show}
+import kevinlee.xmas.i18n.{Greeting, Language, SiteLanguage}
 import kevinlee.xmas.message.GiftBox
-import kevinlee.xmas.model.{GiftCard, Greeting, PersonName, Receiver, Route}
+import kevinlee.xmas.model.{GiftCard, PersonName, Receiver, Route}
 import kevinlee.xmas.music.{MusicPlayer, Track, VolumeControl}
 import kevinlee.xmas.room.{RecordPlayerPanel, RoomLamps}
 
@@ -20,18 +21,27 @@ final case class Capabilities(
 ) derives Eq,
       Show
 
-/** What the sender typed. `checked` is true after the sender pressed the button, and then the form shows what is missing. */
-final case class GiftForm(from: String, to: String, greeting: Greeting, checked: Boolean) derives Eq, Show {
+/** What the sender typed and chose. `language` is the language of the message, and `greeting` is one of its greetings.
+  * `checked` is true after the sender pressed the button, and then the form shows what is missing.
+  */
+final case class GiftForm(from: String, to: String, language: Language, greeting: Greeting, checked: Boolean)
+    derives Eq,
+      Show {
 
   def sender: Option[PersonName]   = GiftForm.nameOf(from)
   def receiver: Option[PersonName] = GiftForm.nameOf(to)
 
   /** The card, when the name of the sender is there. The receiver is optional. */
-  def card: Option[GiftCard] = sender.map(GiftCard(_, receiver.map(Receiver(_, greeting))))
+  def card: Option[GiftCard] = sender.map(GiftCard(_, receiver.map(Receiver(_, greeting)), language))
+
+  /** The form with the message in another language. */
+  def in(next: Language): GiftForm = copy(language = next, greeting = next.greetingLike(greeting))
 }
 
 object GiftForm {
-  val Empty: GiftForm = GiftForm("", "", Greeting.Default, checked = false)
+
+  /** A form with no names, for a message in `language`. */
+  def empty(language: Language): GiftForm = GiftForm("", "", language, language.defaultGreeting, checked = false)
 
   /** The name in a typed text. Some devices type "é" as "e" and an accent, or "한" as 3 letters. The
     * composed form of Unicode (NFC) makes them 1 character, so the link is short and always the same.
@@ -42,7 +52,8 @@ object GiftForm {
   def of(card: GiftCard): GiftForm = GiftForm(
     card.from.value,
     card.to.fold("")(_.name.value),
-    card.to.fold(Greeting.Default)(_.greeting),
+    card.language,
+    card.to.fold(card.language.defaultGreeting)(_.greeting),
     checked = false,
   )
 }
@@ -93,11 +104,12 @@ enum Welcome derives Eq, Show {
   case Done
 }
 
-/** `titleHasName` is false until Google Analytics can no longer read the title of the browser tab. `builtWithOpen` is
-  * true while the pop-up with the libraries of the site shows.
+/** `site` is the language of the site. `titleHasName` is false until Google Analytics can no longer read the title of the
+  * browser tab. `builtWithOpen` is true while the pop-up with the libraries of the site shows.
   */
 final case class Model(
   base: String,
+  site: SiteLanguage,
   page: Page,
   sent: Option[SharedLink],
   welcome: Welcome,
@@ -135,6 +147,9 @@ final case class Model(
     case Page.Ask(_) | Page.Share(_) => form.receiver
   }
 
+  /** The language of the name tag and of the message: the one of the gift, or the one that the sender chose so far. */
+  def messageLanguage: Language = giftCard.fold(form.language)(_.language)
+
   /** The track that must play now. The music plays only on the gift page. */
   def wantedTrack: Option[Track] = giftCard *> music.filter(_.playing).map(_.track)
 
@@ -151,12 +166,13 @@ final case class Model(
 object Model {
 
   /** The first model. `base` is the address of the site with no `#` part. */
-  def initial(base: String, route: Route): Model = Model(
+  def initial(base: String, site: SiteLanguage, route: Route): Model = Model(
     base = base,
+    site = site,
     page = pageOf(route),
     sent = none[SharedLink],
     welcome = Welcome.NotNeeded,
-    form = GiftForm.Empty,
+    form = GiftForm.empty(site.language),
     capabilities = none[Capabilities],
     room = RoomState.Loading,
     music = none[MusicPlayer],

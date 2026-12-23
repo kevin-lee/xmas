@@ -4,7 +4,8 @@ import cats.effect.{Deferred, IO}
 import cats.effect.std.{Dispatcher, Queue}
 import cats.syntax.all.*
 import fs2.Stream
-import kevinlee.xmas.message.GiftBox
+import kevinlee.xmas.i18n.Language
+import kevinlee.xmas.message.{GiftBox, GiftTag, MessageLine}
 import kevinlee.xmas.model.{GiftCard, PersonName, Vec3}
 import kevinlee.xmas.room.*
 import kevinlee.xmas.three.Gl.Obj
@@ -440,9 +441,10 @@ final class ChristmasScene private (
   /** Puts the name of the receiver on the tag of the box, and the message of a card into it. The
     * browser loads the parts of the fonts that these texts need, and then the texts are drawn again.
     */
-  def write(to: Option[PersonName], card: Option[GiftCard]): IO[Unit] = {
-    val draw = IO(if (disposed) () else gift.write(to, card))
-    val text = to.fold("")(_.value) + card.fold("")(_.from.value)
+  def write(to: Option[PersonName], language: Language, card: Option[GiftCard]): IO[Unit] = {
+    val tag  = GiftTag.of(to, language)
+    val draw = IO(if (disposed) () else gift.write(tag, ready = to.isDefined || card.isDefined, card))
+    val text = (tag.text :: tag.above.toList ++ card.toList.flatMap(MessageLine.of).map(_.text)).mkString
     draw *> ChristmasScene.awaitFonts(text) *> draw
   }
 

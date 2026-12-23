@@ -1,11 +1,12 @@
 package kevinlee.xmas.app
 
 import cats.syntax.all.*
+import kevinlee.xmas.i18n.SiteLanguage
 import kevinlee.xmas.message.GiftBox
 import kevinlee.xmas.model.{GiftCard, Route}
 import kevinlee.xmas.music.MusicPlayer
 import kevinlee.xmas.room.RecordPlayerPanel
-import kevinlee.xmas.site.{Site, TrackedPage}
+import kevinlee.xmas.site.TrackedPage
 import kevinlee.xmas.view.{Ids, Texts}
 
 /** The decisions of the application, as pure functions. */
@@ -19,8 +20,9 @@ object Update {
     * page. So the title has no name until [[Msg.PageViewSent]]. After that, the tag sends the title of [[TrackedPage]].
     */
   def titleOf(model: Model): String = model.page match {
-    case Page.Gift(card, _, _) => if (model.titleHasName) Texts.xmasMessageFor(card) else Texts.XmasMessage
-    case Page.Ask(_) | Page.Share(_) => Site.Title
+    case Page.Gift(card, _, _) =>
+      if (model.titleHasName) Texts.tabTitleFor(model.site.texts, card) else model.site.texts.gift.tabTitleForAnyone
+    case Page.Ask(_) | Page.Share(_) => model.site.texts.form.title
   }
 
   /** The page for Google Analytics, with no names. */
@@ -40,7 +42,7 @@ object Update {
   }
 
   /** What the application does once, when it starts. */
-  def start(model: Model): List[Effect] = List(pageView(model))
+  def start(model: Model): List[Effect] = List(Effect.ShowSiteLanguage(model.site), pageView(model))
 
   private def linkOf(model: Model, card: GiftCard): String = model.base + Route.render(Route.Gift(card))
 
@@ -48,7 +50,7 @@ object Update {
   private def pageEffects(model: Model): List[Effect] = List(
     Effect.SetTitle(titleOf(model)),
     Effect.ResetGift,
-    Effect.WriteGift(model.receiver, model.giftCard),
+    Effect.WriteGift(model.receiver, model.messageLanguage, model.giftCard),
     Effect.Play(model.wantedTrack),
   )
 
@@ -73,9 +75,24 @@ object Update {
 
   private def withForm(model: Model, form: GiftForm): Result = {
     val updated = model.copy(form = form)
-    // The tag of the gift box shows the name while the sender types it.
-    val effects = if (updated.receiver === model.receiver) Nil else List(Effect.WriteGift(updated.receiver, none))
+    // The tag of the gift box shows the name while the sender types it, in the language of the message.
+    val same    = updated.receiver === model.receiver && updated.messageLanguage === model.messageLanguage
+    val effects = if (same) Nil else List(Effect.WriteGift(updated.receiver, updated.messageLanguage, none))
     (updated, effects)
+  }
+
+  /** The message in the form follows the language of the site, until the sender chooses another language for it. A gift
+    * and a link do not change, because their language is in the link, and the form of a link keeps the language too.
+    */
+  private def withSite(model: Model, site: SiteLanguage): Result = {
+    val moved           = model.copy(site = site)
+    val hasLink         = linkOn(model.page).orElse(model.preview).isDefined
+    val follows         = !hasLink && model.form.language === model.site.language
+    val (next, effects) = if (follows) withForm(moved, model.form.in(site.language)) else only(moved)
+    (
+      next,
+      List(Effect.ShowSiteLanguage(site), Effect.StoreSiteLanguage(site), Effect.SetTitle(titleOf(next))) ++ effects,
+    )
   }
 
   private def withMusic(model: Model)(change: MusicPlayer => (MusicPlayer, List[Effect])): Result =
@@ -110,7 +127,11 @@ object Update {
       // The form keeps the names as the receiver will see them.
       (
         model.copy(page = Page.Share(link), form = GiftForm.of(card)),
-        List(Effect.DrawQr(url), Effect.WriteGift(card.to.map(_.name), none[GiftCard]), Effect.Focus(Ids.ShareTitle)),
+        List(
+          Effect.DrawQr(url),
+          Effect.WriteGift(card.to.map(_.name), card.language, none[GiftCard]),
+          Effect.Focus(Ids.ShareTitle)
+        ),
       )
     case None =>
       (model.copy(form = model.form.copy(checked = true)), List(Effect.Focus(Ids.From)))
@@ -145,8 +166,11 @@ object Update {
       val updated = model.copy(titleHasName = true)
       if (model.titleHasName) only(model) else (updated, List(Effect.SetTitle(titleOf(updated))))
 
+    case Msg.SiteLanguageChosen(site) => withSite(model, site)
+
     case Msg.FromTyped(text) => withForm(model, model.form.copy(from = text))
     case Msg.ToTyped(text) => withForm(model, model.form.copy(to = text))
+    case Msg.MessageLanguageChosen(language) => withForm(model, model.form.in(language))
     case Msg.GreetingChosen(greeting) => withForm(model, model.form.copy(greeting = greeting))
     case Msg.WrapGift => wrap(model)
 
@@ -160,7 +184,10 @@ object Update {
       }
 
     case Msg.SaveQr => withLink(model)(link => (link, List(Effect.SaveQr(link.url))))
-    case Msg.ShareLink => withLink(model)(link => (link, List(Effect.ShareLink(link.card, link.url))))
+    case Msg.ShareLink =>
+      withLink(model)(link =>
+        (link, List(Effect.ShareLink(Texts.shareTitleFor(model.site.texts, link.card), link.url)))
+      )
     case Msg.VisitGift =>
       withLink(model.copy(sent = linkOn(model.page)))(link => (link, List(Effect.Go(Route.Gift(link.card)))))
 
@@ -193,7 +220,7 @@ object Update {
         case Page.Gift(_, _, _) | Page.Ask(_) | Page.Share(_) => only(model)
       }
 
-    case Msg.SendYourOwn => (model.copy(form = GiftForm.Empty), List(Effect.Go(Route.Home)))
+    case Msg.SendYourOwn => (model.copy(form = GiftForm.empty(model.site.language)), List(Effect.Go(Route.Home)))
     case Msg.BackToLink => (model, List(Effect.Go(Route.Home)))
     case Msg.EnterRoom => (model.copy(welcome = Welcome.Done), List(Effect.Focus(Ids.GiftButton)))
     // The arrow keys scroll the pop-up while it is open.

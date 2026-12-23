@@ -6,8 +6,17 @@ import kevinlee.xmas.app.*
 import kevinlee.xmas.model.Route
 import kevinlee.xmas.room.{ChristmasEvent, ChristmasQuality}
 import kevinlee.xmas.three.ChristmasScene
-import kevinlee.xmas.util.{Browser, EnterKey, LampService, LinkCopier, MusicService, NewTabLinks, QrCode}
-import kevinlee.xmas.view.{Ids, PageView, Texts}
+import kevinlee.xmas.util.{
+  Browser,
+  EnterKey,
+  LampService,
+  LanguageService,
+  LinkCopier,
+  MusicService,
+  NewTabLinks,
+  QrCode
+}
+import kevinlee.xmas.view.{Ids, PageView}
 import org.scalajs.dom as jsdom
 import tyrian.*
 
@@ -34,7 +43,8 @@ object Main extends TyrianIOApp[Msg, Model] {
 
   def init(flags: Map[String, String]): (Model, Cmd[IO, Msg]) = {
     val location = jsdom.window.location
-    val model    = Model.initial(location.origin + location.pathname, Route.parse(location.hash))
+    val model    =
+      Model.initial(location.origin + location.pathname, LanguageService.siteLanguage(), Route.parse(location.hash))
     (
       model,
       Cmd.Batch[IO, Msg](
@@ -80,9 +90,9 @@ object Main extends TyrianIOApp[Msg, Model] {
     case ChristmasEvent.LampPressed(lamp) => Msg.LampPressed(lamp)
   }
 
-  /** The left and right keys turn the camera, but not while the visitor types or moves a slider. */
+  /** The left and right keys turn the camera, but not while the visitor types, moves a slider or chooses a language. */
   private def arrowKey(event: jsdom.KeyboardEvent): Option[Msg] = event.target match {
-    case _: jsdom.HTMLInputElement => none[Msg]
+    case _: jsdom.HTMLInputElement | _: jsdom.HTMLSelectElement => none[Msg]
     case _ if event.ctrlKey || event.metaKey || event.altKey => none[Msg]
     case _ =>
       event.key match {
@@ -104,12 +114,14 @@ object Main extends TyrianIOApp[Msg, Model] {
     case Effect.Go(route) =>
       Cmd.Batch[IO, Msg](Nav.pushUrl(Route.render(route)), Cmd.emit(Msg.RouteChanged(route)))
     case Effect.SetTitle(title) => quiet(Browser.setTitle(title))
+    case Effect.ShowSiteLanguage(site) => quiet(LanguageService.show(site))
+    case Effect.StoreSiteLanguage(site) => quiet(LanguageService.store(site))
     case Effect.TrackPageView(base, page) =>
       Cmd.Run(Browser.trackPageView(base, page).as(Msg.PageViewSent).handleError(_ => Msg.NoOp))
     case Effect.Focus(id) => quiet(Browser.focus(id))
     case Effect.ShowDialog(id) => quiet(Browser.showDialog(id))
     case Effect.HideDialog(id) => quiet(Browser.hideDialog(id))
-    case Effect.WriteGift(to, card) => inScene(_.write(to, card))
+    case Effect.WriteGift(to, language, card) => inScene(_.write(to, language, card))
     case Effect.TurnGift(box) => inScene(_.turnGift(box))
     case Effect.ResetGift => inScene(_.resetGift)
     case Effect.TurnCamera(steps) => inScene(_.turn(steps))
@@ -120,7 +132,7 @@ object Main extends TyrianIOApp[Msg, Model] {
     case Effect.SaveQr(url) =>
       quiet(QrCode.picture(url, QrCode.InFile).flatMap(Browser.download("christmas-message-qr.png", _)))
     case Effect.ResetCopy => Cmd.Run(IO.sleep(1800.millis).as(Msg.LinkCopied(LinkCopy.Ready)))
-    case Effect.ShareLink(card, url) => quiet(Browser.share(Texts.christmasGiftFor(card), url))
+    case Effect.ShareLink(title, url) => quiet(Browser.share(title, url))
     case Effect.Play(track) =>
       Cmd.Batch[IO, Msg](quiet(MusicService.play(track)), inScene(_.setMusic(track.isDefined)))
     case Effect.StorePlaying(playing) => quiet(MusicService.writePlaying(playing))

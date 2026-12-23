@@ -90,6 +90,7 @@
   flex: 1;
   font: 400 32px / 1.1 var(--font-hand);
   color: var(--red);
+  word-break: keep-all;
 }
 
 .built-with-close {
@@ -195,5 +196,18 @@
 
   .built-with ul {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* On a very small phone, the language of the site needs the place next to the badge. */
+@media (max-width: 380px) {
+  .made-with {
+    gap: 8px;
+    padding-right: 12px;
+    font-size: 13px;
+  }
+
+  .made-with small {
+    display: none;
   }
 }

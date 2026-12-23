@@ -1,7 +1,8 @@
 package kevinlee.xmas.app
 
+import kevinlee.xmas.i18n.{Greeting, Language, SiteLanguage}
 import kevinlee.xmas.message.GiftBox
-import kevinlee.xmas.model.{Greeting, Route}
+import kevinlee.xmas.model.Route
 import kevinlee.xmas.music.MusicPlayer
 import kevinlee.xmas.room.{RoomLamp, RoomLamps}
 
@@ -16,9 +17,13 @@ enum Msg {
   /** A page view is sent and the Google tag of each ID is ready, or the site has no Google tag. */
   case PageViewSent
 
+  /** The visitor chose the language of the site. */
+  case SiteLanguageChosen(site: SiteLanguage)
+
   // the form and the link
   case FromTyped(text: String)
   case ToTyped(text: String)
+  case MessageLanguageChosen(language: Language)
   case GreetingChosen(greeting: Greeting)
   case WrapGift
   case QrDrawn(url: String, picture: String)

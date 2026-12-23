@@ -2,6 +2,7 @@ package kevinlee.xmas.view
 
 import cats.syntax.all.*
 import kevinlee.xmas.app.{Model, Msg}
+import kevinlee.xmas.i18n.SiteTexts
 import kevinlee.xmas.music.{MusicPlayer, PlayMode, Playlist, VolumeControl}
 import kevinlee.xmas.room.RecordPlayerPanel
 import tyrian.Html
@@ -27,9 +28,19 @@ object PlayerView {
   def view(model: Model): Option[Html[Msg]] =
     model
       .music
-      .map(player => turntable(model.shownPlayer, player, model.volumeControl, model.musicTime, model.musicDuration))
+      .map(player =>
+        turntable(
+          model.site.texts.player,
+          model.shownPlayer,
+          player,
+          model.volumeControl,
+          model.musicTime,
+          model.musicDuration
+        )
+      )
 
   def turntable(
+    texts: SiteTexts.Player,
     panel: RecordPlayerPanel,
     player: MusicPlayer,
     volumeControl: VolumeControl,
@@ -41,20 +52,20 @@ object PlayerView {
       panel.code.some,
       Option.when(player.playing)("playing"),
     ).flatten
-    div(cls := classes.mkString(" "), attribute("role", "region"), attribute("aria-label", Texts.MusicPlayer))(
+    div(cls := classes.mkString(" "), attribute("role", "region"), attribute("aria-label", texts.name))(
       // The button of the collapsed player: a small record.
       button(
         id := Ids.PlayerTab,
         cls := "ct-tab",
         attribute("aria-expanded", "false"),
         attribute("aria-controls", Ids.PlayerBody),
-        attribute("aria-label", Texts.MusicUnfold),
-        attribute("title", Texts.MusicUnfold),
+        attribute("aria-label", texts.unfold),
+        attribute("title", texts.unfold),
         onClick(Msg.OpenPlayer),
       )(),
       div(id := Ids.PlayerBody, cls := "ct-body")(
         div(cls := "ct-deck", attribute("aria-hidden", "true"))(
-          span(cls := "ct-platter")(record),
+          span(cls := "ct-platter")(record(texts)),
           span(cls := "ct-arm")(
             span(cls := "ct-arm-pivot")(),
             span(cls := "ct-arm-tube")(),
@@ -62,23 +73,26 @@ object PlayerView {
           ),
           span(cls := "ct-lamp")(),
         ),
-        sleeve(player, volumeControl, seconds, duration),
-        keys(player, volumeControl),
+        sleeve(texts, player, volumeControl, seconds, duration),
+        keys(texts, player, volumeControl),
       ),
     )
   }
 
-  private val openPlaylist: String = Texts.openPlaylist(Playlist.Title)
+  private def openPlaylist(texts: SiteTexts.Player): String = texts.openPlaylist.fill(Playlist.Title)
 
   /** The attributes of a link that opens the page of the playlist in a new tab. */
-  private val playlistLink: List[tyrian.Attr[Msg]] = (title := openPlaylist) :: NewTabLink.to(Playlist.Link)
+  private def playlistLink(texts: SiteTexts.Player): List[tyrian.Attr[Msg]] =
+    (title := openPlaylist(texts)) :: NewTabLink.to(Playlist.Link)
 
   /** The record on the platter. The deck is hidden from a screen reader, so the link is not in the
     * order of the Tab key: the title and the name of the playlist are links to the same page.
     */
-  private val record: Html[Msg] = a(List(cls := "ct-record link", attribute("tabindex", "-1")) ++ playlistLink)()
+  private def record(texts: SiteTexts.Player): Html[Msg] =
+    a(List(cls := "ct-record link", attribute("tabindex", "-1")) ++ playlistLink(texts))()
 
   private def sleeve(
+    texts: SiteTexts.Player,
     player: MusicPlayer,
     volumeControl: VolumeControl,
     seconds: Double,
@@ -87,7 +101,7 @@ object PlayerView {
     val length  = math.max(1, math.ceil(duration).toInt)
     val percent = math.min(100.0, math.max(0.0, seconds / length.toDouble * 100.0))
     val sound   = volumeControl match {
-      case VolumeControl.BarAndMute => List(soundRow(player))
+      case VolumeControl.BarAndMute => List(soundRow(texts, player))
       case VolumeControl.MuteOnly => Nil
     }
     div(cls := "ct-sleeve")(
@@ -96,11 +110,11 @@ object PlayerView {
         a(
           List(
             cls := "ct-title link",
-            attribute("aria-label", player.track.title + ". " + openPlaylist)
-          ) ++ playlistLink
+            attribute("aria-label", player.track.title + ". " + openPlaylist(texts))
+          ) ++ playlistLink(texts)
         )(text(player.track.title)),
         span(cls := "ct-album")(
-          a(List(cls := "ct-album-name link", attribute("aria-label", openPlaylist)) ++ playlistLink)(
+          a(List(cls := "ct-album-name link", attribute("aria-label", openPlaylist(texts))) ++ playlistLink(texts))(
             text(Playlist.Title)
           ),
           span(cls := "ct-count")(text(player.track.number.toString + " / " + MusicPlayer.TrackCount.toString)),
@@ -113,7 +127,7 @@ object PlayerView {
           attribute("step", "1"),
           value := math.floor(seconds).toInt.toString,
           styles("--progress" -> (percent.toString + "%")),
-          attribute("aria-label", Texts.MusicSeek),
+          attribute("aria-label", texts.seek),
           attribute("aria-valuetext", MusicPlayer.formatTime(seconds)),
           onInput(text => text.toDoubleOption.fold(Msg.NoOp)(Msg.SeekMusic.apply)),
         ),
@@ -128,11 +142,11 @@ object PlayerView {
   /** The line with the mute button, the volume bar and the volume in percent. While there is no sound,
     * the bar keeps the place of the volume that comes back.
     */
-  private def soundRow(player: MusicPlayer): Html[Msg] = {
+  private def soundRow(texts: SiteTexts.Player, player: MusicPlayer): Html[Msg] = {
     val percent = player.volume.toString + "%"
-    val shown   = if (player.isSilent) Texts.MusicMuted else percent
+    val shown   = if (player.isSilent) texts.muted else percent
     div(cls := (if (player.isSilent) "ct-sound silent" else "ct-sound"))(
-      muteKey(player),
+      muteKey(texts, player),
       input(
         cls := "ct-bar",
         attribute("type", "range"),
@@ -141,7 +155,7 @@ object PlayerView {
         attribute("step", "1"),
         value := player.volume.toString,
         styles("--progress" -> percent),
-        attribute("aria-label", Texts.MusicVolume),
+        attribute("aria-label", texts.volume),
         attribute("aria-valuetext", shown),
         onInput(text => MusicPlayer.parseVolume(text).fold(Msg.NoOp)(Msg.SetVolume.apply)),
       ),
@@ -149,35 +163,35 @@ object PlayerView {
     )
   }
 
-  private def muteKey(player: MusicPlayer): Html[Msg] =
-    if (player.isSilent) key("muted", Texts.MusicUnmute, Msg.ToggleMuted)
-    else key("volume", Texts.MusicMute, Msg.ToggleMuted)
+  private def muteKey(texts: SiteTexts.Player, player: MusicPlayer): Html[Msg] =
+    if (player.isSilent) key("muted", texts.unmute, Msg.ToggleMuted)
+    else key("volume", texts.mute, Msg.ToggleMuted)
 
-  private def keys(player: MusicPlayer, volumeControl: VolumeControl): Html[Msg] = {
+  private def keys(texts: SiteTexts.Player, player: MusicPlayer, volumeControl: VolumeControl): Html[Msg] = {
     val (modeIcon, modeName) = player.mode match {
-      case PlayMode.Shuffle => ("shuffle", Texts.MusicShuffle)
-      case PlayMode.InOrder => ("in-order", Texts.MusicInOrder)
+      case PlayMode.Shuffle => ("shuffle", texts.shuffle)
+      case PlayMode.InOrder => ("in-order", texts.inOrder)
     }
     val mute                 = volumeControl match {
       case VolumeControl.BarAndMute => Nil
-      case VolumeControl.MuteOnly => List(muteKey(player))
+      case VolumeControl.MuteOnly => List(muteKey(texts, player))
     }
     val fold                 = button(
       id := Ids.PlayerFold,
       cls := "ct-key ct-fold",
       attribute("aria-expanded", "true"),
       attribute("aria-controls", Ids.PlayerBody),
-      attribute("aria-label", Texts.MusicFold),
-      attribute("title", Texts.MusicFold),
+      attribute("aria-label", texts.fold),
+      attribute("title", texts.fold),
       onClick(Msg.CollapsePlayer),
     )(icon("stow"))
     div(cls := "ct-keys")(
       List(
-        key("prev", Texts.MusicPrevious, Msg.MusicPrevious),
-        if (player.playing) key("pause", Texts.MusicPause, Msg.ToggleMusic)
-        else key("play", Texts.MusicPlay, Msg.ToggleMusic),
-        key("next", Texts.MusicNext, Msg.MusicNext),
-        key(modeIcon, Texts.MusicMode + ": " + modeName, Msg.ToggleMusicMode),
+        key("prev", texts.previous, Msg.MusicPrevious),
+        if (player.playing) key("pause", texts.pause, Msg.ToggleMusic)
+        else key("play", texts.play, Msg.ToggleMusic),
+        key("next", texts.next, Msg.MusicNext),
+        key(modeIcon, texts.mode + ": " + modeName, Msg.ToggleMusicMode),
       ) ++ mute :+ fold
     )
   }

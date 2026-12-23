@@ -5,6 +5,7 @@ import cats.derived.*
 import cats.syntax.all.*
 import io.circe.parser.decode
 import io.circe.syntax.*
+import kevinlee.xmas.i18n.{Greeting, Language, Languages}
 
 import java.nio.ByteBuffer
 import java.nio.charset.{CodingErrorAction, StandardCharsets}
@@ -29,17 +30,25 @@ enum Route derives Eq, Show {
   * link that [[Route.render]] ever made.
   *
   * The code is Base64 (the kind for addresses) of a JSON list in UTF-8: `[from]` when there is no
-  * receiver, `[from, to]`, or `[from, to, greeting]` when the greeting is not the default one.
+  * receiver, `[from, to]`, or `[from, to, greeting]` when the greeting is not the default one. These links are in
+  * English. In any other language, it is `[from, to, greeting, language]`, and `to` and `greeting` are empty when there
+  * is no receiver.
   */
 object Route {
 
   private val GiftPrefix: String = "#/m/"
 
+  /** The language of a link that has no language. */
+  private val English: Language = Languages.English.language
+
   private def encoded(card: GiftCard): String = {
-    val receiver = card.to.toList.flatMap { to =>
-      to.name.value :: Option.when(to.greeting =!= Greeting.Default)(to.greeting.code).toList
-    }
-    val json     = (card.from.value :: receiver).asJson.noSpaces
+    val parts =
+      if (card.language === English)
+        card.to.toList.flatMap { to =>
+          to.name.value :: Option.when(to.greeting =!= English.defaultGreeting)(to.greeting.id).toList
+        }
+      else card.to.fold(List("", ""))(to => List(to.name.value, to.greeting.id)) :+ card.language.code
+    val json  = (card.from.value :: parts).asJson.noSpaces
     Base64.getUrlEncoder.withoutPadding.encodeToString(json.getBytes(StandardCharsets.UTF_8))
   }
 
@@ -63,16 +72,23 @@ object Route {
       json  <- strictUtf8(bytes)
       parts <- decode[List[String]](json).toOption
       card  <- parts match {
-                 case List(from) => PersonName.fromInput(from).map(GiftCard(_, none[Receiver]))
-                 case List(from, to) => cardOf(from, receiver(to, Greeting.Default))
-                 case List(from, to, greeting) => cardOf(from, Greeting.parse(greeting).flatMap(receiver(to, _)))
+                 case List(from) => PersonName.fromInput(from).map(GiftCard(_, none[Receiver], English))
+                 case List(from, to) => cardOf(from, receiver(to, English.defaultGreeting), English)
+                 case List(from, to, greeting) => cardIn(English, from, to, greeting)
+                 case List(from, "", "", language) =>
+                   (PersonName.fromInput(from), Language.parse(language)).mapN(GiftCard(_, none[Receiver], _))
+                 case List(from, to, greeting, language) =>
+                   Language.parse(language).flatMap(cardIn(_, from, to, greeting))
                  case _ => none[GiftCard]
                }
     } yield card
 
   /** The card for a link that has a receiver. When nobody can read the receiver, the link is broken. */
-  private def cardOf(from: String, to: Option[Receiver]): Option[GiftCard] =
-    (PersonName.fromInput(from), to).mapN((sender, receiver) => GiftCard(sender, receiver.some))
+  private def cardOf(from: String, to: Option[Receiver], language: Language): Option[GiftCard] =
+    (PersonName.fromInput(from), to).mapN((sender, receiver) => GiftCard(sender, receiver.some, language))
+
+  private def cardIn(language: Language, from: String, to: String, greeting: String): Option[GiftCard] =
+    cardOf(from, language.greeting(greeting).flatMap(receiver(to, _)), language)
 
   def render(route: Route): String = route match {
     case Route.Home | Route.BrokenGift => "#/"
