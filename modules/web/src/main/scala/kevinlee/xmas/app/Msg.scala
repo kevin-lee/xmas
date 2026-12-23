@@ -36,6 +36,13 @@ enum Msg {
   case EnterRoom
   case ArrowPressed(steps: Int)
 
+  // the pop-up with the libraries of the site
+  case OpenBuiltWith
+  case CloseBuiltWith
+
+  /** The browser closed the pop-up, after [[CloseBuiltWith]] or after the Escape key. */
+  case BuiltWithClosed
+
   // the lamps and the music
   case LampsLoaded(lamps: RoomLamps)
   case LampPressed(lamp: RoomLamp)

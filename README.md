@@ -8,6 +8,8 @@ A site to send a Christmas message in a gift box: https://xmas.kevinly.dev
 4. The link opens a living room at Christmas night. A click on the gift box with the name of the receiver opens it. The letters come out, float in the air and make the message. Another click puts the message back.
 5. `Send your own message` on the gift page opens the form, so that the receiver can send a message too.
 
+The `Built with Scala` badge on the form and on the page with the link, and the Scala logo on the gift page, open a pop-up with the languages, the libraries, the tools and the fonts that build the site. The list is in `BuiltWith.scala`. When the project gets a new library, add it there.
+
 The music starts when the link opens. When the browser blocks sound, a welcome screen with an `Enter` button shows first, and the click on it starts the music.
 
 There is no backend. The names are in the part of the link after `#`, which the browser does not send to the server. Anyone who has the link can read the names. The site can use Google Analytics, and the site never gives it the names (see [Google Analytics](#google-analytics)).

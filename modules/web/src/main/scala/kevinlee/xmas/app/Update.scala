@@ -63,7 +63,8 @@ object Update {
       case Route.Home => model.preview.map(_.copy(copy = LinkCopy.Ready)).orElse(linkOn(model.page))
       case Route.Gift(_) | Route.BrokenGift => none[SharedLink]
     }
-    val updated = model.copy(page = link.fold(Model.pageOf(route))(Page.Share.apply))
+    // The Back button of the browser can change the page while the pop-up is open.
+    val updated = model.copy(page = link.fold(Model.pageOf(route))(Page.Share.apply), builtWithOpen = false)
     val back    = link.toList.flatMap { shared =>
       Effect.Focus(Ids.ShareTitle) :: Option.when(shared.qr.isEmpty)(Effect.DrawQr(shared.url)).toList
     }
@@ -195,7 +196,15 @@ object Update {
     case Msg.SendYourOwn => (model.copy(form = GiftForm.Empty), List(Effect.Go(Route.Home)))
     case Msg.BackToLink => (model, List(Effect.Go(Route.Home)))
     case Msg.EnterRoom => (model.copy(welcome = Welcome.Done), List(Effect.Focus(Ids.GiftButton)))
-    case Msg.ArrowPressed(steps) => (model, List(Effect.TurnCamera(steps)))
+    // The arrow keys scroll the pop-up while it is open.
+    case Msg.ArrowPressed(steps) => (model, if (model.builtWithOpen) Nil else List(Effect.TurnCamera(steps)))
+
+    case Msg.OpenBuiltWith => (model.copy(builtWithOpen = true), List(Effect.ShowDialog(Ids.BuiltWithDialog)))
+    case Msg.CloseBuiltWith => (model, List(Effect.HideDialog(Ids.BuiltWithDialog)))
+    // Only now the page can get the focus: while the dialog shows, the browser refuses it.
+    case Msg.BuiltWithClosed =>
+      if (model.builtWithOpen) (model.copy(builtWithOpen = false), List(Effect.Focus(Ids.BuiltWithButton)))
+      else only(model)
 
     case Msg.LampsLoaded(lamps) => (model.copy(lamps = lamps), List(Effect.RestoreLamps(lamps)))
 

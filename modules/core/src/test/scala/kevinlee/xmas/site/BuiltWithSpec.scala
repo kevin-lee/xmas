@@ -1,0 +1,46 @@
+package kevinlee.xmas.site
+
+import hedgehog.*
+import hedgehog.runner.*
+
+object BuiltWithSpec extends Properties {
+
+  override def tests: List[Test] = List(
+    example("Scala 3 and Scala.js are the first items", scalaFirst),
+    example("each item has its own name and its own https link, and a text", items),
+    example("each item is in 1 group, and no group is empty", groups),
+    example("the host of a link has no scheme, no www and no slash at the end", hosts),
+  )
+
+  def scalaFirst: Result =
+    BuiltWith.all.take(2).map(item => (item.name, item.group)) ====
+      List(("Scala 3", StackGroup.Language), ("Scala.js", StackGroup.Language))
+
+  def items: Result = Result.all(
+    List(
+      BuiltWith.all.map(_.name).distinct ==== BuiltWith.all.map(_.name),
+      BuiltWith.all.map(_.link).distinct ==== BuiltWith.all.map(_.link),
+      BuiltWith.all.filterNot(_.link.startsWith("https://")) ==== Nil,
+      BuiltWith.all.filter(_.about.trim.isEmpty) ==== Nil,
+    )
+  )
+
+  def groups: Result = Result.all(
+    List(
+      BuiltWith.byGroup.map(_._1) ==== StackGroup.all,
+      BuiltWith.byGroup.filter(_._2.isEmpty) ==== Nil,
+      BuiltWith.byGroup.flatMap(_._2).map(_.name).sorted ==== BuiltWith.all.map(_.name).sorted,
+      StackGroup.all.map(_.code).distinct.length ==== StackGroup.all.length,
+    )
+  )
+
+  def hosts: Result = {
+    def host(link: String): String = StackItem("", StackGroup.Language, link, "").host
+    Result.all(
+      List(
+        host("https://www.scala-lang.org") ==== "scala-lang.org",
+        host("https://typelevel.org/cats/") ==== "typelevel.org/cats",
+      )
+    )
+  }
+}

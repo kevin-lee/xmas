@@ -19,6 +19,11 @@ object Ids {
   /** The button that opens and closes the gift. */
   val GiftButton: String = "gift-button"
 
+  /** The button with the Scala logo, the pop-up that it opens, and the title of the pop-up. */
+  val BuiltWithButton: String = "built-with-button"
+  val BuiltWithDialog: String = "built-with"
+  val BuiltWithTitle: String  = "built-with-title"
+
   /** The music player: the record button that opens it, the key that collapses it, and its body. */
   val PlayerTab: String  = "player-tab"
   val PlayerFold: String = "player-fold"

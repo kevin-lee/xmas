@@ -20,6 +20,10 @@ enum Effect derives Eq, Show {
   case SetTitle(title: String)
   case Focus(id: String)
 
+  /** Shows a `<dialog>` in front of the page. The page behind it then gets no click and no focus. */
+  case ShowDialog(id: String)
+  case HideDialog(id: String)
+
   /** Sends a page view to Google Analytics. A [[TrackedPage]] has no names, so Google does not get them. */
   case TrackPageView(base: String, page: TrackedPage)
 
