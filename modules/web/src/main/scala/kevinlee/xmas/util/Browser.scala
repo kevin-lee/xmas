@@ -3,7 +3,7 @@ package kevinlee.xmas.util
 import cats.data.NonEmptyList
 import cats.effect.IO
 import cats.syntax.all.*
-import kevinlee.xmas.app.{Capabilities, LinkCopy}
+import kevinlee.xmas.app.Capabilities
 import kevinlee.xmas.site.{Site, TrackedPage}
 import org.scalajs.dom
 
@@ -100,19 +100,6 @@ object Browser {
         case _ => IO.unit
       }
       .handleError(_ => ())
-
-  /** Copies a text. When the browser refuses, this selects the text of the input `inputId`, so that
-    * the visitor can copy it by hand.
-    */
-  def copy(text: String, inputId: String): IO[LinkCopy] =
-    IO.fromPromise(IO(dom.window.navigator.clipboard.writeText(text)))
-      .as(LinkCopy.Copied)
-      .handleErrorWith(_ =>
-        awaitElement(inputId).flatMap {
-          case input: dom.HTMLInputElement => IO(input.select()).as(LinkCopy.Selected)
-          case _ => IO.pure(LinkCopy.Selected)
-        }
-      )
 
   /** Opens the share sheet of the device. A visitor who closes it changed their mind, so an error is not a problem. */
   def share(title: String, url: String): IO[Unit] =

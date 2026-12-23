@@ -35,7 +35,6 @@ enum Effect derives Eq, Show {
   // the link
   case DrawQr(url: String)
   case SaveQr(url: String)
-  case CopyLink(url: String)
   case ResetCopy
   case ShareLink(card: GiftCard, url: String)
 

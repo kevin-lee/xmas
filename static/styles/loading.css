@@ -1,4 +1,5 @@
-/* The loading screen: a Christmas tree whose lights twinkle, a star and falling snow.
+/* The loading screen: a Christmas tree whose lights twinkle, a star and falling snow. The welcome screen has the same
+ * tree and snow.
  *
  * `index.html` has its HTML, so it shows before the app starts. The browser blocks the page while it builds the 3D
  * room, and then it continues only animations of `transform` and `opacity` on HTML elements. So the animations here

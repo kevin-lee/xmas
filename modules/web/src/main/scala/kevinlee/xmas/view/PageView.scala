@@ -4,6 +4,8 @@ import cats.syntax.all.*
 import kevinlee.xmas.app.*
 import kevinlee.xmas.message.{GiftBox, MessageLine}
 import kevinlee.xmas.model.{GiftCard, Greeting}
+import kevinlee.xmas.site.Site
+import kevinlee.xmas.util.LinkCopier
 import org.scalajs.dom
 import tyrian.{Elem, Html}
 import tyrian.Html.*
@@ -135,7 +137,8 @@ object PageView {
           attribute("aria-label", "Link to share"),
           value := link.url,
         ),
-        button(attribute("type", "button"), onClick(Msg.CopyLink))(
+        // `LinkCopier` copies the link during the click.
+        button(attribute("type", "button"), attribute(LinkCopier.InputId, Ids.ShareUrl))(
           text(link.copy match {
             case LinkCopy.Ready => "Copy"
             case LinkCopy.Copied => "Copied"
@@ -156,8 +159,14 @@ object PageView {
   /** The first click of the visitor, anywhere on this screen, starts the music and shows the room. */
   private def welcome(card: GiftCard): Html[Msg] =
     div(cls := "welcome", onClick(Msg.EnterRoom))(
-      h1(text(Texts.christmasMessageFor(card))),
-      button(attribute("type", "button"))(text("Enter")),
+      List.fill(Site.SnowLayers)(div(cls := "wait-snow")()) ++ List(
+        // The same tree as on the loading screen, see `loading.css`.
+        div(cls := "wait-tree", attribute("aria-hidden", "true"))(
+          span(cls := "wait-star")() :: List.fill(Site.TreeLights)(span(cls := "wait-light")())
+        ),
+        h1(text(Texts.christmasMessageFor(card))),
+        button(attribute("type", "button"))(text("Enter")),
+      )
     )
 
   private def gift(model: Model, card: GiftCard, box: GiftBox, settled: Boolean, flat: Boolean): Html[Msg] = {
