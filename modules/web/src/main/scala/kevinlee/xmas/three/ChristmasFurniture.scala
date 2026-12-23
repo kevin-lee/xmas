@@ -55,7 +55,7 @@ private[three] object ChristmasFurniture {
       shades.foreach {
         case (lamp, material) =>
           val pointed = kit.pointed.contains(ChristmasPick.Lamp(lamp))
-          val glow    = ChristmasGlow.Lamp.at(ButtonGlow.pulse(seconds, ChristmasGlow.LampSpeed, kit.still), pointed)
+          val glow    = ChristmasGlow.Lamp.at(ButtonGlow.pulse(seconds, ChristmasGlow.LampSpeed), pointed)
           val level   = kit.lampLevels.of(lamp)
           material.emissiveIntensity = LampShade.emissive(look.lamp, level, glow)
           // A shade that is off is also a little darker, so that it does not look lit by the other lights.

@@ -8,8 +8,11 @@ import kevinlee.xmas.model.Graphemes
 /** The space for a message. `maxFont` is the largest size of a letter with the scale 1. */
 final case class MessageArea(width: Double, height: Double, maxFont: Double) derives Eq, Show
 
-/** One letter of a laid out message: its middle, from the middle of the area, and its size. */
-final case class PlacedLetter(letter: String, x: Double, y: Double, size: Double) derives Eq, Show
+/** One letter of a laid out message: its middle, from the middle of the area, and its size. `near` is how much nearer
+  * to the visitor it is than the first letter. The pictures of 2 letters can overlap, and at the same distance the one
+  * in front would change from frame to frame, so each letter is in front of the letter before it.
+  */
+final case class PlacedLetter(letter: String, x: Double, y: Double, size: Double, near: Double) derives Eq, Show
 
 /** The letters in the order of reading, and the size of the text as a whole. */
 final case class MessageLayout(letters: List[PlacedLetter], font: Double, width: Double, height: Double)
@@ -20,6 +23,11 @@ object MessageLayout {
 
   /** The height of a row, for letters of the size 1. */
   private val Lead: Double = 1.12
+
+  /** A letter is this much nearer than the letter before it, in the unit of the area. The graphics card can tell this
+    * difference, and the visitor cannot see it.
+    */
+  private val NearStep: Double = 0.0002
 
   /** The widths of a row that the layout tries, as parts of the longest line. */
   private val Tries: List[Double] = List(1.0, 0.85, 0.7, 0.6, 0.5, 0.42, 0.35, 0.28, 0.22, 0.17, 0.13)
@@ -105,7 +113,13 @@ object MessageLayout {
     val ends  = texts.scanLeft("")(_ + _).map(measure)
     texts.zip(ends.zip(ends.drop(1))).collect {
       case (letter, (from, to)) if letter.trim.nonEmpty =>
-        PlacedLetter(letter, (start + (from + to) / 2.0 * row.scale) * font, middle * font, row.scale * font)
+        PlacedLetter(
+          letter,
+          (start + (from + to) / 2.0 * row.scale) * font,
+          middle * font,
+          row.scale * font,
+          near = 0.0
+        )
     }
   }
 
@@ -125,6 +139,7 @@ object MessageLayout {
         val middle = top - row.gap - half
         (middle - half, placed ++ place(row, middle, best.width, best.font, measure))
     }
-    MessageLayout(letters.toList, best.font, best.width * best.font, best.height * best.font)
+    val stacked = letters.zipWithIndex.map { case (letter, index) => letter.copy(near = index.toDouble * NearStep) }
+    MessageLayout(stacked.toList, best.font, best.width * best.font, best.height * best.font)
   }
 }

@@ -1,11 +1,11 @@
 package kevinlee.xmas.three
 
-import cats.effect.IO
+import cats.effect.{Deferred, IO}
 import cats.effect.std.{Dispatcher, Queue}
 import cats.syntax.all.*
 import fs2.Stream
 import kevinlee.xmas.message.GiftBox
-import kevinlee.xmas.model.{GiftCard, Motion, PersonName, Vec3}
+import kevinlee.xmas.model.{GiftCard, PersonName, Vec3}
 import kevinlee.xmas.room.*
 import kevinlee.xmas.three.Gl.Obj
 import org.scalajs.dom
@@ -26,9 +26,9 @@ import typings.three.srcRenderersWebGLRendererMod.WebGLRendererParameters
   */
 final class ChristmasScene private (
   container: dom.Element,
-  initialMotion: Motion,
   quality: ChristmasQuality,
   queue: Queue[IO, ChristmasEvent],
+  drawn: Deferred[IO, Unit],
   dispatcher: Dispatcher[IO],
   releaseDispatcher: IO[Unit],
 ) {
@@ -132,11 +132,10 @@ final class ChristmasScene private (
 
   // Mutable interop state, confined to this three.js boundary.
   // scalafix:off DisableSyntax.var
-  private var motion: Motion                          = initialMotion
   private var orbit: TreeOrbit                        = ChristmasCamera.Home
   private var goal: TreeOrbit                         = ChristmasCamera.Home
   private var seconds: Double                         = 0.0
-  private var moving: Double                          = 0.0
+  private var framesDrawn: Int                        = 0
   private var lastFrameMs: Double                     = 0.0
   private var lastTouchSec: Double                    = -10.0
   private var hovered: Option[ChristmasPick]          = none[ChristmasPick]
@@ -160,8 +159,6 @@ final class ChristmasScene private (
 
   private def cssWidth: Double  = math.max(2.0, container.clientWidth.toDouble)
   private def cssHeight: Double = math.max(2.0, container.clientHeight.toDouble)
-
-  private def reduced: Boolean = motion.isReduced
 
   private def applySize(): Unit = {
     val ratio = math.min(dom.window.devicePixelRatio, quality.pixelRatio)
@@ -209,11 +206,11 @@ final class ChristmasScene private (
     }
   }
 
-  /** Moves the levels of the lamps toward their switches. With reduced motion they are there at once. */
+  /** Moves the levels of the lamps toward their switches. */
   private def stepLamps(dt: Double): Unit = {
     val target = LampLevels.of(lamps)
     if (lampLevels =!= target) {
-      lampLevels = lampLevels.stepped(lamps, dt, motion)
+      lampLevels = lampLevels.stepped(lamps, dt)
       applyLamps()
       // A lamp that reached its new state changes the shadows and the reflections of the room.
       if (lampLevels === target) pipeline.lampsChanged() else ()
@@ -337,11 +334,11 @@ final class ChristmasScene private (
 
   /** Puts the camera in its place for this frame. */
   private def stepCamera(dt: Double): Unit = {
-    goal = ChristmasCamera.drifted(goal, ChristmasCamera.drift(seconds - lastTouchSec, box, motion), dt)
-    orbit = if (reduced) goal else ChristmasCamera.followed(orbit, goal, dt)
+    goal = ChristmasCamera.drifted(goal, ChristmasCamera.drift(seconds - lastTouchSec, box), dt)
+    orbit = ChristmasCamera.followed(orbit, goal, dt)
     val view = ChristmasCamera.view(orbit)
-    // The camera moves a little, as in a hand. With reduced motion it does not.
-    val sway = ChristmasSway.at(moving, motion)
+    // The camera moves a little, as in a hand.
+    val sway = ChristmasSway.at(seconds)
     Gl.place(eye, view.position)
     camera.lookAt(view.target.x, view.target.y, view.target.z)
     val _    = camera.position.set(view.position.x + sway.x, view.position.y + sway.y, view.position.z)
@@ -360,6 +357,15 @@ final class ChristmasScene private (
     } else ()
   }
 
+  /** Tells `drawn` when the room is on the page. The first frame is slow, because the browser prepares the drawing of
+    * each part then, so the room is there only after some frames.
+    */
+  private def tellDrawn(): Unit =
+    if (framesDrawn < ChristmasScene.FirstFrames) {
+      framesDrawn += 1
+      if (framesDrawn === ChristmasScene.FirstFrames) dispatcher.unsafeRunAndForget(drawn.complete(()).void) else ()
+    } else ()
+
   // --- the loop ----------------------------------------------------------------------------------
 
   private val frame: js.Function1[Double, Unit] = timeMs =>
@@ -369,23 +375,21 @@ final class ChristmasScene private (
         val dt = if (lastFrameMs === 0.0) 0.0 else math.min(0.05, (timeMs - lastFrameMs) / 1000.0)
         lastFrameMs = timeMs
         seconds = seconds + dt
-        // With reduced motion the lights, the fire, the snow and the pendulum do not move.
-        moving = if (reduced) moving else moving + dt
 
         stepCamera(dt)
         stepLamps(dt)
         kit.pointed = hovered
         kit.cameraYaw = orbit.yaw
-        kit.still = reduced
 
-        val flicker = 0.8 + 0.2 * math.sin(moving * 11.3) * math.sin(moving * 7.1) + 0.1 * math.sin(moving * 23.7)
+        val flicker = 0.8 + 0.2 * math.sin(seconds * 11.3) * math.sin(seconds * 7.1) + 0.1 * math.sin(seconds * 23.7)
         // The fire light flickers in its strength only. Its place is fixed, because its shadow map is
         // drawn only when something changes.
         fire.intensity = ChristmasScene.FireLight * look.fire * flicker
 
-        kit.runFrame(moving, dt, look)
-        pipeline.render(moving, dt)
+        kit.runFrame(seconds, dt, look)
+        pipeline.render(seconds, dt)
         tellSettled()
+        tellDrawn()
       } else ()
     } else ()
 
@@ -476,10 +480,6 @@ final class ChristmasScene private (
     touched()
   }
 
-  def setMotion(next: Motion): IO[Unit] = IO {
-    motion = next
-  }
-
   /** True while the music plays: the record on the turntable turns. */
   def setMusic(playing: Boolean): IO[Unit] = IO {
     kit.music = playing
@@ -524,6 +524,12 @@ object ChristmasScene {
   private val TreeTopLight: Double = 0.9
   private val FireLight: Double    = 5.0
 
+  /** The room is ready after this many frames. */
+  private val FirstFrames: Int = 3
+
+  /** The browser draws no frame while its tab is in the background, so the wait for the first frames has a limit. */
+  private val FirstFramesLimit: FiniteDuration = 20.seconds
+
   /** A click on the gift box counts only this many seconds after the last one. */
   private val PressPause: Double = 0.45
 
@@ -564,28 +570,30 @@ object ChristmasScene {
       .timeoutTo(2.seconds, IO.unit)
       .handleError(_ => ())
 
+  /** Makes the room. It ends when the room is on the page. */
   def create(
     container: dom.Element,
-    motion: Motion,
     quality: ChristmasQuality,
   ): IO[ChristmasScene] =
     for {
       _         <- awaitFonts("")
       allocated <- Dispatcher.sequential[IO].allocated
       queue     <- Queue.unbounded[IO, ChristmasEvent]
+      drawn     <- Deferred[IO, Unit]
       scene     <- IO {
                      val (dispatcher, release) = allocated
                      val result                =
                        new ChristmasScene(
                          container,
-                         motion,
                          quality,
                          queue,
+                         drawn,
                          dispatcher,
                          release,
                        )
                      result.initialise()
                      result
                    }
+      _         <- drawn.get.timeoutTo(FirstFramesLimit, IO.unit)
     } yield scene
 }

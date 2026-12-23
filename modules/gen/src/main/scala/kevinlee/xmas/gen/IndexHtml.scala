@@ -19,8 +19,13 @@ object IndexHtml {
   val SocialTitle: String       = "A Christmas gift is waiting under the tree"
   val SocialDescription: String = "Open the gift box in the Christmas living room to read the message."
 
-  /** What shows until the web app starts. */
-  val Loading: String = "Lighting the tree…"
+  /** What the loading screen says. */
+  val LoadingTitle: String = "Please wait"
+  val LoadingNote: String  = "The Christmas room is loading…"
+
+  /** The parts of the picture of the loading screen. `loading.css` has a place for each. */
+  private val SnowLayers: Int = 3
+  private val TreeLights: Int = 12
 
   private def escaped(value: String): Elem[Nothing] = text(HtmlText.escape(value))
 
@@ -37,6 +42,18 @@ object IndexHtml {
     List(
       script(attribute("async", ""), src := HtmlText.escape(analytics.loaderSrc))(),
       raw("script")(analytics.configScript),
+    )
+
+  /** The loading screen: a tree with lights, in falling snow. It shows until the application hides it. */
+  private def loading: Html[Nothing] =
+    div(id := Site.LoadingId, cls := "wait", attribute("role", "status"))(
+      List.fill(SnowLayers)(div(cls := "wait-snow")()) ++ List(
+        div(cls := "wait-tree", attribute("aria-hidden", "true"))(
+          span(cls := "wait-star")() :: List.fill(TreeLights)(span(cls := "wait-light")())
+        ),
+        p(cls := "wait-title")(escaped(LoadingTitle)),
+        p(cls := "wait-note")(escaped(LoadingNote)),
+      )
     )
 
   private def page(analytics: Option[Analytics]): Html[Nothing] =
@@ -58,7 +75,8 @@ object IndexHtml {
         )
       ),
       body(
-        div(id := "app")(div(cls := "wait", attribute("role", "status"))(escaped(Loading))),
+        div(id := "app")(),
+        loading,
         script(tpe := "module", src := "/main.js")(),
       ),
     )

@@ -15,6 +15,7 @@ object MessageLayoutSpec extends Properties {
     example("a word stays whole when the letters can still have a readable size", wholeWords),
     example("a word that is far too long breaks", breaksLongWord),
     property("a narrow area wraps the lines, so the letters are larger than without a wrap", wraps),
+    property("each letter is nearer to the visitor than the letter before it, and all are almost in 1 plane", stacks),
     example("a message with no lines has no letters", noLines),
   )
 
@@ -79,6 +80,19 @@ object MessageLayoutSpec extends Properties {
       wide  = lines.map(line => measure(line.text) * line.scale).maxOption.getOrElse(1.0)
       out   = MessageLayout.of(lines, measure, MessageArea(1.1, 1.8, 0.23))
     } yield Result.assert(out.font >= math.min(0.23, math.min(1.1 / wide, 1.8 / 7.8)) * 0.99).log(out.font.toString)
+
+  def stacks: Property =
+    for {
+      card <- XmasGens.genCard.forAll
+      area <- genArea.forAll
+    } yield {
+      val places = MessageLayout.of(MessageLine.of(card), measure, area).letters.map(_.near)
+      Result.all(
+        // The depth picture of the room can tell 0.1 mm at the place of the message.
+        places.zip(places.drop(1)).map { case (one, next) => Result.assert(next - one >= 1e-4).log(s"$one, $next") } ++
+          List(Result.assert(places.forall(near => near >= 0.0 && near <= 0.1)).log("almost in 1 plane"))
+      )
+    }
 
   def noLines: Result = MessageLayout.of(Nil, measure, MessageArea(1.0, 1.0, 0.2)).letters ==== Nil
 }

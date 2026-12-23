@@ -3,7 +3,7 @@ package kevinlee.xmas.room
 import cats.{Eq, Show}
 import cats.derived.*
 import kevinlee.xmas.message.GiftBox
-import kevinlee.xmas.model.{Motion, Vec3}
+import kevinlee.xmas.model.Vec3
 
 /** The camera of the Christmas Living Room: it goes round the tree and always looks at the trunk.
   * `yaw` is the bearing of the camera round the tree in radians, with no limit. `pitch` is the
@@ -107,10 +107,10 @@ object ChristmasCamera {
   }
 
   /** How much the camera turns by itself, from 0 to 1, when the visitor last touched the view
-    * `idleSec` seconds ago. While the gift box is open and with reduced motion, the camera does not turn.
+    * `idleSec` seconds ago. While the gift box is open, the camera does not turn.
     */
-  def drift(idleSec: Double, box: GiftBox, motion: Motion): Double =
-    if (motion.isReduced || box.isOpen) 0.0 else clamp((idleSec - DriftStartsSec) / DriftRiseSec, 0.0, 1.0)
+  def drift(idleSec: Double, box: GiftBox): Double =
+    if (box.isOpen) 0.0 else clamp((idleSec - DriftStartsSec) / DriftRiseSec, 0.0, 1.0)
 
   /** The goal after `seconds` of the slow turn, with `drift` from 0 to 1. */
   def drifted(goal: TreeOrbit, drift: Double, seconds: Double): TreeOrbit =

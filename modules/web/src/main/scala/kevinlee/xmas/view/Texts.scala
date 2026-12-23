@@ -26,8 +26,8 @@ object Texts {
   /** The title of the browser tab of a gift, with the name of the receiver. */
   def xmasMessageFor(card: GiftCard): String = "A Xmas message for " + receiverOf(card)
 
-  /** The heading of the gift page. */
-  def giftFor(card: GiftCard): String = "A gift for " + receiverOf(card)
+  /** The heading of the welcome screen, and of the gift page with no room. */
+  def christmasMessageFor(card: GiftCard): String = "A Christmas message for " + receiverOf(card)
 
   /** The title of the link in the share sheet of the device. */
   def christmasGiftFor(card: GiftCard): String = "A Christmas gift for " + receiverOf(card)

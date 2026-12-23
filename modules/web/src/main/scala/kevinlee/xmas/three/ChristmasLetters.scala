@@ -175,9 +175,9 @@ final private[three] class ChristmasLetters(kit: ChristmasKit, source: Vec3) {
           val cloud =
             middle + (toRight * (at.x * wide * 0.42)) + (toUp * (at.y * tall * 0.32)) - (ahead * (at.near * 0.35))
           val bob   = 0.004 * math.sin(seconds * 1.4 + index.toDouble * 0.5)
-          val home  = middle + (toRight * letter.place.x) + (toUp * (letter.place.y + bob))
-          val out   = stage.out
-          val rest  = 1.0 - out
+          val home = middle + (toRight * letter.place.x) + (toUp * (letter.place.y + bob)) - (ahead * letter.place.near)
+          val out  = stage.out
+          val rest = 1.0 - out
           val curve = (source * (rest * rest)) + (above * (2.0 * out * rest)) + (cloud * (out * out))
           val free  = 1.0 - stage.settle
           Gl.place(letter.mesh, curve.lerp(home, stage.settle))

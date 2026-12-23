@@ -15,14 +15,12 @@ object ButtonGlowSpec extends Properties {
     example("Play, Eject and the paused Play/Pause pulse, and Pause does not", whichButtonsPulse),
     example("the limit of each plate is below the brightness where the bloom starts", limitsBelowBloom),
     property("the pulse is from 0 to 1", pulseInRange),
-    property("with reduced motion the pulse stays in the middle", reducedPulse),
     property("a blink goes from no light to the light of the high point", blinkRange),
     property("a blink does not blink under the pointer, and gives the light of the high point", blinkPointed),
     property("a higher place in the pulse never makes a blink weaker", blinkGrows),
     example("the pulse starts in the middle and comes back after a full turn", pulsePeriod),
     example("the glow of the desk lamp pulses and stays faint, so the shade is not a second bulb", lampIsFaint),
     property("a blink cycle gives a level from 0 to 1, and comes back after 1 blink", cycleLevelInRange),
-    property("with reduced motion a blink cycle gives half of the light", cycleReduced),
     example("a blink cycle is off, rises, is full and fades, in this order", cycleParts),
     property("the soft change never goes down, from 0 to 1", softGrows),
     property("the soft change is even on the screen", softIsEvenOnScreen),
@@ -42,8 +40,8 @@ object ButtonGlowSpec extends Properties {
       cycle <- genCycle.log("cycle")
       time  <- Gen.double(Range.linearFrac(-100.0, 3600.0)).log("time")
     } yield {
-      val level = cycle.level(time, reduced = false)
-      val next  = cycle.level(time + cycle.seconds, reduced = false)
+      val level = cycle.level(time)
+      val next  = cycle.level(time + cycle.seconds)
       Result.all(
         List(
           Result.assert(level >= 0.0 && level <= 1.0).log("level: " + level.toString),
@@ -52,15 +50,9 @@ object ButtonGlowSpec extends Properties {
       )
     }
 
-  def cycleReduced: Property =
-    for {
-      cycle <- genCycle.log("cycle")
-      time  <- Gen.double(Range.linearFrac(0.0, 3600.0)).log("time")
-    } yield cycle.level(time, reduced = true) ==== 0.5
-
   def cycleParts: Result = {
     val cycle                    = BlinkCycle(off = 1.0, rise = 2.0, full = 3.0, fade = 4.0)
-    def at(time: Double): Double = cycle.level(time, reduced = false)
+    def at(time: Double): Double = cycle.level(time)
     Result.all(
       List(
         at(0.0) ==== 0.0,
@@ -240,27 +232,20 @@ object ButtonGlowSpec extends Properties {
     for {
       seconds <- Gen.double(Range.linearFrac(0.0, 3600.0)).log("seconds")
       speed   <- Gen.double(Range.linearFrac(0.1, 10.0)).log("speed")
-      reduced <- Gen.boolean.log("reduced")
     } yield {
-      val pulse = ButtonGlow.pulse(seconds, speed, reduced)
+      val pulse = ButtonGlow.pulse(seconds, speed)
       Result.assert(pulse >= 0.0 && pulse <= 1.0).log(pulse.toString)
     }
-
-  def reducedPulse: Property =
-    for {
-      seconds <- Gen.double(Range.linearFrac(0.0, 3600.0)).log("seconds")
-      speed   <- Gen.double(Range.linearFrac(0.1, 10.0)).log("speed")
-    } yield ButtonGlow.pulse(seconds, speed, reduced = true) ==== 0.5
 
   def pulsePeriod: Result = {
     val speed = 4.2
     val turn  = 2.0 * math.Pi / speed
     Result.all(
       List(
-        ButtonGlow.pulse(0.0, speed, reduced = false) ==== 0.5,
-        Result.assert(math.abs(ButtonGlow.pulse(turn / 4.0, speed, reduced = false) - 1.0) < 1e-9).log("high point"),
-        Result.assert(math.abs(ButtonGlow.pulse(turn * 0.75, speed, reduced = false)) < 1e-9).log("low point"),
-        Result.assert(math.abs(ButtonGlow.pulse(turn, speed, reduced = false) - 0.5) < 1e-9).log("full turn"),
+        ButtonGlow.pulse(0.0, speed) ==== 0.5,
+        Result.assert(math.abs(ButtonGlow.pulse(turn / 4.0, speed) - 1.0) < 1e-9).log("high point"),
+        Result.assert(math.abs(ButtonGlow.pulse(turn * 0.75, speed)) < 1e-9).log("low point"),
+        Result.assert(math.abs(ButtonGlow.pulse(turn, speed) - 0.5) < 1e-9).log("full turn"),
       )
     )
   }

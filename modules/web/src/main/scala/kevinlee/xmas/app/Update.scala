@@ -123,13 +123,13 @@ object Update {
     case Msg.CapabilitiesDetected(capabilities) =>
       val updated = model.copy(capabilities = capabilities.some)
       if (capabilities.webgl) (updated, List(Effect.MountRoom(capabilities)))
-      else (updated.copy(room = RoomState.Missing), List(Effect.SetTitle(titleOf(updated))))
+      else (updated.copy(room = RoomState.Missing), List(Effect.EndLoading, Effect.SetTitle(titleOf(updated))))
 
     case Msg.RoomMounted =>
       val updated = model.copy(room = RoomState.Ready)
-      (updated, Effect.RestoreLamps(updated.lamps) :: pageEffects(updated))
+      (updated, Effect.EndLoading :: Effect.RestoreLamps(updated.lamps) :: pageEffects(updated))
 
-    case Msg.RoomFailed => only(model.copy(room = RoomState.Missing))
+    case Msg.RoomFailed => (model.copy(room = RoomState.Missing), List(Effect.EndLoading))
 
     case Msg.RouteChanged(route) =>
       openRoute(model, route)

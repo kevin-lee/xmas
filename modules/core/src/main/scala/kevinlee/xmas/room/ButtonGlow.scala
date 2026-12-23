@@ -54,18 +54,14 @@ final case class BlinkCycle(off: Double, rise: Double, full: Double, fade: Doubl
   /** The time of 1 blink in seconds. */
   def seconds: Double = off + rise + full + fade
 
-  /** The level of the light at a time in seconds, from 0 (off) to 1 (full). With reduced motion the
-    * light does not blink and has half of the light.
-    */
-  def level(time: Double, reduced: Boolean): Double =
-    if (reduced) 0.5
-    else {
-      val t = ((time % seconds) + seconds) % seconds
-      if (t < off) 0.0
-      else if (t < off + rise) BlinkCycle.soft((t - off) / rise)
-      else if (t < off + rise + full) 1.0
-      else BlinkCycle.soft(1.0 - (t - off - rise - full) / fade)
-    }
+  /** The level of the light at a time in seconds, from 0 (off) to 1 (full). */
+  def level(time: Double): Double = {
+    val t = ((time % seconds) + seconds) % seconds
+    if (t < off) 0.0
+    else if (t < off + rise) BlinkCycle.soft((t - off) / rise)
+    else if (t < off + rise + full) 1.0
+    else BlinkCycle.soft(1.0 - (t - off - rise - full) / fade)
+  }
 }
 
 object BlinkCycle {
@@ -87,11 +83,9 @@ object BlinkCycle {
 
 object ButtonGlow {
 
-  /** The place in the pulse for a time in seconds, from 0 to 1. `speed` is in radians in 1 second.
-    * With reduced motion the pulse stays in the middle.
-    */
-  def pulse(seconds: Double, speed: Double, reduced: Boolean): Double =
-    if (reduced) 0.5 else 0.5 + 0.5 * math.sin(seconds * speed)
+  /** The place in the pulse for a time in seconds, from 0 to 1. `speed` is in radians in 1 second. */
+  def pulse(seconds: Double, speed: Double): Double =
+    0.5 + 0.5 * math.sin(seconds * speed)
 
   /** "Play" on the big label of a tape. Its picture is orange. */
   val Play: ButtonGlow = ButtonGlow(

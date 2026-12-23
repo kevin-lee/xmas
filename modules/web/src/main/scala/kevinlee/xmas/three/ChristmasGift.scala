@@ -368,7 +368,7 @@ final private[three] class ChristmasGift(kit: ChristmasKit) {
   kit.onFrame((seconds, dt, _) => frame(seconds, dt))
 
   private def frame(seconds: Double, dt: Double): Unit = {
-    clock = LetterFlight.stepped(clock, box, dt, kit.still)
+    clock = LetterFlight.stepped(clock, box, dt)
     val open  = LetterFlight.lid(clock)
     val hot   = if (kit.pointed.contains(ChristmasPick.Gift)) 1.0 else 0.0
     val pulse = 0.5 + 0.5 * math.sin(seconds * 2.2)
@@ -376,7 +376,7 @@ final private[three] class ChristmasGift(kit: ChristmasKit) {
     // A closed box that waits for a click shakes a little now and then.
     val beat  = seconds % ShakeEvery
     val shake =
-      if (clock <= 0.0 && ready && !kit.still && beat < ShakeFor)
+      if (clock <= 0.0 && ready && beat < ShakeFor)
         math.sin(beat * 42.0) * (ShakeFor - beat) * 0.022
       else 0.0
     root.rotation.z = shake

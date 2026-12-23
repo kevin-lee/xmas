@@ -4,17 +4,15 @@ import cats.derived.*
 import cats.syntax.all.*
 import cats.{Eq, Show}
 import kevinlee.xmas.message.GiftBox
-import kevinlee.xmas.model.{GiftCard, Greeting, Motion, PersonName, Receiver, Route}
+import kevinlee.xmas.model.{GiftCard, Greeting, PersonName, Receiver, Route}
 import kevinlee.xmas.music.{MusicPlayer, Track}
 import kevinlee.xmas.room.{RecordPlayerPanel, RoomLamps}
 
 import scala.scalajs.js.JSStringOps.*
 import scala.scalajs.js.UnicodeNormalizationForm
 
-/** What the browser can do, and what the visitor prefers. */
-final case class Capabilities(webgl: Boolean, coarsePointer: Boolean, motion: Motion, canShare: Boolean)
-    derives Eq,
-      Show
+/** What the browser can do. */
+final case class Capabilities(webgl: Boolean, coarsePointer: Boolean, canShare: Boolean) derives Eq, Show
 
 /** What the sender typed. `checked` is true after the sender pressed the button, and then the form shows what is missing. */
 final case class GiftForm(from: String, to: String, greeting: Greeting, checked: Boolean) derives Eq, Show {
@@ -107,7 +105,11 @@ final case class Model(
 ) derives Eq,
       Show {
 
-  def motion: Motion = capabilities.fold(Motion.Full)(_.motion)
+  /** The page that shows. Until the room is there or failed, the visitor sees only the loading screen. */
+  def shownPage: Option[Page] = room match {
+    case RoomState.Loading => none[Page]
+    case RoomState.Ready | RoomState.Missing => page.some
+  }
 
   /** The gift page, when it shows. */
   def giftCard: Option[GiftCard] = page match {

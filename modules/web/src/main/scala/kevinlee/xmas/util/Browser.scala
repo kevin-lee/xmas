@@ -4,7 +4,6 @@ import cats.data.NonEmptyList
 import cats.effect.IO
 import cats.syntax.all.*
 import kevinlee.xmas.app.{Capabilities, LinkCopy}
-import kevinlee.xmas.model.Motion
 import kevinlee.xmas.site.{Site, TrackedPage}
 import org.scalajs.dom
 
@@ -29,7 +28,6 @@ object Browser {
     Capabilities(
       webgl = webgl,
       coarsePointer = matches("(pointer: coarse)"),
-      motion = Motion.of(matches("(prefers-reduced-motion: reduce)")),
       canShare = !js.isUndefined(js.Dynamic.global.navigator.share),
     )
   }
@@ -38,6 +36,13 @@ object Browser {
     * visitor, the music player is then collapsed.
     */
   val smallPage: IO[Boolean] = IO(matches("(max-width: 760px), (max-height: 560px)"))
+
+  /** Fades the loading screen out. `index.html` has it outside the element of the application, so its animation runs
+    * from the first moment of the page and does not start again when the application draws its first page.
+    */
+  val endLoading: IO[Unit] = IO {
+    Option(dom.document.getElementById(Site.LoadingId)).foreach(_.classList.add("gone"))
+  }
 
   def setTitle(title: String): IO[Unit] = IO { dom.document.title = title }
 

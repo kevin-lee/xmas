@@ -1,0 +1,241 @@
+/* The loading screen: a Christmas tree whose lights twinkle, a star and falling snow.
+ *
+ * `index.html` has its HTML, so it shows before the app starts. The browser blocks the page while it builds the 3D
+ * room, and then it continues only animations of `transform` and `opacity` on HTML elements. So the animations here
+ * change nothing else, and the lights are HTML elements and not parts of the picture of the tree.
+ */
+
+.wait {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 42%, #3a1a10, #1a0b07 45%, var(--night) 78%);
+  color: #ffdc9c;
+  text-align: center;
+  transition:
+    opacity 0.9s,
+    visibility 0s 0.9s;
+}
+
+/* The room is ready. After the fade the screen is hidden, so that its animations stop. */
+.wait.gone {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.wait-title {
+  margin-top: 26px;
+  font: 400 clamp(38px, 7vw, 54px) / 1.1 var(--font-hand);
+}
+
+.wait-note {
+  margin-top: 6px;
+  color: #e6bd84;
+  font: 400 clamp(21px, 4vw, 26px) / 1.3 var(--font-hand);
+}
+
+/* ---- the tree --------------------------------------------------------------------------------- */
+
+.wait-tree {
+  position: relative;
+  width: min(240px, 60vw, 38vh);
+  aspect-ratio: 4 / 5;
+  background: center / contain no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 300'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23387a4b'/%3E%3Cstop offset='1' stop-color='%23173f28'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M106 246h28v34h-28z' fill='%235a3520'/%3E%3Cpath d='M84 268h72l-8 30H92z' fill='%23a8141e'/%3E%3Cpath d='M82 266h76v9H82z' fill='%23e9c46a'/%3E%3Cg fill='url(%23g)' stroke='%230f2d1c' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M120 128C98 178 60 218 16 240q20 16 40 6 16 16 34 4 14 14 30 3 16 11 30-3 18 12 34-4 20 10 40-6C180 218 142 178 120 128z'/%3E%3Cpath d='M120 78c-18 44-48 78-82 98q17 14 34 5 12 13 26 3 11 11 22 2 11 9 22-2 14 10 26-3 17 9 34-5c-34-20-64-54-82-98z'/%3E%3Cpath d='M120 32c-13 36-33 62-58 78q13 12 27 4 9 11 19 2 6 7 12 1 6 6 12-1 10 9 19-2 14 8 27-4c-25-16-45-42-58-78z'/%3E%3C/g%3E%3Cg fill='none' stroke='%23e9c46a' stroke-width='2.5' stroke-linecap='round' opacity='.75'%3E%3Cpath d='M86 92q34 20 64-8'/%3E%3Cpath d='M62 158q62 30 112-12'/%3E%3Cpath d='M42 224q86 34 150-14'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.wait-star {
+  position: absolute;
+  left: 50%;
+  top: 7.5%;
+  width: 21%;
+  aspect-ratio: 1;
+  margin: -10.5% 0 0 -10.5%;
+}
+
+.wait-star::before {
+  content: "";
+  position: absolute;
+  inset: -90%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 214, 120, 0.75), rgba(255, 190, 90, 0.22) 38%, transparent 68%);
+  animation: wait-glow 2.4s ease-in-out infinite alternate;
+}
+
+.wait-star::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#fff6cf, #ffc658);
+  clip-path: polygon(50% 0, 62% 35%, 98% 35%, 69% 57%, 79% 92%, 50% 71%, 21% 92%, 31% 57%, 2% 35%, 38% 35%);
+}
+
+/* A light: a small bulb with a soft glow round it. `--at` is its turn in the wave of the lights. */
+.wait-light {
+  position: absolute;
+  width: 5%;
+  aspect-ratio: 1;
+  margin: -2.5% 0 0 -2.5%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #fff, var(--light) 55%);
+  box-shadow: 0 0 14px 4px var(--light);
+  animation: wait-twinkle 2.4s ease-in-out calc(var(--at) * 0.2s - 2.4s) infinite;
+}
+
+.wait-light:nth-of-type(4n + 2) {
+  --light: #ff5a4a;
+}
+.wait-light:nth-of-type(4n + 3) {
+  --light: #ffc84a;
+}
+.wait-light:nth-of-type(4n) {
+  --light: #58d08a;
+}
+.wait-light:nth-of-type(4n + 1) {
+  --light: #6ab4ff;
+}
+
+/* The lights go round the tree from its top to its bottom, on the 3 garlands. */
+.wait-light:nth-of-type(2) {
+  --at: 0;
+  left: 39%;
+  top: 32.5%;
+}
+.wait-light:nth-of-type(3) {
+  --at: 1;
+  left: 50%;
+  top: 34%;
+}
+.wait-light:nth-of-type(4) {
+  --at: 2;
+  left: 60%;
+  top: 30.5%;
+}
+.wait-light:nth-of-type(5) {
+  --at: 3;
+  left: 69%;
+  top: 51.5%;
+}
+.wait-light:nth-of-type(6) {
+  --at: 4;
+  left: 57%;
+  top: 56%;
+}
+.wait-light:nth-of-type(7) {
+  --at: 5;
+  left: 43%;
+  top: 57%;
+}
+.wait-light:nth-of-type(8) {
+  --at: 6;
+  left: 30%;
+  top: 54.5%;
+}
+.wait-light:nth-of-type(9) {
+  --at: 7;
+  left: 21%;
+  top: 76%;
+}
+.wait-light:nth-of-type(10) {
+  --at: 8;
+  left: 35%;
+  top: 79%;
+}
+.wait-light:nth-of-type(11) {
+  --at: 9;
+  left: 50%;
+  top: 79%;
+}
+.wait-light:nth-of-type(12) {
+  --at: 10;
+  left: 64%;
+  top: 76.5%;
+}
+.wait-light:nth-of-type(13) {
+  --at: 11;
+  left: 77%;
+  top: 71%;
+}
+
+/* ---- the snow --------------------------------------------------------------------------------- */
+
+/* A layer of snow is 1 tile higher than the page. It moves down by exactly 1 tile, so the start of the next turn
+   shows the same picture. */
+.wait-snow {
+  position: absolute;
+  inset: calc(var(--tile) * -1) 0 0;
+  background-image: var(--flakes);
+  background-size: var(--tile) var(--tile);
+  animation: wait-fall var(--time) linear infinite;
+}
+
+.wait-snow:nth-child(1) {
+  --tile: 230px;
+  --time: 18s;
+  --flakes:
+    radial-gradient(circle at 12% 18%, #fff 1px, transparent 2.1px),
+    radial-gradient(circle at 71% 9%, #fff 0.8px, transparent 1.8px),
+    radial-gradient(circle at 43% 41%, #fff 1.2px, transparent 2.4px),
+    radial-gradient(circle at 88% 57%, #fff 0.9px, transparent 1.9px),
+    radial-gradient(circle at 23% 73%, #fff 1.1px, transparent 2.3px),
+    radial-gradient(circle at 62% 88%, #fff 0.8px, transparent 1.8px);
+  opacity: 0.35;
+}
+
+.wait-snow:nth-child(2) {
+  --tile: 370px;
+  --time: 15s;
+  --flakes:
+    radial-gradient(circle at 9% 64%, #fff 1.8px, transparent 3.5px),
+    radial-gradient(circle at 37% 12%, #fff 1.5px, transparent 2.9px),
+    radial-gradient(circle at 58% 79%, #fff 2px, transparent 3.8px),
+    radial-gradient(circle at 81% 34%, #fff 1.6px, transparent 3.1px),
+    radial-gradient(circle at 26% 38%, #fff 1.3px, transparent 2.6px);
+  opacity: 0.5;
+}
+
+.wait-snow:nth-child(3) {
+  --tile: 590px;
+  --time: 13s;
+  --flakes:
+    radial-gradient(circle at 17% 22%, #fff 2.6px, transparent 4.8px),
+    radial-gradient(circle at 73% 8%, #fff 2.2px, transparent 4.1px),
+    radial-gradient(circle at 48% 55%, #fff 3px, transparent 5.5px),
+    radial-gradient(circle at 90% 71%, #fff 2.4px, transparent 4.5px),
+    radial-gradient(circle at 31% 87%, #fff 2.1px, transparent 4.0px);
+  opacity: 0.6;
+}
+
+@keyframes wait-fall {
+  to {
+    transform: translateY(var(--tile));
+  }
+}
+
+@keyframes wait-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes wait-glow {
+  from {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}

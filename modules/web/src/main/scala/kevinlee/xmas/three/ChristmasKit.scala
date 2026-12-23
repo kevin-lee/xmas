@@ -38,7 +38,7 @@ private[three] enum Plaid {
   *  - `onFrame` registers what a part does in each frame, and `onLook` registers what it does with
   *    the look of the room, once at the start. The scene runs them.
   *  - `pick` registers a mesh that the visitor can point at and click.
-  *  - `pointed`, `cameraYaw`, `still` and `music` are what the scene tells
+  *  - `pointed`, `cameraYaw` and `music` are what the scene tells
   *    the parts in each frame.
   *
   * `environment` is the picture of the reflections. `anisotropy` is the largest value that the
@@ -63,9 +63,6 @@ final private[three] class ChristmasKit(
 
   /** True while the music plays: the tonearm is on the record, and the record turns. */
   var music: Boolean = false
-
-  /** True when the visitor wants reduced motion: things that turn all the time do not turn. */
-  var still: Boolean = false
 
   /** The height of the canvas in device pixels, for the size of the points of light. */
   var pixelHeight: Double = 720.0

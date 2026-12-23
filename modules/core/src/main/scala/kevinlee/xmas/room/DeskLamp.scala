@@ -3,7 +3,6 @@ package kevinlee.xmas.room
 import cats.{Eq, Show}
 import cats.derived.*
 import cats.syntax.all.*
-import kevinlee.xmas.model.Motion
 
 /** A lamp of the room is on or off. The visitor turns it on and off with a click on it. */
 enum DeskLamp derives Eq, Show {
@@ -25,16 +24,12 @@ object DeskLamp {
   }
 
   /** The level of the light after `dt` seconds of a fade toward the state of `lamp`. The level
-    * changes by `dt / FadeSec` at most, and it does not go past the level of the state. With reduced
-    * motion the level is the level of the state at once.
+    * changes by `dt / FadeSec` at most, and it does not go past the level of the state.
     */
-  def step(level: Double, lamp: DeskLamp, dt: Double, motion: Motion): Double = {
+  def step(level: Double, lamp: DeskLamp, dt: Double): Double = {
     val target = lamp.level
-    if (motion.isReduced) target
-    else {
-      val change = math.max(0.0, dt) / FadeSec
-      if (level < target) math.min(target, level + change) else math.max(target, level - change)
-    }
+    val change = math.max(0.0, dt) / FadeSec
+    if (level < target) math.min(target, level + change) else math.max(target, level - change)
   }
 
   extension (lamp: DeskLamp) {
