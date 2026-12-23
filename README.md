@@ -45,6 +45,8 @@ A pull request starts `.github/workflows/ci.yml`, which checks the format, runs 
 
 A push to `main` starts `.github/workflows/deploy.yml`, which builds the site and publishes it to the `gh-pages` branch. `static/public/CNAME` has the address of the site.
 
+To check another branch before its merge, start the same workflow by hand: `gh workflow run deploy.yml --ref <branch>`. It publishes that branch to the public site until the next deploy. GitHub allows a manual start only when `deploy.yml` is also on `main`.
+
 ### Google Analytics
 
 The site uses Google Analytics 4 (GA4) when the repository has the Actions secret `GA_TRACKING_ID`. The value is one GA4 Measurement ID, for example `G-ABC123`, or more IDs separated by commas. `deploy.yml` gives it to `sbt gen/run`, which adds the Google tag to `index.html`. With no secret, and in a local build, `index.html` has no Google tag. A value that is not a Measurement ID stops the build.

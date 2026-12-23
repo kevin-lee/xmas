@@ -3,6 +3,8 @@ name: Deploy
 on:
   push:
     branches: [main]
+  # A manual start can deploy any branch, for example to check a pull request before the merge.
+  # It publishes to the public site, so it replaces what is there until the next deploy.
   workflow_dispatch:
 
 permissions:
@@ -10,8 +12,6 @@ permissions:
 
 jobs:
   deploy:
-    # A manual start (workflow_dispatch) can select any branch, but only main may deploy.
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
