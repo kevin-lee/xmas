@@ -1,6 +1,6 @@
 package kevinlee.xmas.view
 
-import kevinlee.xmas.i18n.Greeting
+import kevinlee.xmas.i18n.{Greeting, Language}
 
 /** The ids of the elements that the application finds by id. */
 object Ids {
@@ -14,6 +14,15 @@ object Ids {
   val SiteLanguage: String    = "site-language"
   val ShareTitle: String      = "share-title"
   val ShareUrl: String        = "share-url"
+
+  /** The pop-up with the languages of a message: its title, the search and the list. */
+  val LanguagesDialog: String = "languages-dialog"
+  val LanguagesTitle: String  = "languages-title"
+  val LanguageSearch: String  = "language-search"
+  val LanguageList: String    = "language-list"
+
+  /** A language in the list of the pop-up. */
+  def messageLanguage(language: Language): String = MessageLanguage + "-" + language.code
 
   /** The choice of one way to start the message. */
   def greeting(greeting: Greeting): String = "gift-greeting-" + greeting.id

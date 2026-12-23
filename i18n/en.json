@@ -32,6 +32,8 @@
       "to": "To (optional)",
       "toHint": "Their name",
       "messageLanguage": "Language of the message",
+      "searchLanguage": "Search for a language",
+      "noLanguage": "No language has this name.",
       "greeting": "The message starts with",
       "submit": "Wrap the gift"
     },

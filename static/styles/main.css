@@ -15,7 +15,9 @@
 @import "@fontsource/noto-serif-armenian/armenian-400.css";
 @import "./player.css";
 @import "./loading.css";
+@import "./pop-up.css";
 @import "./built-with.css";
+@import "./languages.css";
 
 :root {
   --paper: #f8efd9;
@@ -188,14 +190,29 @@ button {
   font-weight: 600;
 }
 
-.choice select {
-  min-width: 0;
+.choice button {
+  flex: none;
   max-width: 60%;
-  padding: 5px 8px;
+  padding: 5px 10px;
   border: 2px solid var(--line);
   border-radius: 6px;
   background: #fffaf0;
-  cursor: pointer;
+}
+
+.choice button:hover {
+  border-color: #b99f70;
+}
+
+/* A sign that the button opens a list. */
+.choice button::after {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 2px 3px 9px;
+  border: solid var(--soft);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
 }
 
 .greet {

@@ -33,6 +33,8 @@ object SiteTexts {
     to: String,
     toHint: String,
     messageLanguage: String,
+    searchLanguage: String,
+    noLanguage: String,
     greeting: String,
     submit: String,
   )

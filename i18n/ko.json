@@ -11,7 +11,7 @@
     ],
     "christmas": "메리 크리스마스",
     "newYear": "새해 복 많이 받으세요!",
-    "wish": "따뜻하고 빛나는 날들이 가득하길 바라요.",
+    "wish": "따뜻하고 빛나는 날들이 가득하길 바랍니다.",
     "closing": "따뜻한 마음을 담아,",
     "signature": "{sender}"
   },
@@ -33,6 +33,8 @@
       "to": "받는 분 (선택)",
       "toHint": "받는 분 이름",
       "messageLanguage": "메시지 언어",
+      "searchLanguage": "언어 검색",
+      "noLanguage": "이 이름의 언어가 없어요.",
       "greeting": "메시지의 첫 줄",
       "submit": "선물 포장하기"
     },

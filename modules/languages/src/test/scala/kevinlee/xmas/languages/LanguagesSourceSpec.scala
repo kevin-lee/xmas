@@ -19,6 +19,7 @@ object LanguagesSourceSpec extends Properties {
   private val english: LanguageFile = LanguageFile(
     "en",
     "English",
+    "English",
     List(NamedText("name", "{name},")),
     List(NamedText("wish", "Be \"warm\".")),
     List(NamedText("above", "")),
@@ -26,18 +27,24 @@ object LanguagesSourceSpec extends Properties {
   )
 
   def code: Result = {
-    val source = LanguagesSource.of(NonEmptyList.of(english, english.copy(code = "zh-Hant-TW", site = none)))
+    val source                    = LanguagesSource.of(
+      NonEmptyList.of(
+        english,
+        english.copy(code = "zh-Hant-TW", englishName = "Chinese (Traditional, Taiwan)", site = none)
+      )
+    )
     def has(part: String): Result = Result.assert(source.contains(part)).log(s"no $part in\n$source")
     Result.all(
       List(
         has("private object LanguageEn {"),
         has("private object LanguageZhHantTw {"),
+        has("""englishName = "Chinese (Traditional, Taiwan)","""),
         has("""Greeting("name", Template("{name},")),"""),
         has("""wish = BreakableText("Be \"warm\"."),"""),
         has("""above = "","""),
         has("form = SiteTexts.Form(\n        title = \"Send\",\n      ),"),
         has("val English: SiteLanguage = LanguageEn.site"),
-        has("val all: List[Language] = List(\n    LanguageEn.language,\n    LanguageZhHantTw.language,\n  )"),
+        has("val all: List[Language] = List(\n    LanguageZhHantTw.language,\n    LanguageEn.language,\n  )"),
         has("val sites: List[SiteLanguage] = List(\n    LanguageEn.site,\n  )"),
       )
     )
@@ -59,7 +66,7 @@ object LanguagesSourceSpec extends Properties {
     val _      = Files.delete(folder.resolve("ko.json"))
     val _      = Files.writeString(
       folder.resolve("en.json"),
-      """{ "format": 1, "code": "en", "nativeName": "English", "message": { "greetings": [{ "id": "name", "text": "{name}" }] },
+      """{ "format": 1, "code": "en", "englishName": "English", "nativeName": "English", "message": { "greetings": [{ "id": "name", "text": "{name}" }] },
         | "giftTag": {}, "site": {} }""".stripMargin,
     )
     val right  = GenerateLanguages.generate(folder, target)

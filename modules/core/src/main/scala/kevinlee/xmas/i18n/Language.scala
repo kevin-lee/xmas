@@ -23,10 +23,16 @@ final case class MessageTexts(
 /** The texts on the tag of the gift box. `above` is empty when the language has no word above the name. */
 final case class GiftTagTexts(above: String, name: Template, noName: String)
 
-/** A language of a message. `code` is a language code such as `ko`, and `nativeName` is the name of the language in the
-  * language itself. The texts come from the files in the folder `i18n`, see `Languages`.
+/** A language of a message. `code` is a language code such as `ko`, `englishName` is the English name of the language, and
+  * `nativeName` is its name in the language itself. The texts come from the files in the folder `i18n`, see `Languages`.
   */
-final case class Language(code: String, nativeName: String, message: MessageTexts, giftTag: GiftTagTexts)
+final case class Language(
+  code: String,
+  englishName: String,
+  nativeName: String,
+  message: MessageTexts,
+  giftTag: GiftTagTexts,
+)
 
 object Language {
 

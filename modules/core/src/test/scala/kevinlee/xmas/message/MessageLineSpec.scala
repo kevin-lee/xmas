@@ -18,7 +18,7 @@ object MessageLineSpec extends Properties {
   }
 
   def korean: Result = Language.parse("ko").fold(Result.failure) { language =>
-    val rest = List("메리 크리스마스", "새해 복 많이 받으세요!", "따뜻하고 빛나는 날들이 가득하길 바라요.", "따뜻한 마음을 담아,", "케빈")
+    val rest = List("메리 크리스마스", "새해 복 많이 받으세요!", "따뜻하고 빛나는 날들이 가득하길 바랍니다.", "따뜻한 마음을 담아,", "케빈")
     val from = PersonName.unsafeFrom("케빈")
     def textsOf(to: Option[Receiver]): List[String] = MessageLine.of(GiftCard(from, to, language)).map(_.text)
     Result.all(

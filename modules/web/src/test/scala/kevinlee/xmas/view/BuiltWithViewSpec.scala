@@ -119,8 +119,8 @@ object BuiltWithViewSpec extends Properties {
 
   def clicks: Result = Result.all(
     List(
-      Result.assert(BuiltWithView.clickIn(onDialog = true) == Msg.CloseBuiltWith),
-      Result.assert(BuiltWithView.clickIn(onDialog = false) == Msg.NoOp),
+      Result.assert(PopUpView.clickIn(onDialog = true, Msg.CloseBuiltWith) == Msg.CloseBuiltWith),
+      Result.assert(PopUpView.clickIn(onDialog = false, Msg.CloseBuiltWith) == Msg.NoOp),
     )
   )
 }

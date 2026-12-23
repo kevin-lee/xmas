@@ -7,7 +7,7 @@ import hedgehog.runner.*
 object LanguageFileSpec extends Properties {
 
   override def tests: List[Test] = List(
-    example("English is first, and the others are in the order of their native names", order),
+    example("English is first, and the others are in the order of their English names", order),
     example("a language with no texts of the site is only for messages", messageOnly),
     example("the notes for the translator are not in the result", ignoresNotes),
     example("a wrong file gives the place and the problem of each error", errors),
@@ -38,12 +38,19 @@ object LanguageFileSpec extends Properties {
 
   def order: Result = {
     val names =
-      List("ko" -> "한국어", "ru" -> "Русский", "tr" -> "Türkçe", "is" -> "Íslenska", "cs" -> "Čeština", "da" -> "Dansk")
+      List(
+        "ko" -> "Korean",
+        "de" -> "German",
+        "tr" -> "Turkish",
+        "hr" -> "Croatian",
+        "cs" -> "Czech",
+        "sq" -> "Albanian"
+      )
     val files = names.map {
-      case (code, name) => (code + ".json") -> content(code, message, tag, "").replace("\"X\"", "\"" + name + "\"")
+      case (code, name) => (code + ".json") -> content(code, message, tag, "").replace("\"x\"", "\"" + name + "\"")
     }
     LanguageFile.readAll(files :+ english).map(_.toList.map(_.code)).toOption ====
-      List("en", "cs", "da", "is", "tr", "ru", "ko").some
+      List("en", "sq", "hr", "cs", "de", "ko", "tr").some
   }
 
   def messageOnly: Result =
@@ -76,6 +83,9 @@ object LanguageFileSpec extends Properties {
           List("ko.json: format is not 1"),
         korean(content("ko", message, tag, """, "sites": {}""")) ====
           List("ko.json: sites is not a field of the format"),
+        // The search of the site needs the English name.
+        korean(content("ko", message, tag, "").replace(""" "englishName": "x",""", "")) ====
+          List("ko.json: englishName is missing"),
         // the texts
         korean(withWish("\"\"")) ==== List("ko.json: message.wish is empty"),
         korean(withWish("1")) ==== List("ko.json: message.wish is not a text"),

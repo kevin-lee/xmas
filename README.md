@@ -16,7 +16,11 @@ There is no backend. The names are in the part of the link after `#`, which the 
 
 ## Languages
 
-The site is in English and Korean, and a message can be in 54 languages. The site uses the language of the browser, or English when it does not have that language. The list of languages on the page changes it, and the browser keeps the choice. The language of the message is a different choice of the sender, and the link has it. The preview of a link in a message app is always in English, because the app cannot see the part of the link after `#`.
+The site is in English and Korean, and a message can be in 54 languages. The site uses the language of the browser, or English when it does not have that language. The list of languages on the page changes it, and the browser keeps the choice. The link has the language of the message, so a receiver who changes the language of the site sees the same message. The preview of a link in a message app is always in English, because the app cannot see the part of the link after `#`.
+
+In a new form, the message has the language of the site and changes with it. After the sender chooses a language for the message, only the sender changes it.
+
+The button `Language of the message` opens a pop-up with a search. The languages are in the alphabetical order of their English names. It finds a part of the name in the language itself, of the English name, of the name in the language of the site, and of the language code. Upper case and accents do not matter, so `turkce` finds `Türkçe`. The names in the language of the site come from the browser (`Intl.DisplayNames`). When the browser does not know a name, the pop-up shows the English name.
 
 Each language is one file in the folder `i18n`, and the name of the file is the language code, for example `ko.json`. The build checks the files and writes the Scala code of the languages (`modules/languages`). An error in a file stops the build and tells the place of the error.
 
@@ -25,7 +29,8 @@ Each language is one file in the folder `i18n`, and the name of the file is the 
 | `message` | The texts of the message. `greetings` has the ways to start it. The first one is the default, and the last one is only the name and has the id `name`. |
 | `giftTag` | The texts on the tag of the gift box. `above` can be empty. |
 | `site` | The texts of the site. A language with no `site` can be chosen for a message, but not for the site. |
-| `use`, `backTranslation`, `confidence`, `notes`, `englishName` | Notes for the people who edit the file. The site does not use them. |
+| `englishName` | The English name of the language. The search finds it. |
+| `use`, `backTranslation`, `confidence`, `notes` | Notes for the people who edit the file. The site does not use them. |
 
 `en.json` is the model. Each other file must have the same texts with the same placeholders, such as `{name}`. Only the greetings can be different.
 

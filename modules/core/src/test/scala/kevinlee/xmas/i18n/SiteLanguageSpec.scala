@@ -7,7 +7,8 @@ import hedgehog.runner.*
 object SiteLanguageSpec extends Properties {
 
   override def tests: List[Test] = List(
-    example("the site and the messages have English first, and Korean", languages),
+    example("the site has English first, and Korean", languages),
+    example("the languages of a message are in the alphabetical order of their English names", order),
     example("the choice of the visitor comes before the languages of the browser", stored),
     example("with no choice, the site takes the first language of the browser that it has, or English", browser),
     example("the closest language has the most parts in common", closest),
@@ -21,12 +22,23 @@ object SiteLanguageSpec extends Properties {
   def languages: Result = Result.all(
     List(
       Languages.sites.headOption.map(_.language.nativeName) ==== "English".some,
-      Languages.all.headOption.map(_.code) ==== "en".some,
       SiteLanguage.parse("ko").map(_.language.nativeName) ==== "한국어".some,
       // The site can use each of its languages for a message too.
       Languages.sites.map(_.language).filterNot(Languages.all.contains) ==== Nil,
     )
   )
+
+  def order: Result = {
+    val names = Languages.all.map(_.englishName)
+    Result.all(
+      List(
+        names ==== names.sortBy(_.toLowerCase),
+        names.take(3) ==== List("Albanian", "Armenian", "Azerbaijani"),
+        names
+          .slice(names.indexOf("English") - 1, names.indexOf("English") + 2) ==== List("Dutch", "English", "Estonian"),
+      )
+    )
+  }
 
   def stored: Result = Result.all(
     List(

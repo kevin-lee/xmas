@@ -33,6 +33,20 @@ enum Msg {
   case VisitGift
   case ChangeNames
 
+  // the pop-up with the languages of a message
+  case OpenLanguages
+  case LanguageSearched(query: String)
+
+  /** An arrow key moved the mark in the list, down with a positive number. */
+  case LanguageMarkMoved(steps: Int)
+
+  /** The Enter key in the search chose the language with the mark. */
+  case MarkedLanguageChosen
+  case CloseLanguages
+
+  /** The browser closed the pop-up, after [[CloseLanguages]], a choice or the Escape key. */
+  case LanguagesClosed
+
   // the gift
   case ToggleGift
   case LettersSettled(box: GiftBox)
