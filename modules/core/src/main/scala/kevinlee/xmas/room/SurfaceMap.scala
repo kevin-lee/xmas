@@ -1,5 +1,6 @@
 package kevinlee.xmas.room
 
+import cats.syntax.all.*
 import kevinlee.xmas.model.Vec3
 
 /** The numbers of the pictures that give a flat surface small bumps and matt places (issue 119).
@@ -89,12 +90,12 @@ object MoonShaft {
     */
   def windowPoint(point: Vec3): Option[(Double, Double)] = {
     val steps = (point.z - WindowZ) / Direction.z
-    if (steps <= 0.0 || point.y <= 0.0) None
+    if (steps <= 0.0 || point.y <= 0.0) none[(Double, Double)]
     else {
       val through = point - (Direction * steps)
       val across  = (through.x + ChristmasRoom.WindowHalfWidth) / (ChristmasRoom.WindowHalfWidth * 2.0)
       val up      = (through.y - ChristmasRoom.Sill) / (ChristmasRoom.WindowTop - ChristmasRoom.Sill)
-      if (across > 0.0 && across < 1.0 && up > 0.0 && up < 1.0) Some((across, up)) else None
+      Option.when(across > 0.0 && across < 1.0 && up > 0.0 && up < 1.0)((across, up))
     }
   }
 }

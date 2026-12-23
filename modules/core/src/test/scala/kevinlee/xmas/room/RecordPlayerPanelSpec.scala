@@ -25,15 +25,15 @@ object RecordPlayerPanelSpec extends Properties {
     )
 
   def autoOpen: Property =
-    Gen.boolean.forAll.map { small =>
-      Result.all(
-        List(
-          RecordPlayerPanel.Auto.isOpen(small) ==== !small,
-          RecordPlayerPanel.Open.isOpen(small) ==== true,
-          RecordPlayerPanel.Collapsed.isOpen(small) ==== false,
-        )
+    for {
+      small <- Gen.boolean.forAll
+    } yield Result.all(
+      List(
+        RecordPlayerPanel.Auto.isOpen(small) ==== !small,
+        RecordPlayerPanel.Open.isOpen(small) ==== true,
+        RecordPlayerPanel.Collapsed.isOpen(small) ==== false,
       )
-    }
+    )
 
   def toggleFlips: Property =
     for {

@@ -21,11 +21,11 @@ private[three] object ChristmasHallKit {
   val Z0: Double    = ChristmasRoom.HallStart
   val Z1: Double    = ChristmasRoom.HallEnd
   val ZM: Double    = (Z0 + Z1) / 2.0
-  val DEPTH: Double = Z1 - Z0
+  val Depth: Double = Z1 - Z0
 
   /** The colour of the plaster of the walls, and the top of the stair well. */
   val Wall: Int   = 0xf1e4cc
-  val TOP: Double = 5.7
+  val Top: Double = 5.7
 
   /** The kitchen floor: west of KX, south of KZ. */
   val KX: Double = -1.7

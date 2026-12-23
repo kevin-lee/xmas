@@ -88,7 +88,7 @@ object MusicService {
     IO {
       element.volume = volume.toDouble / 100.0
       element.muted = muted
-      if (!muted) sync()
+      if (!muted) sync() else ()
     }
 
   /** The time in seconds in the current track. */
@@ -98,31 +98,32 @@ object MusicService {
   def seek(seconds: Double): IO[Unit] =
     IO {
       if (loaded.isDefined && !seconds.isNaN) element.currentTime = math.max(0.0, seconds)
+      else ()
     }
 
   private def sync(): Unit =
     wanted match {
       case None =>
-        if (!element.paused) element.pause()
+        if (!element.paused) element.pause() else ()
       case Some(track) =>
         if (!loaded.contains(track)) {
-          loaded = Some(track)
+          loaded = track.some
           element.src = track.path
-        }
+        } else ()
         if (dom.document.hidden) element.pause()
         else if (element.paused) {
           // Old browsers return no promise from `play()`.
           element.play().foreach { promise =>
             val _ = promise.`then`[Unit](onPlayed, js.defined(onPlayFailed))
           }
-        }
+        } else ()
     }
 
   private val onPlayed: js.Function1[Unit, Unit | js.Thenable[Unit]] = _ => stopWaitingForGesture()
 
   private val onPlayFailed: js.Function1[Any, Unit | js.Thenable[Unit]] = {
     // The browser blocks audio until the visitor clicks or presses a key.
-    case e: dom.DOMException if e.name == "NotAllowedError" =>
+    case e: dom.DOMException if e.name === "NotAllowedError" =>
       waitForGesture()
       val _ = element.dispatchEvent(new dom.Event(Blocked))
     // A newer `pause()` or a new file cancels a pending `play()`. Nothing must happen then.
@@ -140,13 +141,13 @@ object MusicService {
     if (!waitingForGesture) {
       waitingForGesture = true
       Gestures.foreach(name => dom.window.addEventListener(name, onGesture, useCapture = true))
-    }
+    } else ()
 
   private def stopWaitingForGesture(): Unit =
     if (waitingForGesture) {
       waitingForGesture = false
       Gestures.foreach(name => dom.window.removeEventListener(name, onGesture, useCapture = true))
-    }
+    } else ()
 
   private val onVisibilityChange: js.Function1[dom.Event, Unit] = _ => sync()
 
@@ -154,5 +155,5 @@ object MusicService {
     if (!visibilityListening) {
       visibilityListening = true
       dom.document.addEventListener("visibilitychange", onVisibilityChange)
-    }
+    } else ()
 }

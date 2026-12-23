@@ -24,8 +24,12 @@ object FontStylesSpec extends Properties {
   )
 
   /** One `@font-face` rule. */
-  final private case class FontFace(family: String, file: String, ranges: List[Range]) {
-    def has(code: Int): Boolean = ranges.exists(_.contains(code))
+  final private case class FontFace(family: String, file: String, ranges: List[Range])
+
+  private object FontFace {
+    extension (face: FontFace) {
+      def has(code: Int): Boolean = face.ranges.exists(_.contains(code))
+    }
   }
 
   /** The tests run in the root folder of the repository. */
@@ -90,7 +94,7 @@ object FontStylesSpec extends Properties {
         inMessageFont.map {
           case (family, ranges) =>
             Result
-              .assert(codesOf(inStyles.filter(_.family === family).flatMap(_.ranges)) == codesOf(ranges))
+              .assert(codesOf(inStyles.filter(_.family === family).flatMap(_.ranges)) === codesOf(ranges))
               .log(family)
         }
     )

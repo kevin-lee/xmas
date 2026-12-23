@@ -1,6 +1,7 @@
 package kevinlee.xmas.model
 
 import cats.derived.*
+import cats.syntax.all.*
 import cats.{Eq, Show}
 
 /** What a character does in a line with 2 directions. These are the types of Unicode (UAX 9) that a name or a message can
@@ -72,7 +73,7 @@ object LetterDirection {
 
   private def isLetter(code: Int): Boolean = {
     val kind = Character.getType(code)
-    Character.isLetterOrDigit(code) || FlagLetters.contains(code) || kind == Character.COMBINING_SPACING_MARK.toInt
+    Character.isLetterOrDigit(code) || FlagLetters.contains(code) || kind === Character.COMBINING_SPACING_MARK.toInt
   }
 
   def of(code: Int): LetterDirection =

@@ -41,7 +41,8 @@ private[three] object ChristmasStreet {
 
   /** A material for a thing outside: the moon lights it, and it has a little light of its own. */
   def outdoor(colour: Obj, roughness: Double, glow: Double): Obj = {
-    val own = colour.applyDynamic("clone")().multiply(Gl.colourRgb(Sky._1, Sky._2, Sky._3))
+    val (red, green, blue) = Sky
+    val own                = colour.applyDynamic("clone")().multiply(Gl.colourRgb(red, green, blue))
     Gl.standard(js.Dynamic.literal(color = colour, roughness = roughness, emissive = own, emissiveIntensity = glow))
   }
 

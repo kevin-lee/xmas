@@ -31,7 +31,10 @@ object BuiltWithViewSpec extends Properties {
   private val form: Model = ready(Route.Home)
   private val gift: Model = ready(Route.Gift(card))
 
-  private def after(model: Model, msgs: Msg*): Model = Update.all(model, msgs.toList)._1
+  private def after(model: Model, msgs: Msg*): Model = {
+    val (last, _) = Update.all(model, msgs.toList)
+    last
+  }
 
   private def html(model: Model): String = PageView.view(model).toString
 

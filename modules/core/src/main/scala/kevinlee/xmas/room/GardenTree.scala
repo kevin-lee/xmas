@@ -9,11 +9,14 @@ import kevinlee.xmas.model.Vec3
 /** One straight piece of a limb of a bare tree: where it starts, its direction (of length 1), its
   * length and the radius of its thick end.
   */
-final case class TreeLimb(from: Vec3, direction: Vec3, length: Double, radius: Double) derives Eq, Show {
+final case class TreeLimb(from: Vec3, direction: Vec3, length: Double, radius: Double) derives Eq, Show
 
-  def to: Vec3 = from + (direction * length)
+object TreeLimb {
+  extension (limb: TreeLimb) {
+    def to: Vec3 = limb.from + (limb.direction * limb.length)
 
-  def middle: Vec3 = from + (direction * (length / 2.0))
+    def middle: Vec3 = limb.from + (limb.direction * (limb.length / 2.0))
+  }
 }
 
 /** Snow on a limb: a long heap with a round top.

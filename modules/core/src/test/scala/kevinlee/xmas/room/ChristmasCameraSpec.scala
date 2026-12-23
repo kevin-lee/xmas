@@ -116,7 +116,9 @@ object ChristmasCameraSpec extends Properties {
     }
 
   def staysInRoom: Property =
-    genOrbit.forAll.map { orbit =>
+    for {
+      orbit <- genOrbit.forAll
+    } yield {
       val view = ChristmasCamera.view(orbit)
       Result.all(
         List(
@@ -188,7 +190,9 @@ object ChristmasCameraSpec extends Properties {
     }
 
   def homeShortest: Property =
-    genOrbit.forAll.map { goal =>
+    for {
+      goal <- genOrbit.forAll
+    } yield {
       val home = ChristmasCamera.home(goal)
       Result.all(
         List(
@@ -200,7 +204,9 @@ object ChristmasCameraSpec extends Properties {
     }
 
   def fieldOfView: Property =
-    Gen.double(Range.linearFrac(0.2, 4.0)).forAll.map { aspect =>
+    for {
+      aspect <- Gen.double(Range.linearFrac(0.2, 4.0)).forAll
+    } yield {
       val fov = ChristmasCamera.fieldOfView(aspect)
       Result.all(
         List(

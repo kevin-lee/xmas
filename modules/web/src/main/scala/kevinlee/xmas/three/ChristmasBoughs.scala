@@ -1,5 +1,6 @@
 package kevinlee.xmas.three
 
+import cats.syntax.all.*
 import kevinlee.xmas.room.{TreeBoughs, TreeShape}
 import kevinlee.xmas.three.Gl.Obj
 import kevinlee.xmas.three.CanvasPaint.Ctx
@@ -29,7 +30,7 @@ private[three] object ChristmasBoughs {
         val k    = i.toDouble / count.toDouble
         val px   = x0 + dx * k
         val py   = y0 + dy * k
-        val side = if (i % 2 == 1) 1.0 else -1.0
+        val side = if (i % 2 === 1) 1.0 else -1.0
         val turn = angle + side * (0.5 + r.next() * 0.4)
         val long = length * (0.7 + r.next() * 0.5) * (1.0 - k * 0.3)
         val ex   = px + math.cos(turn) * long
@@ -51,7 +52,7 @@ private[three] object ChristmasBoughs {
     (0 until 20).foreach { i =>
       val k      = i.toDouble / 20.0
       val x      = 30.0 + k * 850.0
-      val side   = if (i % 2 == 1) 1.0 else -1.0
+      val side   = if (i % 2 === 1) 1.0 else -1.0
       val length = (215.0 - k * 150.0) * (0.85 + r.next() * 0.3)
       val angle  = side * (0.62 + r.next() * 0.22)
       val x1     = x + math.cos(angle) * length

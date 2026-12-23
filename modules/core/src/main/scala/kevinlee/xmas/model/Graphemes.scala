@@ -1,5 +1,7 @@
 package kevinlee.xmas.model
 
+import cats.syntax.all.*
+
 import scala.annotation.tailrec
 
 /** Splits a text into the characters that a reader sees. An emoji of several code points, a flag,
@@ -26,15 +28,15 @@ object Graphemes {
   /** A code point that belongs to the character before it. */
   private def extendsBefore(code: Int): Boolean = {
     val kind = Character.getType(code)
-    code == Joiner ||
-    code == NonJoiner ||
+    code === Joiner ||
+    code === NonJoiner ||
     VowelsWithSign.contains(code) ||
     (code >= 0xfe00 && code <= 0xfe0f) ||
     (code >= 0x1f3fb && code <= 0x1f3ff) ||
     (code >= 0xe0020 && code <= 0xe007f) ||
-    kind == Character.NON_SPACING_MARK.toInt ||
-    kind == Character.ENCLOSING_MARK.toInt ||
-    kind == Character.COMBINING_SPACING_MARK.toInt
+    kind === Character.NON_SPACING_MARK.toInt ||
+    kind === Character.ENCLOSING_MARK.toInt ||
+    kind === Character.COMBINING_SPACING_MARK.toInt
   }
 
   def codePoints(text: String): List[Int] = {
@@ -54,7 +56,7 @@ object Graphemes {
     // Each character is a list of its code points, the last one first.
     val characters = codePoints(text).foldLeft(List.empty[List[Int]]) {
       case (current :: done, code)
-          if extendsBefore(code) || current.headOption.exists(last => last == Joiner || Stackers.contains(last)) ||
+          if extendsBefore(code) || current.headOption.exists(last => last === Joiner || Stackers.contains(last)) ||
             (isFlagPart(code) && current.sizeIs == 1 && current.forall(isFlagPart)) =>
         (code :: current) :: done
       case (done, code) => List(code) :: done

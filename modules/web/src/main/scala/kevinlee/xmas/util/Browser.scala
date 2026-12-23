@@ -114,7 +114,7 @@ object Browser {
   def showDialog(id: String): IO[Unit] =
     awaitElement(id)
       .flatMap {
-        case dialog: dom.HTMLDialogElement => IO(if (!dialog.open) dialog.showModal())
+        case dialog: dom.HTMLDialogElement => IO(if (!dialog.open) dialog.showModal() else ())
         case _ => IO.unit
       }
       .handleError(_ => ())

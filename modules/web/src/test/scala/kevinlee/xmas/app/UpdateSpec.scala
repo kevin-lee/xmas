@@ -76,9 +76,15 @@ object UpdateSpec extends Properties {
   private val player: MusicPlayer =
     MusicPlayer.start(playing = true, PlayMode.InOrder, 45, muted = false, 0)
 
-  private def after(model: Model, msgs: Msg*): Model = Update.all(model, msgs.toList)._1
+  private def after(model: Model, msgs: Msg*): Model = {
+    val (last, _) = Update.all(model, msgs.toList)
+    last
+  }
 
-  private def effects(model: Model, msgs: Msg*): List[Effect] = Update.all(model, msgs.toList)._2
+  private def effects(model: Model, msgs: Msg*): List[Effect] = {
+    val (_, asked) = Update.all(model, msgs.toList)
+    asked
+  }
 
   private val genName: Gen[String] =
     Gen.element1("Kevin", "케빈", "Zoë 🎄", "王小明", "محمد", "O'Brien & \"Bob\"", "👩‍👩‍👧 Kim")
@@ -131,15 +137,15 @@ object UpdateSpec extends Properties {
   }
 
   def missingNames: Result = {
-    val both = Update(home, Msg.WrapGift)
-    val one  = Update.all(home, List(Msg.FromTyped("  "), Msg.ToTyped("Emma"), Msg.WrapGift))
+    val (both, bothAsked) = Update(home, Msg.WrapGift)
+    val (one, oneAsked)   = Update.all(home, List(Msg.FromTyped("  "), Msg.ToTyped("Emma"), Msg.WrapGift))
     Result.all(
       List(
-        both._1.form.checked ==== true,
-        both._1.page ==== Page.Ask(broken = false),
-        both._2 ==== List(Effect.Focus(Ids.From)),
-        one._1.page ==== Page.Ask(broken = false),
-        one._2.lastOption ==== Effect.Focus(Ids.From).some,
+        both.form.checked ==== true,
+        both.page ==== Page.Ask(broken = false),
+        bothAsked ==== List(Effect.Focus(Ids.From)),
+        one.page ==== Page.Ask(broken = false),
+        oneAsked.lastOption ==== Effect.Focus(Ids.From).some,
       )
     )
   }
@@ -188,8 +194,8 @@ object UpdateSpec extends Properties {
   }
 
   def noReceiver: Result = {
-    val generic        = GiftCard(PersonName.unsafeFrom("Kevin"), none[Receiver], english)
-    val (model, asked) =
+    val generic               = GiftCard(PersonName.unsafeFrom("Kevin"), none[Receiver], english)
+    val (model, asked)        =
       Update.all(
         home,
         List(
@@ -200,14 +206,14 @@ object UpdateSpec extends Properties {
           Msg.WrapGift
         )
       )
-    val opened         = Update(model, Msg.RouteChanged(Route.Gift(generic)))
+    val (opened, openedAsked) = Update(model, Msg.RouteChanged(Route.Gift(generic)))
     Result.all(
       List(
         linkOf(model).map(_.card) ==== generic.some,
         linkOf(model).map(_.url) ==== (base + Route.render(Route.Gift(generic))).some,
         Result.assert(asked.contains(Effect.WriteGift(none, english, none))),
-        Result.assert(opened._2.contains(Effect.WriteGift(none, english, generic.some))),
-        Update.titleOf(opened._1) ==== "A Xmas message for you",
+        Result.assert(openedAsked.contains(Effect.WriteGift(none, english, generic.some))),
+        Update.titleOf(opened) ==== "A Xmas message for you",
         Texts.shareTitleFor(site.texts, generic) ==== "A Christmas gift for you",
         Texts.shareTitleFor(site.texts, card) ==== "A Christmas gift for Emma",
         Texts.headingFor(site.texts, generic) ==== "A Christmas message for you",
@@ -257,7 +263,7 @@ object UpdateSpec extends Properties {
       clicks <- Gen.int(Range.linear(1, 20)).forAll
     } yield {
       val (model, asked) = Update.all(gift, List.fill(clicks)(Msg.ToggleGift))
-      val expected       = if (clicks % 2 == 1) GiftBox.Open else GiftBox.Closed
+      val expected       = if (clicks % 2 === 1) GiftBox.Open else GiftBox.Closed
       Result.all(
         List(
           Update.boxOf(model) ==== expected.some,
@@ -399,16 +405,16 @@ object UpdateSpec extends Properties {
   )
 
   def welcomes: Result = {
-    val blocked = after(gift, Msg.MusicBlocked)
-    val inside  = Update(blocked, Msg.EnterRoom)
-    val preview = after(shared, Msg.VisitGift, Msg.RouteChanged(Route.Gift(card)))
+    val blocked               = after(gift, Msg.MusicBlocked)
+    val (inside, insideAsked) = Update(blocked, Msg.EnterRoom)
+    val preview               = after(shared, Msg.VisitGift, Msg.RouteChanged(Route.Gift(card)))
     Result.all(
       List(
         gift.welcome ==== Welcome.NotNeeded,
         blocked.welcome ==== Welcome.Shown,
-        inside._1.welcome ==== Welcome.Done,
-        inside._2 ==== List(Effect.Focus(Ids.GiftButton)),
-        after(inside._1, Msg.MusicBlocked).welcome ==== Welcome.Done,
+        inside.welcome ==== Welcome.Done,
+        insideAsked ==== List(Effect.Focus(Ids.GiftButton)),
+        after(inside, Msg.MusicBlocked).welcome ==== Welcome.Done,
         after(gift, Msg.ToggleGift, Msg.MusicBlocked).welcome ==== Welcome.NotNeeded,
         after(preview, Msg.MusicBlocked).welcome ==== Welcome.NotNeeded,
         after(home, Msg.MusicBlocked).welcome ==== Welcome.NotNeeded,
@@ -419,12 +425,12 @@ object UpdateSpec extends Properties {
   def backToLink: Result = {
     val visit          = List(Msg.VisitGift, Msg.RouteChanged(Route.Gift(card)))
     val drawn          = after(shared, Msg.QrDrawn(linkOf(shared).fold("")(_.url), "picture"))
-    val (model, asked) = Update(Update.all(drawn, visit)._1, Msg.RouteChanged(Route.Home))
-    val noPicture      = Update(Update.all(shared, visit)._1, Msg.RouteChanged(Route.Home))._2
+    val (model, asked) = Update(after(drawn, visit*), Msg.RouteChanged(Route.Home))
+    val noPicture      = effects(after(shared, visit*), Msg.RouteChanged(Route.Home))
     val url            = linkOf(shared).fold("")(_.url)
     Result.all(
       List(
-        Update.all(drawn, visit)._1.preview ==== linkOf(drawn),
+        after(drawn, visit*).preview ==== linkOf(drawn),
         gift.preview ==== none[SharedLink],
         effects(gift, Msg.BackToLink) ==== List(Effect.Go(Route.Home)),
         model.page ==== drawn.page,
@@ -687,7 +693,7 @@ object UpdateSpec extends Properties {
 
   def focusAfterLanguage: Result = Language.parse("ja").fold(Result.failure) { japanese =>
     def focus(model: Model, choice: Msg*): List[Effect] =
-      Update(after(model, (Msg.OpenLanguages :: choice.toList)*), Msg.LanguagesClosed)._2
+      effects(after(model, (Msg.OpenLanguages :: choice.toList)*), Msg.LanguagesClosed)
     val named                                           = after(home, Msg.ToTyped("Emma"))
     Result.all(
       List(
@@ -718,8 +724,8 @@ object UpdateSpec extends Properties {
         chosen.form.language.code ==== "ja",
         chosen.form.languageChoice ==== LanguageChoice.Chosen,
         asked.lastOption ==== Effect.HideDialog(Ids.LanguagesDialog).some,
-        clicked.map(_._1.form.language.code) ==== "ka".some,
-        clicked.flatMap(_._2.lastOption) ==== Effect.HideDialog(Ids.LanguagesDialog).some,
+        clicked.map { case (model, _) => model.form.language.code } ==== "ka".some,
+        clicked.flatMap { case (_, asked) => asked.lastOption } ==== Effect.HideDialog(Ids.LanguagesDialog).some,
         // The Korean site finds a Korean name.
         SiteLanguage
           .parse("ko")

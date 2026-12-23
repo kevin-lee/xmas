@@ -114,7 +114,7 @@ object ChristmasLookSpec extends Properties {
     )
   }
 
-  private def isPowerOfTwo(n: Int): Boolean = n > 0 && (n & (n - 1)) == 0
+  private def isPowerOfTwo(n: Int): Boolean = n > 0 && (n & (n - 1)) === 0
 
   def quality: Result = {
     val phone   = ChristmasQuality.Phone

@@ -144,7 +144,7 @@ object MessageLayoutSpec extends Properties {
         letters.map(_.x) ==== letters.map(_.x).sorted.reverse,
         // The line is 6 letters wide, and each letter is half as wide as it is high.
         letters.headOption.map(_.x) ==== 125.0.some,
-        fromLeft("ميلاد", TextDirection.RightToLeft).map(_._1) ==== List("د", "ميلا"),
+        fromLeft("ميلاد", TextDirection.RightToLeft).map { case (letter, _) => letter } ==== List("د", "ميلا"),
       )
     )
   }
@@ -158,7 +158,8 @@ object MessageLayoutSpec extends Properties {
         "ל".->(TextDirection.RightToLeft),
         "א".->(TextDirection.RightToLeft),
       ),
-      fromLeft("To דן,", TextDirection.LeftToRight).map(_._1) ==== List("T", "o", "ן", "ד", ","),
+      fromLeft("To דן,", TextDirection.LeftToRight)
+        .map { case (letter, _) => letter } ==== List("T", "o", "ן", "ד", ","),
     )
   )
 

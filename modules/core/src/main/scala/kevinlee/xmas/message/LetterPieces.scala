@@ -1,5 +1,6 @@
 package kevinlee.xmas.message
 
+import cats.syntax.all.*
 import kevinlee.xmas.model.Graphemes
 
 /** Splits a text into the smallest pieces that can move alone and still look right.
@@ -54,7 +55,7 @@ object LetterPieces {
 
   private def isIn(ranges: List[Range], code: Int): Boolean = ranges.exists(_.contains(code))
 
-  private def isMark(code: Int): Boolean = Character.getType(code) == Character.NON_SPACING_MARK.toInt
+  private def isMark(code: Int): Boolean = Character.getType(code) === Character.NON_SPACING_MARK.toInt
 
   private def isArabicLetter(code: Int): Boolean =
     isIn(ArabicRanges, code) && Character.isLetter(code) && !ArabicAlone.contains(code)

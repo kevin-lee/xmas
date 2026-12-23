@@ -1,5 +1,6 @@
 package kevinlee.xmas.three
 
+import cats.syntax.all.*
 import kevinlee.xmas.three.CanvasPaint.{blob, Ctx}
 
 /** The painted trees of the street outside the room (issue 122): the far trees
@@ -57,7 +58,7 @@ private[three] object ChristmasFarTrees {
         val reach = wide * (0.82 + r.next() * 0.36)
         val droop = thick * (0.1 + r.next() * 0.2)
         // the bough
-        g.fillStyle = if (k % 2 == 1) dark else light
+        g.fillStyle = if (k % 2 === 1) dark else light
         g.beginPath()
         g.moveTo(x, y - thick)
         g.lineTo(x + side * reach * 0.45, y - thick * 0.42)

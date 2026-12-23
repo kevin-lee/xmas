@@ -1,5 +1,6 @@
 package kevinlee.xmas.room
 
+import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
 
@@ -84,7 +85,9 @@ object ButtonGlowSpec extends Properties {
     }
 
   def softIsEvenOnScreen: Property =
-    Gen.double(Range.linearFrac(0.0, 1.0)).log("x").map { x =>
+    for {
+      x <- Gen.double(Range.linearFrac(0.0, 1.0)).log("x")
+    } yield {
       val onScreen = math.pow(BlinkCycle.soft(x), 1.0 / BlinkCycle.EyePower)
       Result.assert(math.abs(onScreen - x) < 1e-9).log("on the screen: " + onScreen.toString)
     }
@@ -181,7 +184,7 @@ object ButtonGlowSpec extends Properties {
     )
 
   def whichButtonsPulse: Result = {
-    def pulses(glow: ButtonGlow): Boolean = glow.at(1.0, pointed = false) != glow.at(0.0, pointed = false)
+    def pulses(glow: ButtonGlow): Boolean = glow.at(1.0, pointed = false) =!= glow.at(0.0, pointed = false)
     Result.all(
       List(
         pulses(ButtonGlow.Play) ==== true,
@@ -251,16 +254,16 @@ object ButtonGlowSpec extends Properties {
   }
 
   def blinkRange: Property =
-    genGlow.forAll.map { glow =>
-      Result.all(
-        List(
-          glow.blink(0.0, pointed = false) ==== Glow(0.0, 0.0),
-          glow.blink(1.0, pointed = false) ==== glow.at(1.0, pointed = false),
-          glow.blink(-0.5, pointed = false) ==== Glow(0.0, 0.0),
-          glow.blink(1.5, pointed = false) ==== glow.at(1.0, pointed = false),
-        )
+    for {
+      glow <- genGlow.forAll
+    } yield Result.all(
+      List(
+        glow.blink(0.0, pointed = false) ==== Glow(0.0, 0.0),
+        glow.blink(1.0, pointed = false) ==== glow.at(1.0, pointed = false),
+        glow.blink(-0.5, pointed = false) ==== Glow(0.0, 0.0),
+        glow.blink(1.5, pointed = false) ==== glow.at(1.0, pointed = false),
       )
-    }
+    )
 
   def blinkPointed: Property =
     for {

@@ -1,5 +1,6 @@
 package kevinlee.xmas.music
 
+import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
 
@@ -82,14 +83,14 @@ object MusicPlayerSpec extends Properties {
       val tracks   = Track.all
       val expected =
         if (tracks.lastOption.contains(track)) tracks.headOption else tracks.lift(tracks.indexOf(track) + 1)
-      Some(MusicPlayer.nextTrack(PlayMode.InOrder, track, roll)) ==== expected
+      MusicPlayer.nextTrack(PlayMode.InOrder, track, roll).some ==== expected
     }
 
   def nextShuffle: Property =
     for {
       track <- genTrack.forAll
       roll  <- genRoll.forAll
-    } yield Result.diff(MusicPlayer.nextTrack(PlayMode.Shuffle, track, roll), track)(_ != _)
+    } yield Result.diff(MusicPlayer.nextTrack(PlayMode.Shuffle, track, roll), track)(_ =!= _)
 
   def shuffleReachesAll: Property =
     for {
@@ -97,7 +98,7 @@ object MusicPlayerSpec extends Properties {
     } yield {
       val tracks  = Track.all
       val reached = (0 until tracks.length).map(MusicPlayer.nextTrack(PlayMode.Shuffle, track, _)).toSet
-      reached ==== tracks.filterNot(_ == track).toSet
+      reached ==== tracks.filterNot(_ === track).toSet
     }
 
   def previousAfterNext: Property =
@@ -117,7 +118,7 @@ object MusicPlayerSpec extends Properties {
       val expected =
         if (tracks.headOption.contains(player.track)) tracks.lastOption
         else tracks.lift(tracks.indexOf(player.track) - 1)
-      Some(player.copy(history = Nil).previous.track) ==== expected
+      player.copy(history = Nil).previous.track.some ==== expected
     }
 
   def historyLimit: Property =
@@ -132,7 +133,7 @@ object MusicPlayerSpec extends Properties {
   def startInOrder: Property =
     for {
       roll <- genRoll.forAll
-    } yield Some(MusicPlayer.start(playing = true, PlayMode.InOrder, 45, muted = false, roll).track) ====
+    } yield MusicPlayer.start(playing = true, PlayMode.InOrder, 45, muted = false, roll).track.some ====
       Track.all.headOption
 
   def modeRoundTrip: Property =
@@ -156,19 +157,19 @@ object MusicPlayerSpec extends Properties {
     }
 
   def soundFromZero: Property =
-    genPlayer.map(_.copy(volume = 0)).forAll.map { player =>
-      player.toggleMuted ==== player.copy(volume = MusicPlayer.DefaultVolume, muted = false)
-    }
+    for {
+      player <- genPlayer.map(_.copy(volume = 0)).forAll
+    } yield player.toggleMuted ==== player.copy(volume = MusicPlayer.DefaultVolume, muted = false)
 
   def silence: Property =
-    genPlayer.forAll.map { player =>
-      Result.all(
-        List(
-          player.isSilent ==== (player.muted || player.volume == 0),
-          player.toggleMuted.isSilent ==== !player.isSilent,
-        )
+    for {
+      player <- genPlayer.forAll
+    } yield Result.all(
+      List(
+        player.isSilent ==== (player.muted || player.volume === 0),
+        player.toggleMuted.isSilent ==== !player.isSilent,
       )
-    }
+    )
 
   def clampedVolume: Property =
     for {
