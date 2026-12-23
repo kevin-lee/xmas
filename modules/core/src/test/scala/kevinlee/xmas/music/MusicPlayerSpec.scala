@@ -17,7 +17,9 @@ object MusicPlayerSpec extends Properties {
     property("the history never has more than the maximum", historyLimit),
     property("in order, the first track is the first in the list", startInOrder),
     property("the play mode can be read from its code", modeRoundTrip),
-    property("mute toggles and changes nothing else", muteToggle),
+    property("mute toggles, and changes nothing else when the volume is not 0", muteToggle),
+    property("with the volume at 0, the button turns the sound on at the default volume", soundFromZero),
+    property("the player is silent when it is muted or its volume is 0", silence),
     property("a volume is always from 0 to 100", clampedVolume),
     property("a volume can be read from its text", parseVolumeText),
     example("a text that is not a number gives no volume", parseInvalid),
@@ -140,7 +142,8 @@ object MusicPlayerSpec extends Properties {
 
   def muteToggle: Property =
     for {
-      player <- genPlayer.forAll
+      volume <- Gen.int(Range.linear(1, 100)).forAll
+      player <- genPlayer.map(_.copy(volume = volume)).forAll
     } yield {
       val toggled = player.toggleMuted
       Result.all(
@@ -148,6 +151,21 @@ object MusicPlayerSpec extends Properties {
           toggled.muted ==== !player.muted,
           toggled.copy(muted = player.muted) ==== player,
           toggled.toggleMuted ==== player
+        )
+      )
+    }
+
+  def soundFromZero: Property =
+    genPlayer.map(_.copy(volume = 0)).forAll.map { player =>
+      player.toggleMuted ==== player.copy(volume = MusicPlayer.DefaultVolume, muted = false)
+    }
+
+  def silence: Property =
+    genPlayer.forAll.map { player =>
+      Result.all(
+        List(
+          player.isSilent ==== (player.muted || player.volume == 0),
+          player.toggleMuted.isSilent ==== !player.isSilent,
         )
       )
     }

@@ -123,6 +123,8 @@ object Main extends TyrianIOApp[Msg, Model] {
       Cmd.Batch[IO, Msg](quiet(MusicService.play(track)), inScene(_.setMusic(track.isDefined)))
     case Effect.StorePlaying(playing) => quiet(MusicService.writePlaying(playing))
     case Effect.StoreMode(mode) => quiet(MusicService.writeMode(mode))
+    case Effect.SetSound(volume, muted) => quiet(MusicService.setSound(volume, muted))
+    case Effect.StoreSound(volume, muted) => quiet(MusicService.writeSound(volume, muted))
     case Effect.RollTrack => Cmd.Run(MusicService.roll.map(Msg.MusicNextRolled.apply))
     case Effect.AskPosition => Cmd.Run(MusicService.position.map(Msg.MusicPreviousAt.apply))
     case Effect.Seek(seconds) => quiet(MusicService.seek(seconds))

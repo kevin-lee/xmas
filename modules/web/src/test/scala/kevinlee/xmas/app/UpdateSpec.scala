@@ -5,7 +5,7 @@ import hedgehog.*
 import hedgehog.runner.*
 import kevinlee.xmas.message.GiftBox
 import kevinlee.xmas.model.{GiftCard, Greeting, PersonName, Receiver, Route}
-import kevinlee.xmas.music.{MusicPlayer, PlayMode, Track}
+import kevinlee.xmas.music.{MusicPlayer, PlayMode, Track, VolumeControl}
 import kevinlee.xmas.room.{RecordPlayerPanel, RoomLamp}
 import kevinlee.xmas.site.TrackedPage
 import kevinlee.xmas.view.{Ids, Texts}
@@ -27,6 +27,8 @@ object UpdateSpec extends Properties {
     example("only the loading screen shows until the room is there or failed", loadingScreen),
     example("the box closes when another gift opens", otherGift),
     example("the music plays only on the gift page", musicOnlyOnGiftPage),
+    example("the audio gets the stored volume and mute before the music plays", restoresSound),
+    example("the mute button and the volume bar change the sound, and the browser remembers it", changesSound),
     example("Previous plays the track again after 3 seconds, and goes back before that", previous),
     example("the player folds each time the gift opens, also after the visitor opened it", playerMakesRoom),
     example("the welcome screen shows once, and only to a visitor whose browser blocks the music", welcomes),
@@ -198,7 +200,7 @@ object UpdateSpec extends Properties {
   )
 
   def noRoom: Result = {
-    val capabilities   = Capabilities(webgl = false, coarsePointer = false, canShare = false)
+    val capabilities   = Capabilities(webgl = false, coarsePointer = false, canShare = false, VolumeControl.BarAndMute)
     val (model, asked) = Update(gift, Msg.CapabilitiesDetected(capabilities))
     Result.all(
       List(
@@ -210,8 +212,8 @@ object UpdateSpec extends Properties {
   }
 
   def loadingScreen: Result = {
-    val capabilities                         = Capabilities(webgl = true, coarsePointer = false, canShare = false)
-    val pages                                = List(home, gift, Model.initial(base, Route.BrokenGift))
+    val capabilities = Capabilities(webgl = true, coarsePointer = false, canShare = false, VolumeControl.BarAndMute)
+    val pages        = List(home, gift, Model.initial(base, Route.BrokenGift))
     def ends(model: Model, msg: Msg): Result = {
       val (next, asked) = Update(model, msg)
       Result.all(
@@ -244,13 +246,47 @@ object UpdateSpec extends Properties {
 
   def musicOnlyOnGiftPage: Result = Result.all(
     List(
-      effects(home, Msg.MusicLoaded(player)) ==== List(Effect.Play(none)),
-      effects(gift, Msg.MusicLoaded(player)) ==== List(Effect.Play(Track.GoldenWindows.some)),
+      effects(home, Msg.MusicLoaded(player)) ==== List(Effect.SetSound(45, muted = false), Effect.Play(none)),
+      effects(gift, Msg.MusicLoaded(player)) ====
+        List(Effect.SetSound(45, muted = false), Effect.Play(Track.GoldenWindows.some)),
       after(gift, Msg.MusicLoaded(player), Msg.RouteChanged(Route.Home)).wantedTrack ==== none[Track],
       after(gift, Msg.MusicLoaded(player), Msg.ToggleMusic).wantedTrack ==== none[Track],
       after(gift, Msg.MusicLoaded(player), Msg.MusicNextRolled(0)).wantedTrack ==== Track.SnowyEveningTown.some,
     )
   )
+
+  def restoresSound: Result =
+    effects(gift, Msg.MusicLoaded(player.copy(volume = 20, muted = true))) ====
+      List(Effect.SetSound(20, muted = true), Effect.Play(Track.GoldenWindows.some))
+
+  def changesSound: Result = {
+    val loaded                                                             = after(gift, Msg.MusicLoaded(player))
+    def sound(volume: Int, muted: Boolean, msg: Msg, before: Msg*): Result = {
+      val start         = after(loaded, before*)
+      val (next, asked) = Update(start, msg)
+      Result.all(
+        List(
+          next.music ==== start.music.map(_.copy(volume = volume, muted = muted)),
+          next.wantedTrack ==== start.wantedTrack,
+          asked.filter {
+            case Effect.SetSound(_, _) | Effect.StoreSound(_, _) => true
+            case _ => false
+          } ==== List(Effect.SetSound(volume, muted), Effect.StoreSound(volume, muted)),
+        )
+      )
+    }
+    Result.all(
+      List(
+        sound(45, muted = true, Msg.ToggleMuted),
+        sound(45, muted = false, Msg.ToggleMuted, Msg.ToggleMuted),
+        sound(80, muted = false, Msg.SetVolume(80)),
+        sound(80, muted = false, Msg.SetVolume(80), Msg.ToggleMuted),
+        sound(0, muted = false, Msg.SetVolume(0)),
+        sound(45, muted = false, Msg.ToggleMuted, Msg.SetVolume(0)),
+        effects(gift, Msg.ToggleMuted, Msg.SetVolume(80)) ==== Nil,
+      )
+    )
+  }
 
   def previous: Result = {
     val second = after(gift, Msg.MusicLoaded(player), Msg.MusicNextRolled(0))

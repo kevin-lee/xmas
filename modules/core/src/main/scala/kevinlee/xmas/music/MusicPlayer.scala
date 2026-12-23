@@ -64,9 +64,18 @@ final case class MusicPlayer(
 
   def toggleMode: MusicPlayer = copy(mode = mode.toggled)
 
-  def toggleMuted: MusicPlayer = copy(muted = !muted)
+  /** True when the visitor hears nothing, also while the music plays. */
+  def isSilent: Boolean = muted || volume === 0
 
-  def withVolume(percent: Int): MusicPlayer = copy(volume = MusicPlayer.clampVolume(percent))
+  /** Turns the sound off, or on again at the volume of before. A volume of 0 has no sound to come
+    * back, so the sound then comes back at the default volume.
+    */
+  def toggleMuted: MusicPlayer =
+    if (isSilent) copy(muted = false, volume = if (volume === 0) MusicPlayer.DefaultVolume else volume)
+    else copy(muted = true)
+
+  /** Changes the volume. It also turns the sound on, because the visitor wants to hear the new volume. */
+  def withVolume(percent: Int): MusicPlayer = copy(volume = MusicPlayer.clampVolume(percent), muted = false)
 }
 
 object MusicPlayer {

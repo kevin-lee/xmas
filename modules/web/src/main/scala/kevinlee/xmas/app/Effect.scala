@@ -42,6 +42,8 @@ enum Effect derives Eq, Show {
   case Play(track: Option[Track])
   case StorePlaying(playing: Boolean)
   case StoreMode(mode: PlayMode)
+  case SetSound(volume: Int, muted: Boolean)
+  case StoreSound(volume: Int, muted: Boolean)
   case RollTrack
   case AskPosition
   case Seek(seconds: Double)

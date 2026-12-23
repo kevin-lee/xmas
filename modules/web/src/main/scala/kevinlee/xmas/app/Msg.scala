@@ -47,6 +47,8 @@ enum Msg {
   case MusicPrevious
   case MusicPreviousAt(seconds: Double)
   case ToggleMusicMode
+  case ToggleMuted
+  case SetVolume(percent: Int)
   case SeekMusic(seconds: Double)
   case MusicProgress(seconds: Double, duration: Double)
   case TurntablePressed
