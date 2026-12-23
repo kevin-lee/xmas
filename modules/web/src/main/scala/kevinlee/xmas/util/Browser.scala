@@ -123,6 +123,9 @@ object Browser {
     val _ = dom.window.requestAnimationFrame(_ => done(().asRight))
   }
 
+  /** [[focus]] for an element that the last change of the page adds or replaces. */
+  def focusWhenDrawn(id: String): IO[Unit] = nextFrame *> nextFrame *> focus(id)
+
   /** Scrolls the list of an element until the element is in view. The application draws the page in a frame of the
     * browser, so this waits for the page with the last change.
     */

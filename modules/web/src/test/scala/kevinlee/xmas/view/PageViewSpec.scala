@@ -14,9 +14,13 @@ object PageViewSpec extends Properties {
   override def tests: List[Test] = List(
     example("the form has the inputs From and To, and the greetings only with a name in To", inputs),
     example("the next input of From is To", afterFrom),
-    example("the next input of To is the chosen greeting, and only that greeting is checked", afterTo),
-    example("Enter in a greeting has no next input", afterGreeting),
-    example("the keyboard of a phone shows Next in From and Done in To", keyLabels),
+    example("the next input of To is the language, or the checkbox when To is empty", afterTo),
+    example("only the chosen greeting is checked", checkedGreeting),
+    example("the fields are in the order in which Enter goes through them", fieldOrder),
+    example("To is off while the checkbox for a gift with no name is selected", withoutName),
+    example("the form shows that To needs a name or the checkbox", missingReceiver),
+    example("the next input of each greeting is the button that submits the form", afterGreeting),
+    example("the keyboard of a phone shows Next in From and in To", keyLabels),
     example("the English pages have their texts", englishTexts),
     example("the Korean pages have no English text, and the message stays in its language", koreanTexts),
     example("each page but the welcome screen has the switch for the language of the site", switch),
@@ -46,38 +50,81 @@ object PageViewSpec extends Properties {
 
   def inputs: Result = Result.all(
     List(
-      attributes("type") ==== List("text".some, "text".some),
-      attributes("id").take(2) ==== List(Ids.From.some, Ids.To.some),
-      attributes("type", Msg.ToTyped("Emma")) ==== List("text".some, "text".some, "radio".some, "radio".some),
+      attributes("type") ==== List("text".some, "text".some, "checkbox".some),
+      attributes("id") ==== List(Ids.From.some, Ids.To.some, Ids.WithoutName.some),
+      attributes("type", Msg.ToTyped("Emma")) ====
+        List("text".some, "text".some, "checkbox".some, "radio".some, "radio".some),
     )
   )
 
   def afterFrom: Result = Result.all(
-    List(List.empty[Msg], List(Msg.FromTyped("Kevin"))).map(msgs =>
-      attributes(EnterKey.NextId, msgs*).headOption ==== Ids.To.some.some
+    List(
+      attributes(EnterKey.NextId).headOption ==== Ids.To.some.some,
+      attributes(EnterKey.NextId, Msg.FromTyped("Kevin")).headOption ==== Ids.To.some.some,
+      // To is off, and an input that is off cannot get the focus.
+      attributes(EnterKey.NextId, Msg.WithoutNameSet(true)).headOption ==== Ids.WithoutName.some.some,
+      // From cannot stay empty, so Enter submits the form, which shows what is missing.
+      attributes(EnterKey.NextIdWhenEmpty).headOption ==== none[String].some,
     )
   )
 
   def afterTo: Result = Result.all(
+    List(
+      attributes(EnterKey.NextId, Msg.ToTyped("Emma")).slice(1, 3) ====
+        List(Ids.MessageLanguage.some, Ids.MessageLanguage.some),
+      attributes(EnterKey.NextIdWhenEmpty).slice(1, 3) ==== List(Ids.WithoutName.some, none),
+    )
+  )
+
+  def checkedGreeting: Result = Result.all(
     Languages.English.language.message.greetings.toList.map { greeting =>
-      val msgs = List(Msg.ToTyped("Emma"), Msg.GreetingChosen(greeting))
-      Result.all(
-        List(
-          attributes(EnterKey.NextId, msgs*).lift(1).flatten ==== Ids.greeting(greeting).some,
-          // The style sheet highlights the greeting with the attribute `checked`.
-          inputsAfter(msgs*).filter(_.contains(" checked")).flatMap(attributeOf("id")) ====
-            List(Ids.greeting(greeting)),
-        )
-      )
+      // The style sheet highlights the greeting with the attribute `checked`.
+      inputsAfter(Msg.ToTyped("Emma"), Msg.GreetingChosen(greeting))
+        .filter(_.contains(" checked"))
+        .flatMap(attributeOf("id")) ==== List(Ids.greeting(greeting))
     }
   )
 
   def afterGreeting: Result =
-    attributes(EnterKey.NextId, Msg.FromTyped("Kevin"), Msg.ToTyped("Emma")).drop(2) ==== List(none, none)
+    attributes(EnterKey.NextId, Msg.FromTyped("Kevin"), Msg.ToTyped("Emma")).drop(3) ====
+      List(Ids.Wrap.some, Ids.Wrap.some)
 
-  def keyLabels: Result =
-    attributes("enterkeyhint", Msg.FromTyped("Kevin"), Msg.ToTyped("Emma")).take(2) ====
-      List("next".some, "done".some)
+  def keyLabels: Result = attributes("enterkeyhint").take(2) ==== List("next".some, "next".some)
+
+  def withoutName: Result = {
+    def boxAndTo(msgs: Msg*): List[(Boolean, Boolean, Option[String])] =
+      inputsAfter(msgs*).slice(1, 3).map { input =>
+        (input.contains(" disabled"), input.contains(" checked"), attributeOf("value")(input).filter(_.nonEmpty))
+      }
+    Result.all(
+      List(
+        boxAndTo(Msg.ToTyped("Emma")) ==== List((false, false, "Emma".some), (false, false, none)),
+        boxAndTo(Msg.ToTyped("Emma"), Msg.WithoutNameSet(true)) ==== List((true, false, none), (false, true, none)),
+        inputsAfter(Msg.ToTyped("Emma"), Msg.WithoutNameSet(true)).length ==== 3,
+      )
+    )
+  }
+
+  def missingReceiver: Result = {
+    val missing = "Enter a name, or select “Send without a name”."
+    val asked   = after(home, Msg.FromTyped("Kevin"), Msg.WrapGift)
+    Result.all(
+      List(
+        textsOf(asked).filter(_ === missing) ==== List(missing),
+        attributes("aria-invalid", Msg.FromTyped("Kevin"), Msg.WrapGift).take(2) ==== List("false".some, "true".some),
+        textsOf(after(asked, Msg.ToTyped("Emma"))).filter(_ === missing) ==== Nil,
+        textsOf(after(asked, Msg.WithoutNameSet(true))).filter(_ === missing) ==== Nil,
+      )
+    )
+  }
+
+  def fieldOrder: Result = {
+    val page  = PageView.view(after(home, Msg.ToTyped("Emma"))).toString
+    val ids   = List(Ids.From, Ids.To, Ids.WithoutName, Ids.MessageLanguage) ++
+      Languages.English.language.message.greetings.toList.map(Ids.greeting) ++ List(Ids.Wrap)
+    val found = ids.map(name => page.indexOf(" id=\"" + name + "\""))
+    Result.assert(found.forall(_ >= 0) && found === found.sorted).log(found.show)
+  }
 
   /** The texts of a page in their order, with the hints and the labels in the attributes. */
   private def textsOf(model: Model): List[String] = {
@@ -110,15 +157,17 @@ object PageViewSpec extends Properties {
           "From",
           "Your name",
           "Enter your name.",
-          "To (optional)",
+          "To",
           "Their name",
+          "Send without a name",
+          "Enter a name, or select “Send without a name”.",
           "Language of the message",
           "English",
           "The message starts with",
           "Merry Christmas",
           "Wrap the gift",
         ) ++ badge,
-        textsOf(named).slice(8, 11) ==== List("The message starts with", "Dear Emma,", "Emma,"),
+        textsOf(named).slice(9, 12) ==== List("The message starts with", "Dear Emma,", "Emma,"),
         textsOf(after(home, Msg.RouteChanged(Route.BrokenGift))).take(1) ====
           List("This link is not complete. Ask the sender for the link again, or make a new gift here."),
         textsOf(after(named, Msg.WrapGift)) ==== List(
@@ -166,7 +215,7 @@ object PageViewSpec extends Properties {
       List(
         hasNoEnglish(after(start, Msg.WrapGift)),
         hasNoEnglish(named, "Emma"),
-        textsOf(named).slice(8, 12) ==== List("메시지의 첫 줄", "Emma에게,", "Emma께,", "Emma,"),
+        textsOf(named).slice(9, 13) ==== List("메시지의 첫 줄", "Emma에게,", "Emma께,", "Emma,"),
         hasNoEnglish(after(named, Msg.WrapGift), "Emma"),
         hasNoEnglish(gift, "Emma"),
         hasNoEnglish(after(gift, Msg.MusicBlocked), "Emma"),
@@ -241,7 +290,7 @@ object PageViewSpec extends Properties {
 
   def switch: Result = {
     val gift  = giftOf("#/m/WyJLZXZpbiIsIkVtbWEiXQ")
-    val pages = List(home, after(home, Msg.FromTyped("Kevin"), Msg.WrapGift), gift)
+    val pages = List(home, after(home, Msg.FromTyped("Kevin"), Msg.WithoutNameSet(true), Msg.WrapGift), gift)
     Result.all(
       pages.map(optionsOf(Ids.SiteLanguage, _) ==== optionsWith(Languages.sites.map(_.language), "en")) :+
         (optionsOf(Ids.SiteLanguage, after(gift, Msg.MusicBlocked)) ==== Nil) :+

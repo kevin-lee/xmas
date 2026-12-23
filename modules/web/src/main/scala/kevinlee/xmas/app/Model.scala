@@ -32,11 +32,13 @@ enum LanguageChoice derives Eq, Show {
 }
 
 /** What the sender typed and chose. `language` is the language of the message, and `greeting` is one of its greetings.
-  * `checked` is true after the sender pressed the button, and then the form shows what is missing.
+  * `withoutName` is true when the sender
+  * selected a gift with no name. The typed name stays in `to`, but the gift does not have it. `checked` is true after the sender pressed the button, and then the form shows what is missing.
   */
 final case class GiftForm(
   from: String,
   to: String,
+  withoutName: Boolean,
   language: Language,
   languageChoice: LanguageChoice,
   greeting: Greeting,
@@ -45,10 +47,14 @@ final case class GiftForm(
       Show {
 
   def sender: Option[PersonName]   = GiftForm.nameOf(from)
-  def receiver: Option[PersonName] = GiftForm.nameOf(to)
+  def receiver: Option[PersonName] = if (withoutName) none[PersonName] else GiftForm.nameOf(to)
 
-  /** The card, when the name of the sender is there. The receiver is optional. */
-  def card: Option[GiftCard] = sender.map(GiftCard(_, receiver.map(Receiver(_, greeting)), language))
+  /** Whether the sender still has to type a name in To or to select a gift with no name. */
+  def receiverMissing: Boolean = receiver.isEmpty && !withoutName
+
+  /** The card, when the form has everything that it needs. */
+  def card: Option[GiftCard] =
+    sender.filterNot(_ => receiverMissing).map(GiftCard(_, receiver.map(Receiver(_, greeting)), language))
 
   private def in(next: Language): GiftForm = copy(language = next, greeting = next.greetingLike(greeting))
 
@@ -66,7 +72,7 @@ object GiftForm {
 
   /** A new form with no names. The message starts in `site`, the language of the site. */
   def empty(site: Language): GiftForm =
-    GiftForm("", "", site, LanguageChoice.FollowsSite, site.defaultGreeting, checked = false)
+    GiftForm("", "", withoutName = false, site, LanguageChoice.FollowsSite, site.defaultGreeting, checked = false)
 
   /** The name in a typed text. Some devices type "é" as "e" and an accent, or "한" as 3 letters. The
     * composed form of Unicode (NFC) makes them 1 character, so the link is short and always the same.
@@ -77,6 +83,7 @@ object GiftForm {
   def of(card: GiftCard): GiftForm = GiftForm(
     card.from.value,
     card.to.fold("")(_.name.value),
+    withoutName = card.to.isEmpty,
     card.language,
     LanguageChoice.Chosen,
     card.to.fold(card.language.defaultGreeting)(_.greeting),

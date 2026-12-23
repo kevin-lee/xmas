@@ -110,8 +110,18 @@ object Update {
   /** The browser closes the pop-up and then sends [[Msg.LanguagesClosed]]. */
   private def chooseLanguage(model: Model, language: Language): Result = {
     val (next, effects) = withForm(model, model.form.withChosen(language))
-    (next, effects ++ model.languagePicker.as(Effect.HideDialog(Ids.LanguagesDialog)).toList)
+    (
+      next.copy(languagePicker = next.languagePicker.map(_.copy(chosen = true))),
+      effects ++ model.languagePicker.as(Effect.HideDialog(Ids.LanguagesDialog)).toList,
+    )
   }
+
+  /** The focus after the pop-up with the languages closed. After a choice it goes to the next input of the form, because
+    * Enter on the button would only open the pop-up again. With no choice it goes back to the button.
+    */
+  private def focusAfter(picker: LanguagePicker, form: GiftForm): Effect =
+    if (picker.chosen) Effect.FocusWhenDrawn(form.receiver.fold(Ids.Wrap)(_ => Ids.greeting(form.greeting)))
+    else Effect.Focus(Ids.MessageLanguage)
 
   private def withMusic(model: Model)(change: MusicPlayer => (MusicPlayer, List[Effect])): Result =
     model.music.fold(only(model)) { player =>
@@ -152,7 +162,8 @@ object Update {
         ),
       )
     case None =>
-      (model.copy(form = model.form.copy(checked = true)), List(Effect.Focus(Ids.From)))
+      val missing = if (model.form.sender.isEmpty) Ids.From else Ids.To
+      (model.copy(form = model.form.copy(checked = true)), List(Effect.Focus(missing)))
   }
 
   /** The next model and the effects. A move to another page also sends a page view. The first address comes through
@@ -188,6 +199,7 @@ object Update {
 
     case Msg.FromTyped(text) => withForm(model, model.form.copy(from = text))
     case Msg.ToTyped(text) => withForm(model, model.form.copy(to = text))
+    case Msg.WithoutNameSet(selected) => withForm(model, model.form.copy(withoutName = selected))
     case Msg.MessageLanguageChosen(language) => chooseLanguage(model, language)
 
     case Msg.OpenLanguages =>
@@ -203,9 +215,9 @@ object Update {
       model.languagePicker.flatMap(_.marked).fold(only(model))(chooseLanguage(model, _))
     case Msg.CloseLanguages => (model, List(Effect.HideDialog(Ids.LanguagesDialog)))
     case Msg.LanguagesClosed =>
-      if (model.languagePicker.isDefined)
-        (model.copy(languagePicker = none[LanguagePicker]), List(Effect.Focus(Ids.MessageLanguage)))
-      else only(model)
+      model.languagePicker.fold(only(model)) { picker =>
+        (model.copy(languagePicker = none[LanguagePicker]), List(focusAfter(picker, model.form)))
+      }
 
     case Msg.GreetingChosen(greeting) => withForm(model, model.form.copy(greeting = greeting))
     case Msg.WrapGift => wrap(model)

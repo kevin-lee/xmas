@@ -53,7 +53,7 @@ object BuiltWithViewSpec extends Properties {
   )
 
   def badge: Result = {
-    val link = after(form, Msg.FromTyped("Kevin"), Msg.WrapGift)
+    val link = after(form, Msg.FromTyped("Kevin"), Msg.WithoutNameSet(true), Msg.WrapGift)
     Result.all(List(form, link).map(html).flatMap { page =>
       has(page, ">Built with Scala<") :: has(page, ">Scala 3 · Scala.js · Tyrian<") :: common(page)
     })

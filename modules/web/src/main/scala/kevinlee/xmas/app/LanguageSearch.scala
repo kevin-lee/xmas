@@ -87,14 +87,14 @@ object LanguageSearch {
 }
 
 /** The pop-up with the languages of a message. `marked` is the language that Enter chooses. It is empty when the search
-  * finds nothing.
+  * finds nothing. `chosen` is true after the sender chose a language, while the browser closes the pop-up.
   */
-final case class LanguagePicker(query: String, marked: Option[Language]) derives Eq, Show
+final case class LanguagePicker(query: String, marked: Option[Language], chosen: Boolean) derives Eq, Show
 
 object LanguagePicker {
 
   /** The pop-up when it opens, with the mark on the language of now. */
-  def start(current: Language): LanguagePicker = LanguagePicker("", current.some)
+  def start(current: Language): LanguagePicker = LanguagePicker("", current.some, chosen = false)
 
   extension (picker: LanguagePicker) {
 
@@ -102,8 +102,8 @@ object LanguagePicker {
 
     /** The mark goes to the first result, or back to the language of now when the search is empty again. */
     def searched(query: String, languages: List[NamedLanguage], current: Language): LanguagePicker =
-      if (query.trim.isEmpty) LanguagePicker(query, current.some)
-      else LanguagePicker(query, LanguageSearch.find(languages, query).headOption.map(_.language))
+      if (query.trim.isEmpty) picker.copy(query = query, marked = current.some)
+      else picker.copy(query = query, marked = LanguageSearch.find(languages, query).headOption.map(_.language))
 
     /** Moves the mark. After the last language comes the first one. */
     def moved(steps: Int, languages: List[NamedLanguage]): LanguagePicker = {

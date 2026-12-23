@@ -18,6 +18,9 @@ object UpdateSpec extends Properties {
     example("a name typed with separate accents or Korean letters gives the same link", composedNames),
     example("a gift with no receiver is for anyone", noReceiver),
     example("an empty sender keeps the form, shows what is missing and moves the focus there", missingNames),
+    example("a sender with no name in To must choose a gift with no name", missingReceiver),
+    example("a gift with no name keeps the typed name for later, and the tag changes at once", withoutName),
+    example("the form of a link with no name has the checkbox selected", formOfNoName),
     example("the tag of the gift box shows the name while the sender types it", tagFollowsTyping),
     example("the picture of an older link does not replace the picture of the new link", lateQr),
     example("a gift link opens the gift page with a closed box", opensGiftPage),
@@ -46,6 +49,7 @@ object UpdateSpec extends Properties {
     example("another language for the message changes the greeting and the tag", messageLanguage),
     example("the pop-up with the languages opens at the language of now, and the focus goes back", opensLanguages),
     example("the search moves the mark, and Enter chooses the language with the mark", searchesLanguage),
+    example("after the choice of a language, the focus moves to the next input of the form", focusAfterLanguage),
     example("a search with no result chooses nothing", findsNoLanguage),
     example("the pop-up with the languages keeps the arrow keys, and closes on another page", languagesInFront),
     example("the language of a gift stays the one of its link", giftKeepsLanguage),
@@ -140,6 +144,49 @@ object UpdateSpec extends Properties {
     )
   }
 
+  def missingReceiver: Result = Result.all(
+    List("", "  ").map { typed =>
+      val (model, asked) = Update.all(home, List(Msg.FromTyped("Kevin"), Msg.ToTyped(typed), Msg.WrapGift))
+      Result.all(
+        List(
+          model.page ==== Page.Ask(broken = false),
+          model.form.checked ==== true,
+          asked ==== List(Effect.Focus(Ids.To)),
+        )
+      )
+    }
+  )
+
+  def withoutName: Result = {
+    val typed            = after(home, Msg.FromTyped("Kevin"), Msg.ToTyped("Emma"))
+    val (off, cleared)   = Update(typed, Msg.WithoutNameSet(true))
+    val (back, restored) = Update(off, Msg.WithoutNameSet(false))
+    Result.all(
+      List(
+        off.form.to ==== "Emma",
+        off.receiver ==== none[PersonName],
+        cleared ==== List(Effect.WriteGift(none, english, none)),
+        linkOf(after(off, Msg.WrapGift)).map(_.card.to) ==== none[Receiver].some,
+        back ==== typed,
+        restored ==== List(Effect.WriteGift(PersonName.fromInput("Emma"), english, none)),
+        // The checkbox is not the name of the sender.
+        effects(home, Msg.WithoutNameSet(true), Msg.WrapGift) ==== List(Effect.Focus(Ids.From)),
+      )
+    )
+  }
+
+  def formOfNoName: Result = {
+    val sent = after(home, Msg.FromTyped("Kevin"), Msg.WithoutNameSet(true), Msg.WrapGift, Msg.ChangeNames)
+    Result.all(
+      List(
+        sent.form.withoutName ==== true,
+        after(shared, Msg.ChangeNames).form.withoutName ==== false,
+        // The form gives the same link again.
+        Result.assert(linkOf(after(sent, Msg.WrapGift)).isDefined),
+      )
+    )
+  }
+
   def noReceiver: Result = {
     val generic        = GiftCard(PersonName.unsafeFrom("Kevin"), none[Receiver], english)
     val (model, asked) =
@@ -148,6 +195,7 @@ object UpdateSpec extends Properties {
         List(
           Msg.FromTyped("Kevin"),
           Msg.ToTyped("  "),
+          Msg.WithoutNameSet(true),
           Msg.GreetingChosen(english.message.greetings.last),
           Msg.WrapGift
         )
@@ -447,7 +495,9 @@ object UpdateSpec extends Properties {
         // Typing and the QR code change the state, not the page.
         viewsIn(effects(home, Msg.FromTyped("Kevin"), Msg.ToTyped("Emma"))) ==== Nil,
         viewsIn(effects(home, Msg.WrapGift)) ==== Nil,
-        effects(home, Msg.FromTyped("Kevin"), Msg.WrapGift).filter(effect => viewsIn(List(effect)).nonEmpty) ====
+        effects(home, Msg.FromTyped("Kevin"), Msg.WithoutNameSet(true), Msg.WrapGift).filter(effect =>
+          viewsIn(List(effect)).nonEmpty
+        ) ====
           List(Effect.TrackPageView(base, TrackedPage.Link)),
         viewsIn(
           effects(shared, Msg.QrDrawn(linkOf(shared).fold("")(_.url), "qr"), Msg.LinkCopied(LinkCopy.Copied))
@@ -548,6 +598,7 @@ object UpdateSpec extends Properties {
           GiftForm(
             "케빈",
             "지우",
+            withoutName = false,
             korean.language,
             LanguageChoice.FollowsSite,
             korean.language.defaultGreeting,
@@ -621,7 +672,7 @@ object UpdateSpec extends Properties {
     Result.all(
       List(
         home.languagePicker ==== none[LanguagePicker],
-        open ==== home.copy(languagePicker = LanguagePicker("", english.some).some),
+        open ==== home.copy(languagePicker = LanguagePicker("", english.some, chosen = false).some),
         shown ==== List(Effect.ShowDialogAt(Ids.LanguagesDialog, "message-language-en")),
         asked ==== open,
         hidden ==== List(Effect.HideDialog(Ids.LanguagesDialog)),
@@ -630,6 +681,24 @@ object UpdateSpec extends Properties {
         focus ==== List(Effect.Focus(Ids.MessageLanguage)),
         again ==== home,
         nothing ==== Nil,
+      )
+    )
+  }
+
+  def focusAfterLanguage: Result = Language.parse("ja").fold(Result.failure) { japanese =>
+    def focus(model: Model, choice: Msg*): List[Effect] =
+      Update(after(model, (Msg.OpenLanguages :: choice.toList)*), Msg.LanguagesClosed)._2
+    val named                                           = after(home, Msg.ToTyped("Emma"))
+    Result.all(
+      List(
+        focus(named, Msg.MessageLanguageChosen(japanese)) ====
+          List(Effect.FocusWhenDrawn(Ids.greeting(japanese.defaultGreeting))),
+        // Enter keeps the language of now and moves on too.
+        focus(named, Msg.MarkedLanguageChosen) ==== List(Effect.FocusWhenDrawn(Ids.greeting(dear))),
+        focus(home, Msg.MarkedLanguageChosen) ==== List(Effect.FocusWhenDrawn(Ids.Wrap)),
+        focus(named, Msg.WithoutNameSet(true), Msg.MarkedLanguageChosen) ====
+          List(Effect.FocusWhenDrawn(Ids.Wrap)),
+        focus(named, Msg.LanguageSearched("ja")) ==== List(Effect.Focus(Ids.MessageLanguage)),
       )
     )
   }
@@ -690,7 +759,7 @@ object UpdateSpec extends Properties {
     val secret        = GiftCard(PersonName.unsafeFrom("케빈"), none[Receiver], korean.language)
     val opened        = Model.initial(base, site, Route.Gift(secret))
     val (next, asked) = Update(opened, Msg.SiteLanguageChosen(korean))
-    val sent          = after(home, Msg.FromTyped("Kevin"), Msg.WrapGift)
+    val sent          = after(home, Msg.FromTyped("Kevin"), Msg.WithoutNameSet(true), Msg.WrapGift)
     val toKorean      = Msg.SiteLanguageChosen(korean)
     Result.all(
       List(

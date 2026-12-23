@@ -32,6 +32,8 @@ object SiteTexts {
     fromMissing: String,
     to: String,
     toHint: String,
+    toMissing: String,
+    withoutName: String,
     messageLanguage: String,
     searchLanguage: String,
     noLanguage: String,

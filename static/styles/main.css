@@ -142,14 +142,14 @@ button {
   margin-top: 14px;
 }
 
-.field label,
+.field > label[for],
 .greet legend {
   display: block;
   font-size: 14px;
   font-weight: 600;
 }
 
-.field input {
+.field input[type="text"] {
   width: 100%;
   margin-top: 2px;
   padding: 6px 2px;
@@ -160,13 +160,36 @@ button {
   font: 400 27px / 1.3 var(--font-hand);
 }
 
-.field input:focus {
+.field input[type="text"]:focus {
   outline: 0;
   border-color: var(--red);
 }
 
 .field input::placeholder {
   color: #8f7756;
+}
+
+/* To, while the gift has no name. */
+.field input[type="text"]:disabled {
+  opacity: 0.45;
+}
+
+.without-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  margin-top: 4px;
+  padding: 4px 0;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.without-name input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--red);
 }
 
 .error {
