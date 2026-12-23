@@ -41,8 +41,10 @@ object MessageFont {
   /** The font for basic Latin letters, and for each script with its own font. */
   val Default: MessageFont = MessageFont(AlphabetFont.Marker, none[HanFont])
 
-  /** The fonts of the other scripts, with the parts of Unicode that have their letters. */
-  private val OtherScripts: List[(String, List[Range])] = List(
+  /** The fonts of the other scripts, with the parts of Unicode that have their letters. `font-scripts.css` has the same
+    * parts, and `FontStylesSpec` compares them.
+    */
+  val ScriptFonts: List[(String, List[Range])] = List(
     "Gaegu"               -> List(0x1100 to 0x11ff, 0x3130 to 0x318f, 0xac00 to 0xd7a3),
     "Playpen Sans Deva"   -> List(0x0900 to 0x0963, 0x0966 to 0x097f),
     "Playpen Sans Arabic" -> List(
@@ -60,15 +62,15 @@ object MessageFont {
     "Noto Serif Kannada"  -> List(0x0c80 to 0x0cff),
     "Noto Serif Gujarati" -> List(0x0a80 to 0x0aff),
     // The marks at the end of a sentence (U+0964 and U+0965) are the same in Hindi, Bengali and Gurmukhi. They come from
-    // this font, because it is the smallest one. `font-scripts.css` has the same parts of Unicode.
+    // this font, because it is the smallest one.
     "Noto Serif Gurmukhi" -> List(0x0964 to 0x0965, 0x0a00 to 0x0a7f),
     "Noto Serif Sinhala"  -> List(0x0d80 to 0x0dff),
     "Playpen Sans Thai"   -> List(0x0e00 to 0x0e7f),
     "Noto Serif Georgian" -> List(0x10a0 to 0x10ff, 0x1c90 to 0x1cbf, 0x2d00 to 0x2d2f),
-    "Noto Serif Armenian" -> List(0x0530 to 0x058f),
+    "Noto Serif Armenian" -> List(0x0530 to 0x058f, 0xfb13 to 0xfb17),
     "Noto Serif Lao"      -> List(0x0e80 to 0x0eff),
-    "Noto Serif Khmer"    -> List(0x1780 to 0x17ff),
-    "Padauk"              -> List(0x1000 to 0x109f),
+    "Noto Serif Khmer"    -> List(0x1780 to 0x17ff, 0x19e0 to 0x19ff),
+    "Padauk"              -> List(0x1000 to 0x109f, 0xa92e to 0xa92e, 0xa9e0 to 0xa9fe, 0xaa60 to 0xaa7f),
   )
 
   /** The letters after the basic Latin ones that the marker font has too. */
@@ -133,12 +135,12 @@ object MessageFont {
     }
 
     /** The names of all fonts, in the order in which the browser looks for a letter. */
-    def families: List[String] = mainFamilies ++ OtherScripts.map { case (family, _) => family }
+    def families: List[String] = mainFamilies ++ ScriptFonts.map { case (family, _) => family }
 
     /** The names of the fonts that the page must load for `text`. */
     def familiesFor(text: String): List[String] = {
       val codes = Graphemes.codePoints(text)
-      mainFamilies ++ OtherScripts.collect { case (family, ranges) if hasIn(codes, ranges) => family }
+      mainFamilies ++ ScriptFonts.collect { case (family, ranges) if hasIn(codes, ranges) => family }
     }
 
     /** The value for the style `font-family` and for a canvas. The last fonts are on some devices. */
