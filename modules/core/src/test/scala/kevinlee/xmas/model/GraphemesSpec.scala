@@ -10,6 +10,7 @@ object GraphemesSpec extends Properties {
     example("the vowels and the tones of Thai and Lao stay with their letter", signs),
     example("the characters of Japanese and Chinese are each alone", alone),
     example("an emoji of several parts and a flag are 1 character", emoji),
+    example("a digit and the key around it are 1 character", keycap),
   )
 
   def stacked: Result = Result.all(
@@ -31,4 +32,7 @@ object GraphemesSpec extends Properties {
   def alone: Result = Graphemes.split("聖誕快樂！メリー") ==== List("聖", "誕", "快", "樂", "！", "メ", "リ", "ー")
 
   def emoji: Result = Graphemes.split("👩‍👩‍👧🇰🇷👍🏽") ==== List("👩‍👩‍👧", "🇰🇷", "👍🏽")
+
+  // The key is the enclosing mark U+20E3.
+  def keycap: Result = Graphemes.split("1\uFE0F\u20E32\u20E3") ==== List("1\uFE0F\u20E3", "2\u20E3")
 }

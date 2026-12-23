@@ -9,6 +9,7 @@ object GardenTreeSpec extends Properties {
 
   override def tests: List[Test] = List(
     example("the garden has 3 bare trees at the places of the old ones", sites),
+    example("a limb ends at its length along its direction, and its middle is half of the way", limbPoints),
     example("each limb but the trunk starts where another limb ends", joined),
     example("a limb is never thicker than the limb that it grows from", thinner),
     example("each tree forks low and is not tall, so that its limbs show in the window", lowAndWide),
@@ -40,6 +41,11 @@ object GardenTreeSpec extends Properties {
           .log("each trunk starts in the ground and grows up"),
       )
     )
+
+  def limbPoints: Result = {
+    val limb = TreeLimb(from = Vec3(1.0, 2.0, 3.0), direction = Vec3(0.0, 1.0, 0.0), length = 4.0, radius = 0.1)
+    Result.all(List(limb.to ==== Vec3(1.0, 6.0, 3.0), limb.middle ==== Vec3(1.0, 4.0, 3.0)))
+  }
 
   def joined: Result =
     Result.all(

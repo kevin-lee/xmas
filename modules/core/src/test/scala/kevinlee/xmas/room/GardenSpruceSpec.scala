@@ -3,11 +3,13 @@ package kevinlee.xmas.room
 import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
+import kevinlee.xmas.model.Vec3
 
 object GardenSpruceSpec extends Properties {
 
   override def tests: List[Test] = List(
     example("the garden has 7 spruces at the places of the old conifers, and 2 of them are young", sites),
+    example("the tip of a bough follows its yaw and its pitch", tip),
     example("each spruce has boughs in whorls from near the ground to its top", whorls),
     example("a low bough hangs down and a bough at the top points up", pitch),
     example("a low bough is longer than a bough at the top, and no bough is longer than the tree is wide", reach),
@@ -37,6 +39,22 @@ object GardenSpruceSpec extends Properties {
         young.length ==== 2,
         // From the room only the lowest 3 m of a near tree show, so a young spruce shows its top.
         Result.assert(spruces.exists(_.height > 5.0)).log(s"heights: ${spruces.map(_.height)}"),
+      )
+    )
+  }
+
+  def tip: Result = {
+    val root                                                      = Vec3(1.0, 2.0, 3.0)
+    def tipIs(yaw: Double, pitch: Double, expected: Vec3): Result = {
+      val at = SpruceBough(root, yaw, pitch, roll = 0.0, length = 2.0, width = 0.5, snow = none[Double]).tip
+      Result.assert(at.distanceTo(expected) < 1e-9).log(s"yaw $yaw, pitch $pitch: $at")
+    }
+    Result.all(
+      List(
+        tipIs(yaw = 0.0, pitch = 0.0, Vec3(3.0, 2.0, 3.0)),
+        // A positive yaw turns the bough to -z.
+        tipIs(yaw = math.Pi / 2.0, pitch = 0.0, Vec3(1.0, 2.0, 1.0)),
+        tipIs(yaw = 0.0, pitch = math.Pi / 2.0, Vec3(1.0, 4.0, 3.0)),
       )
     )
   }

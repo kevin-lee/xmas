@@ -13,6 +13,7 @@ object SurfaceMapSpec extends Properties {
     property("each part of a direction is a byte", bytes),
     example("the gaps between floor boards are matt, and worn wood is more matt than new wood", roughness),
     example("moonlight reaches a point in the room only through the window", windowPoint),
+    example("moonlight comes through the window up to each of its 4 edges, and not beside it", windowEdges),
     example("the air and the floor have the values that Kevin selected in the mock-up", selectedValues),
   )
 
@@ -91,6 +92,22 @@ object SurfaceMapSpec extends Properties {
         Result.assert(SurfaceMap.boardRoughness(scuff = 0, luminance = 1.0) >= 0).log("at least 0"),
       )
     )
+
+  def windowEdges: Result = {
+    val middle                               = (ChristmasRoom.Sill + ChristmasRoom.WindowTop) / 2.0
+    // A point in the room 10 cm along the light from a point on the plane of the window.
+    def isLit(x: Double, y: Double): Boolean =
+      MoonShaft.windowPoint(Vec3(x, y, MoonShaft.WindowZ) + (MoonShaft.Direction * 0.1)).isDefined
+    val half                                 = ChristmasRoom.WindowHalfWidth
+    Result.all(
+      List(
+        (isLit(-half + 0.05, middle), isLit(-half - 0.05, middle)) ==== ((true, false)),
+        (isLit(half - 0.05, middle), isLit(half + 0.05, middle)) ==== ((true, false)),
+        (isLit(0.0, ChristmasRoom.Sill + 0.05), isLit(0.0, ChristmasRoom.Sill - 0.05)) ==== ((true, false)),
+        (isLit(0.0, ChristmasRoom.WindowTop - 0.05), isLit(0.0, ChristmasRoom.WindowTop + 0.05)) ==== ((true, false)),
+      )
+    )
+  }
 
   def windowPoint: Result = {
     val light  = MoonShaft.Direction

@@ -37,6 +37,7 @@ object UpdateSpec extends Properties {
     example("the player folds each time the gift opens, also after the visitor opened it", playerMakesRoom),
     example("the welcome screen shows once, and only to a visitor whose browser blocks the music", welcomes),
     example("the sender comes back from the gift to the same link", backToLink),
+    example("the gift page has the name and the link of its own gift, not of another one", ownGift),
     example("a click on a lamp turns it and keeps the choice", lamp),
     example("Send your own starts with an empty form", sendYourOwn),
     example("the button of the link shows the result of the copy, and gets its text back", copyLink),
@@ -442,6 +443,20 @@ object UpdateSpec extends Properties {
         Result.assert(!asked.contains(Effect.DrawQr(url))),
         // A visitor has no link to go back to.
         after(gift, Msg.RouteChanged(Route.Home)).page ==== Page.Ask(broken = false),
+      )
+    )
+  }
+
+  def ownGift: Result = {
+    val other = GiftCard(PersonName.unsafeFrom("Kevin"), Receiver(PersonName.unsafeFrom("Noah"), dear).some, english)
+    val typed = after(home, Msg.ToTyped("Olivia"))
+    Result.all(
+      List(
+        typed.receiver ==== PersonName.unsafeFrom("Olivia").some,
+        after(typed, Msg.RouteChanged(Route.Gift(other))).receiver ==== PersonName.unsafeFrom("Noah").some,
+        after(shared, Msg.VisitGift, Msg.RouteChanged(Route.Gift(card))).preview ==== linkOf(shared),
+        // The sender opens the link of somebody else after they made their own gift.
+        after(shared, Msg.VisitGift, Msg.RouteChanged(Route.Gift(other))).preview ==== none[SharedLink],
       )
     )
   }
