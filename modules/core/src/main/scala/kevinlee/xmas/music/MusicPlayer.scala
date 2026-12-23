@@ -48,35 +48,7 @@ final case class MusicPlayer(
   track: Track,
   history: List[Track],
 ) derives Eq,
-      Show {
-
-  /** Goes to the next track. A track that ends goes to the next track in the same way. */
-  def next(roll: Int): MusicPlayer =
-    copy(track = MusicPlayer.nextTrack(mode, track, roll), history = (track :: history).take(MusicPlayer.MaxHistory))
-
-  /** Goes back to the track that played before. With no history, it goes to the track before in the playlist. */
-  def previous: MusicPlayer = history match {
-    case before :: older => copy(track = before, history = older)
-    case Nil => copy(track = MusicPlayer.trackBefore(track))
-  }
-
-  def togglePlaying: MusicPlayer = copy(playing = !playing)
-
-  def toggleMode: MusicPlayer = copy(mode = mode.toggled)
-
-  /** True when the visitor hears nothing, also while the music plays. */
-  def isSilent: Boolean = muted || volume === 0
-
-  /** Turns the sound off, or on again at the volume of before. A volume of 0 has no sound to come
-    * back, so the sound then comes back at the default volume.
-    */
-  def toggleMuted: MusicPlayer =
-    if (isSilent) copy(muted = false, volume = if (volume === 0) MusicPlayer.DefaultVolume else volume)
-    else copy(muted = true)
-
-  /** Changes the volume. It also turns the sound on, because the visitor wants to hear the new volume. */
-  def withVolume(percent: Int): MusicPlayer = copy(volume = MusicPlayer.clampVolume(percent), muted = false)
-}
+      Show
 
 object MusicPlayer {
 
@@ -135,5 +107,39 @@ object MusicPlayer {
 
   /** One track of a list. A list with no tracks gives no track. */
   private def pick(tracks: List[Track], roll: Int): Option[Track] =
-    if (tracks.isEmpty) None else tracks.lift(Math.floorMod(roll, tracks.length))
+    if (tracks.isEmpty) none[Track] else tracks.lift(Math.floorMod(roll, tracks.length))
+
+  extension (player: MusicPlayer) {
+
+    /** Goes to the next track. A track that ends goes to the next track in the same way. */
+    def next(roll: Int): MusicPlayer =
+      player.copy(
+        track = MusicPlayer.nextTrack(player.mode, player.track, roll),
+        history = (player.track :: player.history).take(MusicPlayer.MaxHistory)
+      )
+
+    /** Goes back to the track that played before. With no history, it goes to the track before in the playlist. */
+    def previous: MusicPlayer = player.history match {
+      case before :: older => player.copy(track = before, history = older)
+      case Nil => player.copy(track = MusicPlayer.trackBefore(player.track))
+    }
+
+    def togglePlaying: MusicPlayer = player.copy(playing = !player.playing)
+
+    def toggleMode: MusicPlayer = player.copy(mode = player.mode.toggled)
+
+    /** True when the visitor hears nothing, also while the music plays. */
+    def isSilent: Boolean = player.muted || player.volume === 0
+
+    /** Turns the sound off, or on again at the volume of before. A volume of 0 has no sound to come
+      * back, so the sound then comes back at the default volume.
+      */
+    def toggleMuted: MusicPlayer =
+      if (player.isSilent)
+        player.copy(muted = false, volume = if (player.volume === 0) MusicPlayer.DefaultVolume else player.volume)
+      else player.copy(muted = true)
+
+    /** Changes the volume. It also turns the sound on, because the visitor wants to hear the new volume. */
+    def withVolume(percent: Int): MusicPlayer = player.copy(volume = MusicPlayer.clampVolume(percent), muted = false)
+  }
 }

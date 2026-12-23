@@ -1,5 +1,6 @@
 package kevinlee.xmas.room
 
+import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
 
@@ -37,7 +38,7 @@ object ChristmasGlowSpec extends Properties {
         val plain   = glow.at(pulse, pointed = false)
         val pointed = glow.at(pulse, pointed = true)
         Result
-          .assert(pointed.face >= plain.face && pointed.halo >= plain.halo && pointed != plain)
+          .assert(pointed.face >= plain.face && pointed.halo >= plain.halo && pointed =!= plain)
           .log(s"$plain, $pointed")
       }
     )

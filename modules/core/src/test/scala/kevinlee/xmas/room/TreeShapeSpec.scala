@@ -24,9 +24,9 @@ object TreeShapeSpec extends Properties {
     ChristmasCamera.view(ChristmasCamera.Home.copy(yaw = bearing, distance = distance)).position
 
   def trunkInside: Property =
-    Gen.double(Range.linearFrac(0.0, 0.97)).forAll.map { u =>
-      Result.assert(TreeShape.inside(Vec3(0.0, TreeShape.heightAt(u), 0.0)))
-    }
+    for {
+      u <- Gen.double(Range.linearFrac(0.0, 0.97)).forAll
+    } yield Result.assert(TreeShape.inside(Vec3(0.0, TreeShape.heightAt(u), 0.0)))
 
   def outside: Property =
     for {

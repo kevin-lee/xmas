@@ -91,7 +91,7 @@ private[three] object ChristmasHall {
 
     // ceiling, with a hole for the stairs in the south-east corner
     val ceil = kit.std(0xe9dfca, 0.95)
-    val _    = kit.box(VX + HX + 0.2, 0.12, DEPTH + 0.2, ceil, (VX - HX - 0.2) / 2.0, H + 0.06, ZM + 0.1)
+    val _    = kit.box(VX + HX + 0.2, 0.12, Depth + 0.2, ceil, (VX - HX - 0.2) / 2.0, H + 0.06, ZM + 0.1)
     val _    = kit.box(HX + 0.2 - VX, 0.12, VZ - Z0, ceil, (VX + HX + 0.2) / 2.0, H + 0.06, (Z0 + VZ) / 2.0)
     List(5.7, 7.6, 9.5, 11.2).foreach { z =>
       val _ = kit.box(HX * 2.0, 0.18, 0.15, kit.wood(ChristmasWood.Beam, false, 3.0), 0.0, H - 0.09, z)
@@ -100,7 +100,7 @@ private[three] object ChristmasHall {
       val _ = kit.box(VX + HX, 0.18, 0.15, kit.wood(ChristmasWood.Beam, false, 3.0), (VX - HX) / 2.0, H - 0.09, z)
     }
     // the top of the stair well
-    val _    = kit.box(HX - VX + 0.4, 0.1, Z1 - VZ + 0.4, ceil, (VX + HX) / 2.0, TOP + 0.05, (VZ + Z1) / 2.0)
+    val _    = kit.box(HX - VX + 0.4, 0.1, Z1 - VZ + 0.4, ceil, (VX + HX) / 2.0, Top + 0.05, (VZ + Z1) / 2.0)
   }
 
   private def walls(kit: ChristmasKit): Unit = {
@@ -112,7 +112,7 @@ private[three] object ChristmasHall {
     west(Z0, BZ0, 0.0, H)
     west(BZ0, BZ1, BH, H)
     west(BZ1, Z1, 0.0, H)
-    val _ = kit.box(0.2, TOP, DEPTH, plaster(kit, DEPTH, TOP), HX + 0.1, TOP / 2.0, ZM)
+    val _ = kit.box(0.2, Top, Depth, plaster(kit, Depth, Top), HX + 0.1, Top / 2.0, ZM)
 
     // south wall: kitchen window, front door with 2 side windows
     def wall(x0: Double, x1: Double, y0: Double, y1: Double): Unit = {
@@ -124,12 +124,12 @@ private[three] object ChristmasHall {
     wall(KW(1), -DW, 0.0, H)
     wall(-DW, DW, DH, H)
     wall(DW, HX, 0.0, H)
-    wall(VX - 0.1, HX, H, TOP)
+    wall(VX - 0.1, HX, H, Top)
 
     // the walls of the stair well over the ceiling
-    val _ = kit.box(0.1, TOP - H, Z1 - VZ, plaster(kit, Z1 - VZ, TOP - H), VX - 0.05, (H + TOP) / 2.0, (VZ + Z1) / 2.0)
+    val _ = kit.box(0.1, Top - H, Z1 - VZ, plaster(kit, Z1 - VZ, Top - H), VX - 0.05, (H + Top) / 2.0, (VZ + Z1) / 2.0)
     val _ =
-      kit.box(HX - VX + 0.1, TOP - H, 0.1, plaster(kit, HX - VX, TOP - H), (VX + HX) / 2.0, (H + TOP) / 2.0, VZ - 0.05)
+      kit.box(HX - VX + 0.1, Top - H, 0.1, plaster(kit, HX - VX, Top - H), (VX + HX) / 2.0, (H + Top) / 2.0, VZ - 0.05)
 
     // skirting
     val _ = kit.box(0.03, 0.14, VZ - Z0 - 0.2, kit.white, HX - 0.015, 0.07, (Z0 + VZ - 0.2) / 2.0)

@@ -1,5 +1,6 @@
 package kevinlee.xmas.message
 
+import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
 import kevinlee.xmas.XmasGens
@@ -35,7 +36,7 @@ object ReadingOrderJavaSpec extends Properties {
     val known = parts.zip(parts.scanLeft(0)(_ + _.length)).map { case (part, start) => (part, bidi.getLevelAt(start)) }
     val same  =
       // When all goes from left to right, Java has the level 0 for all, also for Arabic digits, which have the level 2.
-      if (bidi.isLeftToRight) found.filter { case (_, level) => level % 2 != 0 } ==== Nil
+      if (bidi.isLeftToRight) found.filter { case (_, level) => level % 2 =!= 0 } ==== Nil
       else found ==== known
     same.log(s"$base: $text")
   }

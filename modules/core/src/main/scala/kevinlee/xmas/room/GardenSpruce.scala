@@ -24,11 +24,19 @@ final case class SpruceBough(
   width: Double,
   snow: Option[Double],
 ) derives Eq,
-      Show {
+      Show
 
-  /** The end of the bough when it is straight. A real bough hangs a little lower (see `GardenSpruce.sag`). */
-  def tip: Vec3 =
-    root + (Vec3(math.cos(yaw) * math.cos(pitch), math.sin(pitch), -math.sin(yaw) * math.cos(pitch)) * length)
+object SpruceBough {
+  extension (bough: SpruceBough) {
+
+    /** The end of the bough when it is straight. A real bough hangs a little lower (see `GardenSpruce.sag`). */
+    def tip: Vec3 =
+      bough.root + (Vec3(
+        math.cos(bough.yaw) * math.cos(bough.pitch),
+        math.sin(bough.pitch),
+        -math.sin(bough.yaw) * math.cos(bough.pitch)
+      ) * bough.length)
+  }
 }
 
 /** One spruce: the place of its trunk on the ground, its height, the reach of its lowest boughs,

@@ -1,5 +1,6 @@
 package kevinlee.xmas.three
 
+import cats.syntax.all.*
 import kevinlee.xmas.model.Vec3
 import kevinlee.xmas.room.{HungOrnament, OrnamentKind, OrnamentPlan}
 import kevinlee.xmas.three.CanvasPaint.{Ctx, Tau}
@@ -252,7 +253,7 @@ final private[three] class ChristmasOrnaments private (kit: ChristmasKit) {
     kit.onFrame { (seconds, _, _) =>
       hung.foreach {
         case (g, ornament) =>
-          val lean = if (ornament.kind == OrnamentKind.CandyCane) ChristmasOrnaments.CaneLean else 0.0
+          val lean = if (ornament.kind === OrnamentKind.CandyCane) ChristmasOrnaments.CaneLean else 0.0
           g.rotation.z = lean + math.sin(seconds * ornament.speed + ornament.phase) * ChristmasOrnaments.Swing
       }
     }
@@ -300,7 +301,7 @@ private[three] object ChristmasOrnaments {
       colour,
       (0 until 10).toList.map { k =>
         val angle  = k.toDouble * math.Pi / 5.0 - math.Pi / 2.0
-        val radius = if (k % 2 == 1) size * 0.42 else size
+        val radius = if (k % 2 === 1) size * 0.42 else size
         (x + math.cos(angle) * radius, y + math.sin(angle) * radius)
       },
     )
@@ -338,7 +339,7 @@ private[three] object ChristmasOrnaments {
     g.strokeStyle = "#e9c46a"
     g.lineWidth = 8.0
     g.beginPath()
-    (0 to 24).foreach(i => g.lineTo(i.toDouble * w / 24.0, y + (if (i % 2 == 1) 16.0 else -16.0)))
+    (0 to 24).foreach(i => g.lineTo(i.toDouble * w / 24.0, y + (if (i % 2 === 1) 16.0 else -16.0)))
     g.stroke()
   }
 
@@ -362,7 +363,7 @@ private[three] object ChristmasOrnaments {
 
   private def night(g: Ctx, w: Double, h: Double): Unit = {
     (0 until 7).foreach { i =>
-      star(g, (i.toDouble + 0.5) * w / 7.0, h / 2.0 + (if (i % 2 == 1) -24.0 else 22.0), 20.0, "#f2d488")
+      star(g, (i.toDouble + 0.5) * w / 7.0, h / 2.0 + (if (i % 2 === 1) -24.0 else 22.0), 20.0, "#f2d488")
     }
     List(58.0, 194.0).foreach(y => band(g, w, y, 5.0, "#dfe9f6"))
   }

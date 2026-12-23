@@ -1,5 +1,6 @@
 package kevinlee.xmas.util
 
+import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
 import kevinlee.xmas.site.{Site, TrackedPage}
@@ -28,7 +29,7 @@ object BrowserSpec extends Properties {
     }
     Result.all(
       List(
-        Result.assert(js.typeOf(global.gtag) == "undefined").log("gtag must stay undefined"),
+        Result.assert(js.typeOf(global.gtag) === "undefined").log("gtag must stay undefined"),
         done.toList ==== List("done"),
       )
     )
@@ -65,6 +66,7 @@ object BrowserSpec extends Properties {
       val _ = states.push(done.nonEmpty)
       ids.foreach { _ =>
         if (answers.nonEmpty) { val _ = answers.shift()() }
+        else ()
         val _ = states.push(done.nonEmpty)
       }
     }

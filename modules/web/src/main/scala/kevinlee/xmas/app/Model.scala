@@ -44,29 +44,7 @@ final case class GiftForm(
   greeting: Greeting,
   checked: Boolean,
 ) derives Eq,
-      Show {
-
-  def sender: Option[PersonName]   = GiftForm.nameOf(from)
-  def receiver: Option[PersonName] = if (withoutName) none[PersonName] else GiftForm.nameOf(to)
-
-  /** Whether the sender still has to type a name in To or to select a gift with no name. */
-  def receiverMissing: Boolean = receiver.isEmpty && !withoutName
-
-  /** The card, when the form has everything that it needs. */
-  def card: Option[GiftCard] =
-    sender.filterNot(_ => receiverMissing).map(GiftCard(_, receiver.map(Receiver(_, greeting)), language))
-
-  private def in(next: Language): GiftForm = copy(language = next, greeting = next.greetingLike(greeting))
-
-  /** The form after the sender chose a language for the message. */
-  def withChosen(next: Language): GiftForm = in(next).copy(languageChoice = LanguageChoice.Chosen)
-
-  /** The form after a change of the language of the site. */
-  def withSite(next: Language): GiftForm = languageChoice match {
-    case LanguageChoice.FollowsSite => in(next)
-    case LanguageChoice.Chosen => this
-  }
-}
+      Show
 
 object GiftForm {
 
@@ -89,6 +67,32 @@ object GiftForm {
     card.to.fold(card.language.defaultGreeting)(_.greeting),
     checked = false,
   )
+
+  extension (form: GiftForm) {
+    def sender: Option[PersonName]   = GiftForm.nameOf(form.from)
+    def receiver: Option[PersonName] = if (form.withoutName) none[PersonName] else GiftForm.nameOf(form.to)
+
+    /** Whether the sender still has to type a name in To or to select a gift with no name. */
+    def receiverMissing: Boolean = form.receiver.isEmpty && !form.withoutName
+
+    /** The card, when the form has everything that it needs. */
+    def card: Option[GiftCard] =
+      form
+        .sender
+        .filterNot(_ => form.receiverMissing)
+        .map(GiftCard(_, form.receiver.map(Receiver(_, form.greeting)), form.language))
+
+    private def in(next: Language): GiftForm = form.copy(language = next, greeting = next.greetingLike(form.greeting))
+
+    /** The form after the sender chose a language for the message. */
+    def withChosen(next: Language): GiftForm = form.in(next).copy(languageChoice = LanguageChoice.Chosen)
+
+    /** The form after a change of the language of the site. */
+    def withSite(next: Language): GiftForm = form.languageChoice match {
+      case LanguageChoice.FollowsSite => form.in(next)
+      case LanguageChoice.Chosen => form
+    }
+  }
 }
 
 /** The state of the button that copies the link. */
@@ -159,47 +163,7 @@ final case class Model(
   builtWithOpen: Boolean,
   languagePicker: Option[LanguagePicker],
 ) derives Eq,
-      Show {
-
-  /** Whether a pop-up is in front of the page. */
-  def hasPopUp: Boolean = builtWithOpen || languagePicker.isDefined
-
-  /** The page that shows. Until the room is there or failed, the visitor sees only the loading screen. */
-  def shownPage: Option[Page] = room match {
-    case RoomState.Loading => none[Page]
-    case RoomState.Ready | RoomState.Missing => page.some
-  }
-
-  /** The gift page, when it shows. */
-  def giftCard: Option[GiftCard] = page match {
-    case Page.Gift(card, _, _) => card.some
-    case Page.Ask(_) | Page.Share(_) => none[GiftCard]
-  }
-
-  /** The link of the gift on the page, when the sender looks at their own gift. */
-  def preview: Option[SharedLink] = giftCard.flatMap(card => sent.filter(_.card === card))
-
-  /** The name on the tag of the gift box. While the sender types, the tag shows the name so far. */
-  def receiver: Option[PersonName] = page match {
-    case Page.Gift(card, _, _) => card.to.map(_.name)
-    case Page.Ask(_) | Page.Share(_) => form.receiver
-  }
-
-  /** The language of the name tag and of the message: the one of the gift, or the one that the sender chose so far. */
-  def messageLanguage: Language = giftCard.fold(form.language)(_.language)
-
-  /** The track that must play now. The music plays only on the gift page. */
-  def wantedTrack: Option[Track] = giftCard *> music.filter(_.playing).map(_.track)
-
-  /** What the music player offers for the volume on this device. */
-  def volumeControl: VolumeControl = capabilities.fold(VolumeControl.Default)(_.volume)
-
-  /** How the music player shows. When the visitor did not choose, it makes room for the message. */
-  def shownPlayer: RecordPlayerPanel = page match {
-    case Page.Gift(_, GiftBox.Open, _) if recordPlayer === RecordPlayerPanel.Auto => RecordPlayerPanel.Collapsed
-    case Page.Gift(_, _, _) | Page.Ask(_) | Page.Share(_) => recordPlayer
-  }
-}
+      Show
 
 object Model {
 
@@ -227,5 +191,47 @@ object Model {
     case Route.Home => Page.Ask(broken = false)
     case Route.BrokenGift => Page.Ask(broken = true)
     case Route.Gift(card) => Page.Gift(card, GiftBox.Closed, settled = true)
+  }
+
+  extension (model: Model) {
+
+    /** Whether a pop-up is in front of the page. */
+    def hasPopUp: Boolean = model.builtWithOpen || model.languagePicker.isDefined
+
+    /** The page that shows. Until the room is there or failed, the visitor sees only the loading screen. */
+    def shownPage: Option[Page] = model.room match {
+      case RoomState.Loading => none[Page]
+      case RoomState.Ready | RoomState.Missing => model.page.some
+    }
+
+    /** The gift page, when it shows. */
+    def giftCard: Option[GiftCard] = model.page match {
+      case Page.Gift(card, _, _) => card.some
+      case Page.Ask(_) | Page.Share(_) => none[GiftCard]
+    }
+
+    /** The link of the gift on the page, when the sender looks at their own gift. */
+    def preview: Option[SharedLink] = model.giftCard.flatMap(card => model.sent.filter(_.card === card))
+
+    /** The name on the tag of the gift box. While the sender types, the tag shows the name so far. */
+    def receiver: Option[PersonName] = model.page match {
+      case Page.Gift(card, _, _) => card.to.map(_.name)
+      case Page.Ask(_) | Page.Share(_) => model.form.receiver
+    }
+
+    /** The language of the name tag and of the message: the one of the gift, or the one that the sender chose so far. */
+    def messageLanguage: Language = model.giftCard.fold(model.form.language)(_.language)
+
+    /** The track that must play now. The music plays only on the gift page. */
+    def wantedTrack: Option[Track] = model.giftCard *> model.music.filter(_.playing).map(_.track)
+
+    /** What the music player offers for the volume on this device. */
+    def volumeControl: VolumeControl = model.capabilities.fold(VolumeControl.Default)(_.volume)
+
+    /** How the music player shows. When the visitor did not choose, it makes room for the message. */
+    def shownPlayer: RecordPlayerPanel = model.page match {
+      case Page.Gift(_, GiftBox.Open, _) if model.recordPlayer === RecordPlayerPanel.Auto => RecordPlayerPanel.Collapsed
+      case Page.Gift(_, _, _) | Page.Ask(_) | Page.Share(_) => model.recordPlayer
+    }
   }
 }

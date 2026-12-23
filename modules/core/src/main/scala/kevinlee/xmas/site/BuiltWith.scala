@@ -24,10 +24,14 @@ object StackGroup {
   * repository when it has no website. `about` takes what the site uses it for from the texts of
   * the site.
   */
-final case class StackItem(name: String, group: StackGroup, link: String, about: SiteTexts.Libraries => String) {
+final case class StackItem(name: String, group: StackGroup, link: String, about: SiteTexts.Libraries => String)
 
-  /** The host and the path of the link, with no scheme and no `www.`, so that the visitor sees where it goes. */
-  def host: String = link.stripPrefix("https://").stripPrefix("www.").stripSuffix("/")
+object StackItem {
+  extension (item: StackItem) {
+
+    /** The host and the path of the link, with no scheme and no `www.`, so that the visitor sees where it goes. */
+    def host: String = item.link.stripPrefix("https://").stripPrefix("www.").stripSuffix("/")
+  }
 }
 
 /** Scala 3 and the libraries and tools that build this site. The order is the order in the pop-up.

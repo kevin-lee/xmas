@@ -42,21 +42,21 @@ object MusicPlayerControlsSpec extends Properties {
     Result.all(List(PlayMode.parse("") ==== None, PlayMode.parse("random") ==== None))
 
   def playToggle: Property =
-    genPlayer.forAll.map { player =>
-      Result.all(
-        List(
-          player.togglePlaying ==== player.copy(playing = !player.playing),
-          player.togglePlaying.togglePlaying ==== player,
-        )
+    for {
+      player <- genPlayer.forAll
+    } yield Result.all(
+      List(
+        player.togglePlaying ==== player.copy(playing = !player.playing),
+        player.togglePlaying.togglePlaying ==== player,
       )
-    }
+    )
 
   def modeButton: Property =
-    genPlayer.forAll.map { player =>
-      Result.all(
-        List(player.toggleMode ==== player.copy(mode = player.mode.toggled), player.toggleMode.toggleMode ==== player)
-      )
-    }
+    for {
+      player <- genPlayer.forAll
+    } yield Result.all(
+      List(player.toggleMode ==== player.copy(mode = player.mode.toggled), player.toggleMode.toggleMode ==== player)
+    )
 
   def volumeChange: Property =
     for {
@@ -69,7 +69,7 @@ object MusicPlayerControlsSpec extends Properties {
           Result.assert(changed.volume >= 0 && changed.volume <= 100).log(changed.volume.toString),
           changed.muted ==== false,
           changed.copy(volume = player.volume, muted = player.muted) ==== player,
-          Result.assert(percent < 0 || percent > 100 || changed.volume == percent),
+          Result.assert(percent < 0 || percent > 100 || changed.volume === percent),
         )
       )
     }
@@ -92,7 +92,9 @@ object MusicPlayerControlsSpec extends Properties {
     }
 
   def startShuffle: Property =
-    Gen.int(Range.linear(0, Track.all.length - 1)).forAll.map { roll =>
+    for {
+      roll <- Gen.int(Range.linear(0, Track.all.length - 1)).forAll
+    } yield {
       val player = MusicPlayer.start(playing = false, PlayMode.Shuffle, 50, muted = true, roll)
       Result.all(
         List(

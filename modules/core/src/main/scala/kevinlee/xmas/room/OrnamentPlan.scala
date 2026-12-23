@@ -29,11 +29,15 @@ final case class HungOrnament(
   phase: Double,
   speed: Double,
 ) derives Eq,
-      Show {
+      Show
 
-  /** The middle of the ornament, and the distance that a plain ball keeps from it. */
-  def middle: Vec3      = hook.copy(y = hook.y - size * 1.2)
-  def clearance: Double = size * 1.9
+object HungOrnament {
+  extension (ornament: HungOrnament) {
+
+    /** The middle of the ornament, and the distance that a plain ball keeps from it. */
+    def middle: Vec3      = ornament.hook.copy(y = ornament.hook.y - ornament.size * 1.2)
+    def clearance: Double = ornament.size * 1.9
+  }
 }
 
 /** Where the ornaments hang: 7 rows round the tree, from the lowest to the highest. */

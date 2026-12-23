@@ -1,5 +1,6 @@
 package kevinlee.xmas.message
 
+import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
 import kevinlee.xmas.i18n.Language
@@ -28,12 +29,12 @@ object MessageLineSpec extends Properties {
           .message
           .greetings
           .toList
-          .map(greeting => textsOf(Some(Receiver(PersonName.unsafeFrom("지우"), greeting)))) ==== List(
+          .map(greeting => textsOf(Receiver(PersonName.unsafeFrom("지우"), greeting).some)) ==== List(
           "지우에게,",
           "지우께,",
           "지우,"
         ).map(_ :: rest),
-        textsOf(None) ==== rest,
+        textsOf(none[Receiver]) ==== rest,
       )
     )
   }
@@ -42,11 +43,11 @@ object MessageLineSpec extends Properties {
     def sidesOf(code: String): Option[List[(LineAlign, TextDirection)]] = Language.parse(code).map { language =>
       val to = Receiver(PersonName.unsafeFrom("Emma"), language.defaultGreeting)
       MessageLine
-        .of(GiftCard(PersonName.unsafeFrom("Kevin"), Some(to), language))
+        .of(GiftCard(PersonName.unsafeFrom("Kevin"), to.some, language))
         .map(line => (line.align, line.direction))
     }
     def expected(start: LineAlign, end: LineAlign, direction: TextDirection): Option[List[(LineAlign, TextDirection)]] =
-      Some(List(start, LineAlign.Middle, LineAlign.Middle, LineAlign.Middle, end, end).map((_, direction)))
+      List(start, LineAlign.Middle, LineAlign.Middle, LineAlign.Middle, end, end).map((_, direction)).some
     Result.all(
       List("ar", "fa", "he", "ur", "pa-Arab")
         .map(sidesOf(_) ==== expected(LineAlign.Right, LineAlign.Left, TextDirection.RightToLeft)) ++

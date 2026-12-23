@@ -1,5 +1,8 @@
 package kevinlee.xmas.room
 
+import cats.{Eq, Show}
+import cats.derived.*
+
 /** The light of a glowing button at one moment.
   *
   *  - `face` is the brightness of the plate of the button, where its text is. With 1 the plate has
@@ -7,7 +10,7 @@ package kevinlee.xmas.room
   *  - `halo` is the strength of the light around the button, from 0 to 1. The halo is behind the
   *    plate, so it does not cover the text.
   */
-final case class Glow(face: Double, halo: Double)
+final case class Glow(face: Double, halo: Double) derives Eq, Show
 
 /** How a button glows: the brightness of its plate and the strength of its halo at the low point
   * and at the high point of the pulse, and the factors for the pointer on the button.
@@ -24,45 +27,12 @@ final case class ButtonGlow(
   pointerFace: Double,
   pointerHalo: Double,
   faceLimit: Double,
-) {
-
-  /** The light at a place in the pulse. `pulse` is from 0 (the low point) to 1 (the high point).
-    * `pointed` is true while the pointer is on the button.
-    */
-  def at(pulse: Double, pointed: Boolean): Glow = {
-    val t    = math.min(1.0, math.max(0.0, pulse))
-    val face = (faceLow + (faceHigh - faceLow) * t) * (if (pointed) pointerFace else 1.0)
-    val halo = (haloLow + (haloHigh - haloLow) * t) * (if (pointed) pointerHalo else 1.0)
-    Glow(math.min(faceLimit, face), math.min(1.0, halo))
-  }
-
-  /** The light of a blink: from no light at the low point of the pulse to the light of the high
-    * point. While the pointer is on it, it does not blink, and it has the light of the high point.
-    */
-  def blink(pulse: Double, pointed: Boolean): Glow = {
-    val high  = at(1.0, pointed)
-    val level = if (pointed) 1.0 else math.min(1.0, math.max(0.0, pulse))
-    Glow(high.face * level, high.halo * level)
-  }
-}
+)
 
 /** A blink in 4 parts, in seconds: the light is off, then it rises, then it is full, then it fades.
   * The light rises and fades softly (see `BlinkCycle.soft`). Then the blink starts again.
   */
-final case class BlinkCycle(off: Double, rise: Double, full: Double, fade: Double) {
-
-  /** The time of 1 blink in seconds. */
-  def seconds: Double = off + rise + full + fade
-
-  /** The level of the light at a time in seconds, from 0 (off) to 1 (full). */
-  def level(time: Double): Double = {
-    val t = ((time % seconds) + seconds) % seconds
-    if (t < off) 0.0
-    else if (t < off + rise) BlinkCycle.soft((t - off) / rise)
-    else if (t < off + rise + full) 1.0
-    else BlinkCycle.soft(1.0 - (t - off - rise - full) / fade)
-  }
-}
+final case class BlinkCycle(off: Double, rise: Double, full: Double, fade: Double)
 
 object BlinkCycle {
 
@@ -78,6 +48,21 @@ object BlinkCycle {
   def soft(x: Double): Double = {
     val t = math.min(1.0, math.max(0.0, x))
     math.pow(t, EyePower)
+  }
+
+  extension (cycle: BlinkCycle) {
+
+    /** The time of 1 blink in seconds. */
+    def seconds: Double = cycle.off + cycle.rise + cycle.full + cycle.fade
+
+    /** The level of the light at a time in seconds, from 0 (off) to 1 (full). */
+    def level(time: Double): Double = {
+      val t = ((time % cycle.seconds) + cycle.seconds) % cycle.seconds
+      if (t < cycle.off) 0.0
+      else if (t < cycle.off + cycle.rise) BlinkCycle.soft((t - cycle.off) / cycle.rise)
+      else if (t < cycle.off + cycle.rise + cycle.full) 1.0
+      else BlinkCycle.soft(1.0 - (t - cycle.off - cycle.rise - cycle.full) / cycle.fade)
+    }
   }
 }
 
@@ -200,4 +185,26 @@ object ButtonGlow {
   )
 
   val all: List[ButtonGlow] = List(Play, Eject, DeckPlaying, DeckPaused, Volume, Boombox, BoxName, Lamp)
+
+  extension (glow: ButtonGlow) {
+
+    /** The light at a place in the pulse. `pulse` is from 0 (the low point) to 1 (the high point).
+      * `pointed` is true while the pointer is on the button.
+      */
+    def at(pulse: Double, pointed: Boolean): Glow = {
+      val t    = math.min(1.0, math.max(0.0, pulse))
+      val face = (glow.faceLow + (glow.faceHigh - glow.faceLow) * t) * (if (pointed) glow.pointerFace else 1.0)
+      val halo = (glow.haloLow + (glow.haloHigh - glow.haloLow) * t) * (if (pointed) glow.pointerHalo else 1.0)
+      Glow(math.min(glow.faceLimit, face), math.min(1.0, halo))
+    }
+
+    /** The light of a blink: from no light at the low point of the pulse to the light of the high
+      * point. While the pointer is on it, it does not blink, and it has the light of the high point.
+      */
+    def blink(pulse: Double, pointed: Boolean): Glow = {
+      val high  = glow.at(1.0, pointed)
+      val level = if (pointed) 1.0 else math.min(1.0, math.max(0.0, pulse))
+      Glow(high.face * level, high.halo * level)
+    }
+  }
 }

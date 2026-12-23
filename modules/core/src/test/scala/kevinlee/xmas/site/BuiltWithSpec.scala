@@ -28,9 +28,9 @@ object BuiltWithSpec extends Properties {
 
   def groups: Result = Result.all(
     List(
-      BuiltWith.byGroup.map(_._1) ==== StackGroup.all,
-      BuiltWith.byGroup.filter(_._2.isEmpty) ==== Nil,
-      BuiltWith.byGroup.flatMap(_._2).map(_.name).sorted ==== BuiltWith.all.map(_.name).sorted,
+      BuiltWith.byGroup.map { case (group, _) => group } ==== StackGroup.all,
+      BuiltWith.byGroup.filter { case (_, items) => items.isEmpty } ==== Nil,
+      BuiltWith.byGroup.flatMap { case (_, items) => items }.map(_.name).sorted ==== BuiltWith.all.map(_.name).sorted,
       StackGroup.all.map(_.code).distinct.length ==== StackGroup.all.length,
     )
   )

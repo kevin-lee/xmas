@@ -41,7 +41,7 @@ object Main extends TyrianIOApp[Msg, Model] {
 
   def router: Location => Msg =
     Routing.basic(
-      internal => Msg.RouteChanged(Route.parse(internal.dropWhile(_ != '#'))),
+      internal => Msg.RouteChanged(Route.parse(internal.dropWhile(_ =!= '#'))),
       _ => Msg.NoOp,
     )
 

@@ -142,7 +142,10 @@ object PageViewSpec extends Properties {
   private val badge: List[String] =
     List("Built with Scala: show the libraries that build the site", "Built with Scala", "Scala 3 · Scala.js · Tyrian")
 
-  private def after(model: Model, msgs: Msg*): Model = Update.all(model, msgs.toList)._1
+  private def after(model: Model, msgs: Msg*): Model = {
+    val (last, _) = Update.all(model, msgs.toList)
+    last
+  }
 
   private def giftOf(link: String): Model =
     Model.initial("https://xmas.kevinly.dev/", Languages.English, Route.parse(link)).copy(room = RoomState.Missing)
@@ -400,9 +403,9 @@ object PageViewSpec extends Properties {
           val now = language.code === "ko"
           (language.code, List(language.nativeName, language.englishName).distinct, now, now)
         },
-        onSite.map(_._1) ==== Languages.all.map(_.code),
-        onSite.find(_._1 === "ka").map(_._2) ==== List("ქართული", "조지아어").some,
-        onSite.find(_._1 === "ko").map(_._2) ==== List("한국어").some,
+        onSite.map { case (code, _, _, _) => code } ==== Languages.all.map(_.code),
+        onSite.collectFirst { case ("ka", names, _, _) => names } ==== List("ქართული", "조지아어").some,
+        onSite.collectFirst { case ("ko", names, _, _) => names } ==== List("한국어").some,
       )
     )
   }

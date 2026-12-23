@@ -62,7 +62,7 @@ object Mulberry32Spec extends Properties {
     }
 
   def sameSeed: Property =
-    genSeed.forAll.map { seed =>
-      Mulberry32(seed).take(10) ==== Mulberry32(seed).take(10)
-    }
+    for {
+      seed <- genSeed.forAll
+    } yield Mulberry32(seed).take(10) ==== Mulberry32(seed).take(10)
 }

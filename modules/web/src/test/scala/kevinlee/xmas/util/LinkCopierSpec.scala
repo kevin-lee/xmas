@@ -41,22 +41,32 @@ object LinkCopierSpec extends Properties {
     (steps.toList, results.toList)
   }
 
+  private def stepsOf(modern: Option[() => js.Promise[Unit]], older: () => Boolean): List[String] = {
+    val (steps, _) = run(modern, older)
+    steps
+  }
+
+  private def resultsOf(modern: Option[() => js.Promise[Unit]], older: () => Boolean): List[LinkCopy] = {
+    val (_, results) = run(modern, older)
+    results
+  }
+
   private val accepts: Option[() => js.Promise[Unit]] = (() => answers(accepts = true)).some
   private val refuses: Option[() => js.Promise[Unit]] = (() => answers(accepts = false)).some
   private val broken: Option[() => js.Promise[Unit]]  = (() => sys.error("no clipboard")).some
 
   def bothStart: Result = Result.all(
-    List(accepts, refuses, broken).map(modern => run(modern, () => true)._1 ==== List("older", "clipboard"))
+    List(accepts, refuses, broken).map(modern => stepsOf(modern, () => true) ==== List("older", "clipboard"))
   )
 
   def oneWorks: Result = Result.all(
-    (run(accepts, () => false)._2 ==== List(LinkCopy.Copied)) ::
-      List(accepts, refuses, broken, none).map(modern => run(modern, () => true)._2 ==== List(LinkCopy.Copied))
+    (resultsOf(accepts, () => false) ==== List(LinkCopy.Copied)) ::
+      List(accepts, refuses, broken, none).map(modern => resultsOf(modern, () => true) ==== List(LinkCopy.Copied))
   )
 
   def bothFail: Result = Result.all(
     List(refuses, broken, none).map(modern =>
-      run(modern, () => sys.error("not allowed"))._2 ==== List(LinkCopy.Selected)
-    ) ++ List(run(refuses, () => false)._2 ==== List(LinkCopy.Selected))
+      resultsOf(modern, () => sys.error("not allowed")) ==== List(LinkCopy.Selected)
+    ) ++ List(resultsOf(refuses, () => false) ==== List(LinkCopy.Selected))
   )
 }

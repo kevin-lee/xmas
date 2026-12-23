@@ -1,5 +1,6 @@
 package kevinlee.xmas.message
 
+import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
 import kevinlee.xmas.XmasGens
@@ -90,6 +91,6 @@ object ReadingOrderSpec extends Properties {
   def latin: Property =
     for {
       name <- XmasGens.genName.forAll
-      hasOther = name.value.exists(letter => LetterDirection.of(letter.toInt) == LetterDirection.Arabic)
+      hasOther = name.value.exists(letter => LetterDirection.of(letter.toInt) === LetterDirection.Arabic)
     } yield Result.assert(hasOther || ReadingOrder.runs(name.value, LeftToRight).sizeIs == 1).log(name.value)
 }

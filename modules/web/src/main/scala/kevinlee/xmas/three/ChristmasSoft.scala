@@ -1,5 +1,6 @@
 package kevinlee.xmas.three
 
+import cats.syntax.all.*
 import kevinlee.xmas.room.{ChristmasRoom, SoftShape}
 import kevinlee.xmas.model.Vec3
 import kevinlee.xmas.three.Gl.Obj
@@ -268,7 +269,7 @@ private[three] object ChristmasSoft {
     (0 until 4).foreach { i =>
       val cushion = SoftShape
         .block(WX * 2.0 / 4.0 + 0.02, 0.13, 0.6, 0.6, 0.3)
-        .copy(sag = if (i == 1) 0.02 else 0.008, wrinkle = 0.002)
+        .copy(sag = if (i === 1) 0.02 else 0.008, wrinkle = 0.002)
       val _       = soft(kit, cushion, Face.Top, navy, -WX + (i.toDouble + 0.5) * WX * 2.0 / 4.0, 0.535, 0.0, seat)
     }
     List(
@@ -281,7 +282,7 @@ private[three] object ChristmasSoft {
       case ((x, texture, turn), i) =>
         val made =
           pillow(kit, 0.44, 0.44, 0.18, kit.fabric(texture, 1.6, 1.6), x, 0.8, -0.13 + (i % 2).toDouble * 0.03, seat)
-        val _    = made.rotation.set(-0.32, turn, if (i % 2 == 1) 0.08 else -0.06)
+        val _    = made.rotation.set(-0.32, turn, if (i % 2 === 1) 0.08 else -0.06)
     }
     val _    = throwOver(
       kit,

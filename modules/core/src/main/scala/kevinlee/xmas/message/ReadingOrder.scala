@@ -47,14 +47,15 @@ object ReadingOrder {
   extension (kinds: Vector[LetterDirection]) {
     private def mapAccumulate(
       start: LetterDirection
-    )(f: (LetterDirection, LetterDirection) => (LetterDirection, LetterDirection)): Vector[LetterDirection] =
-      kinds
+    )(f: (LetterDirection, LetterDirection) => (LetterDirection, LetterDirection)): Vector[LetterDirection] = {
+      val (_, changed) = kinds
         .foldLeft((start, Vector.empty[LetterDirection])) {
           case ((state, done), kind) =>
             val (next, out) = f(state, kind)
             (next, done :+ out)
         }
-        ._2
+      changed
+    }
   }
 
   /** A mark such as `%` after a number is a part of it. */
@@ -86,8 +87,8 @@ object ReadingOrder {
   }
 
   /** The places of the brackets that belong together, in the order of the first one. */
-  private def pairs(texts: Vector[String], kinds: Vector[LetterDirection]): List[(Int, Int)] =
-    texts
+  private def pairs(texts: Vector[String], kinds: Vector[LetterDirection]): List[(Int, Int)] = {
+    val (_, found) = texts
       .zip(kinds)
       .zipWithIndex
       .foldLeft((List.empty[(String, Int)], List.empty[(Int, Int)])) {
@@ -102,8 +103,8 @@ object ReadingOrder {
           }
         case (state, _) => state
       }
-      ._2
-      .sorted
+    found.sorted
+  }
 
   /** The rule N0: 2 brackets have the same direction. */
   private def withBrackets(

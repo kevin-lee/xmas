@@ -28,25 +28,28 @@ object DeskLampSpec extends Properties {
   def defaultIsOn: Result = DeskLamp.Default ==== DeskLamp.On
 
   def codeRoundTrip: Property =
-    genLamp.forAll.map(lamp => DeskLamp.parse(lamp.code) ==== lamp.some)
+    for {
+      lamp <- genLamp.forAll
+    } yield DeskLamp.parse(lamp.code) ==== lamp.some
 
   def parseOther: Property =
-    Gen
-      .string(Gen.alphaNum, Range.linear(0, 8))
-      .filter(text => text =!= "on" && text =!= "off")
-      .forAll
-      .map(text => DeskLamp.parse(text) ==== none[DeskLamp])
+    for {
+      text <- Gen
+                .string(Gen.alphaNum, Range.linear(0, 8))
+                .filter(text => text =!= "on" && text =!= "off")
+                .forAll
+    } yield DeskLamp.parse(text) ==== none[DeskLamp]
 
   def toggled: Property =
-    genLamp.forAll.map { lamp =>
-      Result.all(
-        List(
-          Result.assert(lamp.toggled =!= lamp).log("the other state"),
-          lamp.toggled.toggled ==== lamp,
-          lamp.toggled.level ==== 1.0 - lamp.level,
-        )
+    for {
+      lamp <- genLamp.forAll
+    } yield Result.all(
+      List(
+        Result.assert(lamp.toggled =!= lamp).log("the other state"),
+        lamp.toggled.toggled ==== lamp,
+        lamp.toggled.level ==== 1.0 - lamp.level,
       )
-    }
+    )
 
   def levels: Result =
     Result.all(List(DeskLamp.On.level ==== 1.0, DeskLamp.Off.level ==== 0.0))
@@ -79,7 +82,9 @@ object DeskLampSpec extends Properties {
     }
 
   def stepFullFade: Property =
-    genLamp.forAll.map { lamp =>
+    for {
+      lamp <- genLamp.forAll
+    } yield {
       val from   = lamp.toggled.level
       // The frames of the scene are 0.05 seconds long at most.
       val frames = List.fill((DeskLamp.FadeSec / 0.05).ceil.toInt)(0.05)
