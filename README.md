@@ -85,6 +85,12 @@ Vite starts its own sbt. If an sbt server of this project already runs, stop it 
 
 People keep the links that they received. `RouteSpec` has examples of links, and each change must keep them readable.
 
+## Preview of a shared link
+
+A message app shows `static/public/assets/link-preview.jpg` for each link to the site. It is a capture of the room with a headline, 1200 x 630 pixels. It is the same for each link, because the app cannot see the names. The build does not make it, so when the look of the room changes, capture it again. `IndexHtml.SocialPicture` has its place, its size and its description, and `IndexHtmlSpec` checks the file.
+
+Apps keep a preview that they already loaded. To make them load a new picture, give the file a new name.
+
 ## Deploy
 
 A pull request starts `.github/workflows/ci.yml`, which checks the format, runs the tests and builds the site.

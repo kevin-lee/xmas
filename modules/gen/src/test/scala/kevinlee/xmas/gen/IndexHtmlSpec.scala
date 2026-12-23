@@ -5,10 +5,15 @@ import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
 
+import java.io.ByteArrayInputStream
+import java.nio.file.{Files, Path, Paths}
+import javax.imageio.ImageIO
+
 object IndexHtmlSpec extends Properties {
 
   override def tests: List[Test] = List(
     example("the page has the place of the app, and the loading screen after it", wholePage),
+    example("the picture of a shared link is in the published files, with the type and the size in the tags", picture),
     example("with no analytics, the page has no Google tag", noAnalytics),
     example("with analytics, the head has the Google tag before the app starts", withAnalytics),
     example("escape changes the characters that have a meaning in HTML", escapes),
@@ -22,10 +27,16 @@ object IndexHtmlSpec extends Properties {
       """<title>Send a Christmas message</title>""",
       """<meta name="description" content="Send a Christmas message in a gift box under the tree. Share it with a link or a QR code.">""",
       """<meta name="theme-color" content="#0b0604">""",
-      """<meta property="og:title" content="A Christmas gift is waiting under the tree">""",
+      """<meta property="og:title" content="A Christmas message is waiting under the tree">""",
       """<meta property="og:description" content="Open the gift box in the Christmas living room to read the message.">""",
       """<meta property="og:type" content="website">""",
       """<meta property="og:url" content="https://xmas.kevinly.dev/">""",
+      """<meta property="og:image" content="https://xmas.kevinly.dev/assets/link-preview.jpg">""",
+      """<meta property="og:image:type" content="image/jpeg">""",
+      """<meta property="og:image:width" content="1200">""",
+      """<meta property="og:image:height" content="630">""",
+      """<meta property="og:image:alt" content="A red gift box with the tag “For you” under a Christmas tree with lights, next to a fireplace">""",
+      """<meta name="twitter:card" content="summary_large_image">""",
       """<link rel="icon" href="/favicon.svg" type="image/svg+xml">""",
       """<link rel="stylesheet" href="/static/styles/main.css">""",
       """</head><body>""",
@@ -41,6 +52,25 @@ object IndexHtmlSpec extends Properties {
       """<script type="module" src="/main.js"></script>""",
       "</body></html>\n",
     ).mkString
+
+  /** The folder that Vite copies to the site. The tests run in the root folder of the repository. */
+  private val published: Path = Paths.get("static", "public")
+
+  /** A message app loads the picture before it shows the preview, so the file stays small. */
+  private val MaxPictureBytes: Int = 300 * 1024
+
+  def picture: Result = {
+    val bytes  = Files.readAllBytes(published.resolve(IndexHtml.SocialPicture.path))
+    val reader = ImageIO.getImageReadersByMIMEType(IndexHtml.SocialPicture.mimeType).next()
+    reader.setInput(ImageIO.createImageInputStream(new ByteArrayInputStream(bytes)))
+    Result.all(
+      List(
+        reader.getWidth(0) ==== IndexHtml.SocialPicture.width,
+        reader.getHeight(0) ==== IndexHtml.SocialPicture.height,
+        Result.assert(bytes.length <= MaxPictureBytes).log(s"${bytes.length} bytes"),
+      )
+    )
+  }
 
   def noAnalytics: Result = {
     val html = IndexHtml.render(none[Analytics])
