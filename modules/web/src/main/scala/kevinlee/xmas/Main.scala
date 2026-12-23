@@ -6,7 +6,7 @@ import kevinlee.xmas.app.*
 import kevinlee.xmas.model.Route
 import kevinlee.xmas.room.{ChristmasEvent, ChristmasQuality}
 import kevinlee.xmas.three.ChristmasScene
-import kevinlee.xmas.util.{Browser, LampService, LinkCopier, MusicService, NewTabLinks, QrCode}
+import kevinlee.xmas.util.{Browser, EnterKey, LampService, LinkCopier, MusicService, NewTabLinks, QrCode}
 import kevinlee.xmas.view.{Ids, PageView, Texts}
 import org.scalajs.dom as jsdom
 import tyrian.*
@@ -22,6 +22,7 @@ object Main extends TyrianIOApp[Msg, Model] {
   def main(args: Array[String]): Unit = {
     NewTabLinks.install()
     LinkCopier.install()
+    EnterKey.install()
     launch("app")
   }
 

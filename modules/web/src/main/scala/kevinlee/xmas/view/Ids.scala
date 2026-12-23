@@ -1,5 +1,7 @@
 package kevinlee.xmas.view
 
+import kevinlee.xmas.model.Greeting
+
 /** The ids of the elements that the application finds by id. */
 object Ids {
 
@@ -10,6 +12,9 @@ object Ids {
   val To: String         = "gift-to"
   val ShareTitle: String = "share-title"
   val ShareUrl: String   = "share-url"
+
+  /** The choice of one way to start the message. */
+  def greeting(greeting: Greeting): String = "gift-greeting-" + greeting.code
 
   /** The button that opens and closes the gift. */
   val GiftButton: String = "gift-button"
