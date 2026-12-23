@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "code": "zh-Hant-TW",
+  "englishName": "Chinese (Traditional, Taiwan)",
+  "nativeName": "繁體中文（臺灣）",
+  "message": {
+    "greetings": [
+      {
+        "id": "dear",
+        "text": "親愛的{name}：",
+        "use": "General, warm"
+      },
+      {
+        "id": "respectful",
+        "text": "敬愛的{name}：",
+        "use": "Respectful"
+      },
+      {
+        "id": "name",
+        "text": "{name}：",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "聖誕快樂",
+    "newYear": "新年快樂！",
+    "wish": "願每一天|都充滿溫暖與喜悅。",
+    "closing": "獻上|誠摯的祝福",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "送給",
+    "name": "{name}",
+    "noName": "送給你"
+  },
+  "backTranslation": {
+    "christmas": "Happy Christmas",
+    "newYear": "Happy New Year!",
+    "wish": "May every day be filled with warmth and joy.",
+    "closing": "Offering sincere blessings"
+  },
+  "confidence": "high",
+  "notes": ""
+}

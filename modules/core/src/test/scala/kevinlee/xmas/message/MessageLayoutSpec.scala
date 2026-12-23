@@ -4,6 +4,7 @@ import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
 import kevinlee.xmas.XmasGens
+import kevinlee.xmas.i18n.BreakableText
 import kevinlee.xmas.model.Graphemes
 
 object MessageLayoutSpec extends Properties {
@@ -16,6 +17,8 @@ object MessageLayoutSpec extends Properties {
     example("a word that is far too long breaks", breaksLongWord),
     property("a narrow area wraps the lines, so the letters are larger than without a wrap", wraps),
     property("each letter is nearer to the visitor than the letter before it, and all are almost in 1 plane", stacks),
+    example("a line with no spaces breaks only between its parts, and the reader sees no mark", parts),
+    example("a line with parts and spaces keeps its spaces", partsAndSpaces),
     example("a message with no lines has no letters", noLines),
   )
 
@@ -27,9 +30,11 @@ object MessageLayoutSpec extends Properties {
       height <- Gen.double(Range.linearFrac(0.8, 2.0))
     } yield MessageArea(width, height, 0.23)
 
-  private def rows(text: String): List[String] =
+  private def rows(text: String): List[String] = rowsOf(MessageLine.of(text, LineAlign.Middle, 1.0, 0.0))
+
+  private def rowsOf(line: MessageLine): List[String] =
     MessageLayout
-      .of(List(MessageLine(text, LineAlign.Middle, 1.0, 0.0)), measure, MessageArea(780.0, 270.0, 230.0))
+      .of(List(line), measure, MessageArea(780.0, 270.0, 230.0))
       .letters
       .groupBy(_.y)
       .toList
@@ -41,8 +46,9 @@ object MessageLayoutSpec extends Properties {
       card <- XmasGens.genCard.forAll
       lines = MessageLine.of(card).map(_.text)
     } yield {
-      val first = card.to.fold(card.language.message.christmas)(to => to.greeting.text.fill(to.name.value))
-      Result.all(List(lines.headOption ==== first.some, lines.lastOption ==== card.from.value.some))
+      val first = card.to.fold(card.language.message.christmas.plain)(to => to.greeting.text.fill(to.name.value))
+      val last  = card.language.message.signature.fill(card.from.value)
+      Result.all(List(lines.headOption ==== first.some, lines.lastOption ==== last.some))
     }
 
   def keepsLetters: Property =
@@ -89,6 +95,30 @@ object MessageLayoutSpec extends Properties {
           List(Result.assert(places.forall(near => near >= 0.0 && near <= 0.1)).log("almost in 1 plane"))
       )
     }
+
+  def parts: Result = {
+    def rowsOfParts(text: String): List[String] =
+      rowsOf(MessageLine(BreakableText(text).parts, LineAlign.Middle, 1.0, 0.0))
+    Result.all(
+      List(
+        // It fits in 1 row, so nothing breaks.
+        rowsOfParts("メリー|クリスマス") ==== List("メリークリスマス"),
+        rowsOfParts("笑顔あふれる|素敵な一年に|なりますように。") ==== List("笑顔あふれる素敵な一年に", "なりますように。"),
+        BreakableText("a|b c|d").plain ==== "ab cd",
+        BreakableText("a").parts ==== List("a"),
+      )
+    )
+  }
+
+  def partsAndSpaces: Result = {
+    val line   = MessageLine(List("aa bb", "cc"), LineAlign.Middle, 1.0, 0.0)
+    val placed = MessageLayout.of(List(line), measure, MessageArea(780.0, 270.0, 230.0)).letters.map(_.x)
+    val steps  = placed.zip(placed.drop(1)).map { case (one, next) => next - one }
+    // The space is 1 letter wide, and there is no space before "cc".
+    Result.all(
+      List(line.text ==== "aa bbcc", Result.assert(steps.lift(1).exists(_ > steps.lift(3).getOrElse(0.0) * 1.5)))
+    )
+  }
 
   def noLines: Result = MessageLayout.of(Nil, measure, MessageArea(1.0, 1.0, 0.2)).letters ==== Nil
 }

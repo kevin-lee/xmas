@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "code": "nan-Hant-TW",
+  "englishName": "Taiwanese Hokkien (Traditional Chinese)",
+  "nativeName": "臺灣台語",
+  "message": {
+    "greetings": [
+      {
+        "id": "hello",
+        "text": "{name}，你好！",
+        "use": "General greeting"
+      },
+      {
+        "id": "name",
+        "text": "{name}：",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "聖誕快樂",
+    "newYear": "新年快樂！",
+    "wish": "祝你逐工|平安歡喜。",
+    "closing": "送予你|真心的祝福",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "送予",
+    "name": "{name}",
+    "noName": "送予你"
+  },
+  "backTranslation": {
+    "christmas": "Happy Christmas",
+    "newYear": "Happy New Year!",
+    "wish": "Wishing you peace and joy every day.",
+    "closing": "Sending you heartfelt blessings"
+  },
+  "confidence": "low",
+  "notes": "Native Taiwanese Hokkien review needed for idiomatic wording and preferred Han-character orthography."
+}

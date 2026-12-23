@@ -7,6 +7,10 @@
 @import "@fontsource/playpen-sans/cyrillic-400.css";
 @import "@fontsource/playpen-sans/cyrillic-ext-400.css";
 @import "@fontsource/playpen-sans/greek-400.css";
+@import "@fontsource/playpen-sans-thai/thai-400.css";
+@import "@fontsource/noto-serif-lao/lao-400.css";
+@import "@fontsource/noto-serif-khmer/khmer-400.css";
+@import "@fontsource/padauk/myanmar-400.css";
 @import "@fontsource/noto-serif-georgian/georgian-400.css";
 @import "@fontsource/noto-serif-armenian/armenian-400.css";
 @import "./player.css";
@@ -26,7 +30,7 @@
   --x-red: #a8141e;
   --x-gold: #e9c46a;
   --x-hand: var(--font-hand);
-  --font-hand: "Gochi Hand", "Gaegu", "Playpen Sans", "Noto Serif Georgian", "Noto Serif Armenian", "Marker Felt", cursive;
+  --font-hand: "Gochi Hand", "Gaegu", "Playpen Sans", "Playpen Sans Thai", "Noto Serif Georgian", "Noto Serif Armenian", "Noto Serif Lao", "Noto Serif Khmer", "Padauk", "Marker Felt", cursive;
   --font-body: -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans", sans-serif;
   --font-mono: ui-monospace, "SF Mono", Consolas, monospace;
 }
@@ -492,6 +496,11 @@ button {
   .languages {
     right: 16px;
     top: max(16px, env(safe-area-inset-top));
+  }
+
+  /* The message needs this place. The list comes back when the message is in the box again. */
+  .gift.open .languages {
+    display: none;
   }
 
   .bar {

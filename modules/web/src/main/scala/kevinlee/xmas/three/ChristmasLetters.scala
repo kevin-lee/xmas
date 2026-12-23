@@ -55,7 +55,7 @@ final private[three] class ChristmasLetters(kit: ChristmasKit, source: Vec3) {
   // Mutable interop state, confined to this three.js boundary.
   // scalafix:off DisableSyntax.var
   private var card: Option[GiftCard]            = none[GiftCard]
-  private var font: MessageFont                 = MessageFont.Marker
+  private var font: MessageFont                 = MessageFont.Default
   private var letters: Vector[Letter]           = Vector.empty
   private var pictures: Map[String, Obj]        = Map.empty
   private var laidFor: Option[(Double, Double)] = none[(Double, Double)]

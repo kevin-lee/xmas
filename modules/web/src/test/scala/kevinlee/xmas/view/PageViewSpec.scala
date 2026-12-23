@@ -5,7 +5,7 @@ import hedgehog.*
 import hedgehog.runner.*
 import kevinlee.xmas.app.{Model, Msg, RoomState, Update}
 import kevinlee.xmas.i18n.{Language, Languages, SiteLanguage}
-import kevinlee.xmas.model.Route
+import kevinlee.xmas.model.{GiftCard, PersonName, Receiver, Route}
 import kevinlee.xmas.util.EnterKey
 
 /** Tests of the HTML of the form. */
@@ -21,6 +21,7 @@ object PageViewSpec extends Properties {
     example("the Korean pages have no English text, and the message stays in its language", koreanTexts),
     example("each page but the welcome screen has the switch for the language of the site", switch),
     example("the greetings of a message have a font with all their letters", greetingFont),
+    example("nobody sees the marks for the line breaks", noMarks),
     example("the form has each language of a message", messageLanguages),
   )
 
@@ -201,6 +202,22 @@ object PageViewSpec extends Properties {
     )
   }
 
+  def noMarks: Result = Language.parse("ja").fold(Result.failure) { japanese =>
+    val form = after(home, Msg.FromTyped("Kevin"), Msg.MessageLanguageChosen(japanese))
+    val card = GiftCard(PersonName.unsafeFrom("Kevin"), none[Receiver], japanese)
+    val gift = after(
+      Model.initial("https://xmas.kevinly.dev/", Languages.English, Route.Gift(card)).copy(room = RoomState.Missing),
+      Msg.ToggleGift,
+    )
+    Result.all(
+      List(
+        Result.assert(textsOf(form).contains("メリークリスマス")).log(textsOf(form).toString),
+        textsOf(gift).slice(2, 7) ====
+          List("メリークリスマス", "そしてよいお年を！", "笑顔あふれる素敵な一年になりますように。", "心を込めて", "Kevinより"),
+      )
+    )
+  }
+
   /** The options of a list: the code, the name, and whether it is the chosen one. */
   private def optionsOf(listId: String, model: Model): List[(String, String, Boolean)] =
     "<select([^>]*)>(.*?)</select>"
@@ -222,7 +239,10 @@ object PageViewSpec extends Properties {
     val pages = List(home, after(home, Msg.FromTyped("Kevin"), Msg.WrapGift), gift)
     Result.all(
       pages.map(optionsOf(Ids.SiteLanguage, _) ==== optionsWith(Languages.sites.map(_.language), "en")) :+
-        (optionsOf(Ids.SiteLanguage, after(gift, Msg.MusicBlocked)) ==== Nil)
+        (optionsOf(Ids.SiteLanguage, after(gift, Msg.MusicBlocked)) ==== Nil) :+
+        // The style sheet hides the list on a phone while the message shows.
+        Result.assert(PageView.view(after(gift, Msg.ToggleGift)).toString.contains("class=\"gift open\"")) :+
+        Result.assert(PageView.view(gift).toString.contains("class=\"gift\""))
     )
   }
 

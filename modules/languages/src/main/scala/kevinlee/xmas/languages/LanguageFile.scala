@@ -58,6 +58,11 @@ object LanguageFile {
   /** The only text that can be empty. */
   private val CanBeEmpty: Set[String] = Set("giftTag.above")
 
+  /** The texts of the message that can have a `|` at each place where a line can break. */
+  private[languages] val Breakable: Set[String] = Set("christmas", "newYear", "wish", "closing")
+
+  private val CanBreak: Set[String] = Breakable.map("message." + _)
+
   private val Placeholder = "\\{[^{}]*\\}".r
   private val CodeForm    = "[a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|[0-9]{3}))?".r
   private val IdForm      = "[a-z0-9]+(-[a-z0-9]+)*".r
@@ -79,7 +84,13 @@ object LanguageFile {
           ensure(file, place, text.nonEmpty || CanBeEmpty.contains(place), "is empty"),
           ensure(file, place, text.trim === text, "has a space at its start or its end"),
           ensure(file, place, !text.exists(Character.isISOControl), "has a line break or a hidden character"),
-          ensure(file, place, !text.contains('|'), "has a |, and the site cannot break a line there yet"),
+          ensure(file, place, !text.contains('|') || CanBreak.contains(place), "cannot have a |"),
+          ensure(
+            file,
+            place,
+            text.split("\\|", -1).forall(part => part.nonEmpty && part.trim === part) || !text.contains('|'),
+            "has a | at its start or its end, or next to a space or to another |",
+          ),
           ensure(
             file,
             place,

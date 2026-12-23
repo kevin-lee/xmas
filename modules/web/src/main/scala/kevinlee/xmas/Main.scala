@@ -3,12 +3,14 @@ package kevinlee.xmas
 import cats.effect.{IO, Ref}
 import cats.syntax.all.*
 import kevinlee.xmas.app.*
+import kevinlee.xmas.message.MessageFont
 import kevinlee.xmas.model.Route
 import kevinlee.xmas.room.{ChristmasEvent, ChristmasQuality}
 import kevinlee.xmas.three.ChristmasScene
 import kevinlee.xmas.util.{
   Browser,
   EnterKey,
+  FontService,
   LampService,
   LanguageService,
   LinkCopier,
@@ -121,7 +123,10 @@ object Main extends TyrianIOApp[Msg, Model] {
     case Effect.Focus(id) => quiet(Browser.focus(id))
     case Effect.ShowDialog(id) => quiet(Browser.showDialog(id))
     case Effect.HideDialog(id) => quiet(Browser.hideDialog(id))
-    case Effect.WriteGift(to, language, card) => inScene(_.write(to, language, card))
+    case Effect.WriteGift(to, language, card) =>
+      // The form and the letter with no room need the font too.
+      val font = MessageFont.of(language, to.toList ++ card.toList.map(_.from))
+      Cmd.Batch[IO, Msg](quiet(FontService.load(font)), inScene(_.write(to, language, card)))
     case Effect.TurnGift(box) => inScene(_.turnGift(box))
     case Effect.ResetGift => inScene(_.resetGift)
     case Effect.TurnCamera(steps) => inScene(_.turn(steps))

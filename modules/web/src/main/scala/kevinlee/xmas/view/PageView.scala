@@ -164,7 +164,7 @@ object PageView {
     val attributes = written(form.language, form.sender.toList ++ form.receiver.toList)
     val choices    = form
       .receiver
-      .fold(List(p(attributes)(text(form.language.message.christmas))))(name =>
+      .fold(List(p(attributes)(text(form.language.message.christmas.plain))))(name =>
         form.language.message.greetings.toList.map { greeting =>
           val radio = List[tyrian.Attr[Msg]](
             id := Ids.greeting(greeting),
@@ -237,7 +237,7 @@ object PageView {
     val texts = model.site.texts
     val lines = MessageLine.of(card).map(_.text)
     val done  = box.isOpen && settled
-    div(cls := "gift")(
+    div(cls := (if (box.isOpen) "gift open" else "gift"))(
       tag("nav")(cls := "menu", attribute("aria-label", texts.gift.menu))(
         if (model.preview.isDefined)
           button(attribute("type", "button"), onClick(Msg.BackToLink))(text(texts.gift.backToLink))

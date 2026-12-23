@@ -33,7 +33,7 @@ final private[three] class ChristmasGift(kit: ChristmasKit) {
   private var box: GiftBox      = GiftBox.Closed
   private var clock: Double     = 0.0
   private var tag: GiftTag      = GiftTag.of(none[PersonName], Languages.English.language)
-  private var font: MessageFont = MessageFont.Marker
+  private var font: MessageFont = MessageFont.Default
   private var ready: Boolean    = false
   // scalafix:on DisableSyntax.var
 
@@ -224,7 +224,7 @@ final private[three] class ChristmasGift(kit: ChristmasKit) {
     val center = if (tag.above.isDefined) 310.0 else h / 2.0
     val layout =
       MessageLayout.of(
-        List(MessageLine(tag.text, LineAlign.Middle, 1.0, 0.0)),
+        List(MessageLine.of(tag.text, LineAlign.Middle, 1.0, 0.0)),
         handFont.measure(font),
         MessageArea(780.0, 270.0, 230.0)
       )

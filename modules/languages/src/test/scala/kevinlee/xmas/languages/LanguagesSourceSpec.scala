@@ -33,7 +33,7 @@ object LanguagesSourceSpec extends Properties {
         has("private object LanguageEn {"),
         has("private object LanguageZhHantTw {"),
         has("""Greeting("name", Template("{name},")),"""),
-        has("""wish = "Be \"warm\".","""),
+        has("""wish = BreakableText("Be \"warm\"."),"""),
         has("""above = "","""),
         has("form = SiteTexts.Form(\n        title = \"Send\",\n      ),"),
         has("val English: SiteLanguage = LanguageEn.site"),

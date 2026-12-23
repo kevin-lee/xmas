@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "code": "th",
+  "englishName": "Thai",
+  "nativeName": "ภาษาไทย",
+  "message": {
+    "greetings": [
+      {
+        "id": "dear",
+        "text": "ถึงคุณ{name}",
+        "use": "General and polite"
+      },
+      {
+        "id": "respectful",
+        "text": "เรียนคุณ{name}",
+        "use": "Formal and respectful"
+      },
+      {
+        "id": "name",
+        "text": "{name}",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "สุขสันต์|วันคริสต์มาส",
+    "newYear": "และ|สวัสดีปีใหม่",
+    "wish": "ขอให้|ทุกวัน|เต็มไปด้วย|ความสุข",
+    "closing": "ด้วย|ความปรารถนาดี",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "ถึง",
+    "name": "{name}",
+    "noName": "สำหรับคุณ"
+  },
+  "backTranslation": {
+    "christmas": "Happy Christmas Day",
+    "newYear": "And Happy New Year",
+    "wish": "May every day be full of happiness",
+    "closing": "With good wishes"
+  },
+  "confidence": "high",
+  "notes": ""
+}

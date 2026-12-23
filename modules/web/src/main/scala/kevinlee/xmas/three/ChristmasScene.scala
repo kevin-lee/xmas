@@ -9,6 +9,7 @@ import kevinlee.xmas.message.{GiftBox, GiftTag, MessageFont, MessageLine}
 import kevinlee.xmas.model.{GiftCard, PersonName, Vec3}
 import kevinlee.xmas.room.*
 import kevinlee.xmas.three.Gl.Obj
+import kevinlee.xmas.util.FontService
 import org.scalajs.dom
 
 import scala.concurrent.duration.*
@@ -154,6 +155,7 @@ final class ChristmasScene private (
   private var press: Option[Press]                    = none[Press]
   private var rafHandle: Option[Int]                  = none[Int]
   private var disposed: Boolean                       = false
+  private var writes: Int                             = 0
   // scalafix:on DisableSyntax.var
 
   // --- size --------------------------------------------------------------------------------------
@@ -446,7 +448,10 @@ final class ChristmasScene private (
     val font = MessageFont.of(language, to.toList ++ card.toList.map(_.from))
     val draw = IO(if (disposed) () else gift.write(tag, font, ready = to.isDefined || card.isDefined, card))
     val text = (tag.text :: tag.above.toList ++ card.toList.flatMap(MessageLine.of).map(_.text)).mkString
-    draw *> ChristmasScene.awaitFonts(font, text) *> draw
+    // A large font can take some seconds. When another gift came in that time, the old one must not come back.
+    IO { writes = writes + 1; writes }.flatMap { mine =>
+      draw *> ChristmasScene.awaitFonts(font, text) *> IO(writes === mine).ifM(draw, IO.unit)
+    }
   }
 
   /** Opens or closes the gift box. An open box turns the camera to the front of the gift. */
@@ -553,9 +558,10 @@ object ChristmasScene {
     }
 
   /** Waits a short time until the browser has the parts of the hand-written fonts for `text`. */
-  private def awaitFonts(messageFont: MessageFont, text: String): IO[Unit] =
-    messageFont
-      .families
+  private def awaitFonts(messageFont: MessageFont, text: String): IO[Unit] = {
+    val limit = if (messageFont.han.isDefined) 20.seconds else 2.seconds
+    val parts = messageFont
+      .familiesFor(text)
       .traverse_ { family =>
         IO.fromPromise(
           IO(
@@ -568,8 +574,8 @@ object ChristmasScene {
           )
         ).void
       }
-      .timeoutTo(2.seconds, IO.unit)
-      .handleError(_ => ())
+    (FontService.load(messageFont) *> parts).timeoutTo(limit, IO.unit).handleError(_ => ())
+  }
 
   /** Makes the room. It ends when the room is on the page. */
   def create(
@@ -577,7 +583,7 @@ object ChristmasScene {
     quality: ChristmasQuality,
   ): IO[ChristmasScene] =
     for {
-      _         <- awaitFonts(MessageFont.Marker, "")
+      _         <- awaitFonts(MessageFont.Default, "")
       allocated <- Dispatcher.sequential[IO].allocated
       queue     <- Queue.unbounded[IO, ChristmasEvent]
       drawn     <- Deferred[IO, Unit]

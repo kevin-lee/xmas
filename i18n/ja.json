@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "code": "ja",
+  "englishName": "Japanese",
+  "nativeName": "日本語",
+  "message": {
+    "greetings": [
+      {
+        "id": "polite",
+        "text": "{name}さんへ",
+        "use": "General, friendly and polite"
+      },
+      {
+        "id": "respectful",
+        "text": "{name}様",
+        "use": "Formal and respectful"
+      },
+      {
+        "id": "name",
+        "text": "{name}",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "メリー|クリスマス",
+    "newYear": "そして|よいお年を！",
+    "wish": "笑顔あふれる|素敵な一年に|なりますように。",
+    "closing": "心を込めて",
+    "signature": "{sender}より"
+  },
+  "giftTag": {
+    "above": "",
+    "name": "{name}様へ",
+    "noName": "あなたへ"
+  },
+  "backTranslation": {
+    "christmas": "Merry Christmas",
+    "newYear": "And have a good New Year!",
+    "wish": "May it be a wonderful year overflowing with smiles.",
+    "closing": "From the heart"
+  },
+  "confidence": "high",
+  "notes": "New Year wording is a conventional wish before 1 January."
+}

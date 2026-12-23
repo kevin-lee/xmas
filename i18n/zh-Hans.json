@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "code": "zh-Hans",
+  "englishName": "Chinese (Simplified, China)",
+  "nativeName": "简体中文",
+  "message": {
+    "greetings": [
+      {
+        "id": "dear",
+        "text": "亲爱的{name}：",
+        "use": "General, warm"
+      },
+      {
+        "id": "respectful",
+        "text": "尊敬的{name}：",
+        "use": "Formal and respectful"
+      },
+      {
+        "id": "name",
+        "text": "{name}：",
+        "use": "Only the name"
+      }
+    ],
+    "christmas": "圣诞快乐",
+    "newYear": "新年快乐！",
+    "wish": "愿新的一年|温暖明亮，|平安喜乐。",
+    "closing": "谨致|诚挚祝福",
+    "signature": "{sender}"
+  },
+  "giftTag": {
+    "above": "送给",
+    "name": "{name}",
+    "noName": "送给你"
+  },
+  "backTranslation": {
+    "christmas": "Happy Christmas",
+    "newYear": "Happy New Year!",
+    "wish": "May the new year be warm and bright, peaceful and joyful.",
+    "closing": "With sincere blessings"
+  },
+  "confidence": "high",
+  "notes": ""
+}

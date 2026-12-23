@@ -81,8 +81,13 @@ object LanguageFileSpec extends Properties {
         korean(withWish("1")) ==== List("ko.json: message.wish is not a text"),
         korean(withWish("\" w\"")) ==== List("ko.json: message.wish has a space at its start or its end"),
         korean(withWish("\"a\\nb\"")) ==== List("ko.json: message.wish has a line break or a hidden character"),
-        korean(withWish("\"a|b\"")) ====
-          List("ko.json: message.wish has a |, and the site cannot break a line there yet"),
+        korean(withWish("\"a|b|c\"")) ==== Nil,
+        List("|a", "a|", "a||b", "a| b", "a |b").map(wish => korean(withWish("\"" + wish + "\""))) ====
+          List.fill(5)(
+            List("ko.json: message.wish has a | at its start or its end, or next to a space or to another |")
+          ),
+        korean(withGreetings("""[{ "id": "name", "text": "{name}|," }]""")) ====
+          List("ko.json: message.greetings[0].text cannot have a |"),
         korean(withWish("\"a {b\"")) ====
           List("ko.json: message.wish has a { or a } that is not part of a placeholder"),
         korean(withWish("\"{name}\"")) ==== List("ko.json: message.wish must have no placeholder"),

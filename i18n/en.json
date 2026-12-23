@@ -117,8 +117,11 @@
       "qrcodeGenerator": "The QR code of the link",
       "gochiHand": "The font of the hand-written texts",
       "gaegu": "The font of the hand-written Korean texts",
-      "playpenSans": "The font of the messages with other Latin, Cyrillic or Greek letters",
-      "notoSerif": "The font of the Georgian and Armenian messages"
+      "playpenSans": "The font of the messages with other Latin, Cyrillic, Greek or Thai letters",
+      "notoSerif": "The font of the Georgian, Armenian, Lao and Khmer messages",
+      "kleeOne": "The font of the Japanese messages",
+      "wenkai": "The font of the Chinese messages",
+      "padauk": "The font of the Burmese messages"
     }
   },
   "backTranslation": {

@@ -196,6 +196,24 @@ object BuiltWith {
       "https://fonts.google.com/noto",
       _.notoSerif,
     ),
+    StackItem(
+      "Klee One",
+      StackGroup.WebLibrary,
+      "https://github.com/fontworks-fonts/Klee",
+      _.kleeOne,
+    ),
+    StackItem(
+      "LXGW WenKai TC",
+      StackGroup.WebLibrary,
+      "https://github.com/lxgw/LxgwWenkaiTC",
+      _.wenkai,
+    ),
+    StackItem(
+      "Padauk",
+      StackGroup.WebLibrary,
+      "https://software.sil.org/padauk/",
+      _.padauk,
+    ),
   )
 
   /** The items of each group, in the order of [[StackGroup.all]]. */
