@@ -124,10 +124,10 @@ object LanguageSearchSpec extends Properties {
     def searched(query: String): LanguagePicker = start.searched(query, english, current)
     Result.all(
       List(
-        start ==== LanguagePicker("", current.some),
-        searched("turk") ==== LanguagePicker("turk", Languages.all.find(_.code === "tr")),
-        searched("xyz") ==== LanguagePicker("xyz", none),
-        searched("turk").searched(" ", english, current) ==== LanguagePicker(" ", current.some),
+        start ==== LanguagePicker("", current.some, chosen = false),
+        searched("turk") ==== LanguagePicker("turk", Languages.all.find(_.code === "tr"), chosen = false),
+        searched("xyz") ==== LanguagePicker("xyz", none, chosen = false),
+        searched("turk").searched(" ", english, current) ==== LanguagePicker(" ", current.some, chosen = false),
       )
     )
   }
@@ -137,7 +137,7 @@ object LanguageSearchSpec extends Properties {
     val start   = LanguagePicker.start(current)
     val first   = Languages.all.headOption.map(_.code)
     val last    = Languages.all.lastOption
-    val atEnd   = LanguagePicker("", last)
+    val atEnd   = LanguagePicker("", last, chosen = false)
     val two     = start.searched("ja", english, current)
     val none    = start.searched("xyz", english, current)
     Result.all(

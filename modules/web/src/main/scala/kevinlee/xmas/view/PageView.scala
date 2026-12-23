@@ -86,28 +86,49 @@ object PageView {
         texts.fromHint,
         form.from,
         Option.when(form.checked && form.sender.isEmpty)(texts.fromMissing),
-        "next",
-        Ids.To,
+        // To is off when the gift has no name, and then it cannot get the focus.
+        List(attribute(EnterKey.NextId, if (form.withoutName) Ids.WithoutName else Ids.To)),
         Msg.FromTyped.apply,
-      ),
+      )(),
       field(
         Ids.To,
         texts.to,
         texts.toHint,
-        form.to,
-        none[String],
-        "done",
-        Ids.greeting(form.greeting),
+        if (form.withoutName) "" else form.to,
+        Option.when(form.checked && form.receiverMissing)(texts.toMissing),
+        List(
+          attribute(EnterKey.NextId, Ids.MessageLanguage),
+          attribute(EnterKey.NextIdWhenEmpty, Ids.WithoutName),
+          disabled(form.withoutName),
+        ),
         Msg.ToTyped.apply,
-      ),
+      )(withoutName(texts, form.withoutName)),
       LanguagesView.opener(texts, form.language),
       greetings(texts, form),
-      button(cls := "main", attribute("type", "submit"))(text(texts.submit)),
+      button(id := Ids.Wrap, cls := "main", attribute("type", "submit"))(text(texts.submit)),
     )
   }
 
-  /** `enterLabel` is the label of the Enter key on the keyboard of a phone. With a name in the field, Enter goes
-    * to the input with the id `next`, see [[EnterKey]].
+  /** The sender selects it to send a gift with no name, so that nobody skips To by mistake. */
+  private def withoutName(texts: SiteTexts.Form, selected: Boolean): Html[Msg] =
+    label(cls := "without-name")(
+      input(
+        id := Ids.WithoutName,
+        attribute("type", "checkbox"),
+        attribute(EnterKey.NextId, Ids.MessageLanguage),
+        checked(selected),
+        onEvent("change", (event: dom.Event) => withoutNameIn(event)),
+      ),
+      span(text(texts.withoutName)),
+    )
+
+  private def withoutNameIn(event: dom.Event): Msg = event.target match {
+    case box: dom.HTMLInputElement => Msg.WithoutNameSet(box.checked)
+    case _ => Msg.NoOp
+  }
+
+  /** A name. `more` are the attributes of this input, for example where Enter goes, see [[EnterKey]]. `below` is between
+    * the input and its error.
     */
   private def field(
     fieldId: String,
@@ -115,10 +136,9 @@ object PageView {
     hint: String,
     content: String,
     error: Option[String],
-    enterLabel: String,
-    next: String,
+    more: List[tyrian.Attr[Msg]],
     msg: String => Msg,
-  ): Html[Msg] = {
+  )(below: Html[Msg]*): Html[Msg] = {
     val errorId    = fieldId + "-error"
     val attributes = List[tyrian.Attr[Msg]](
       id := fieldId,
@@ -126,15 +146,14 @@ object PageView {
       attribute("placeholder", hint),
       attribute("aria-describedby", errorId),
       attribute("aria-invalid", error.isDefined.toString),
-      attribute("enterkeyhint", enterLabel),
-      attribute(EnterKey.NextId, next),
+      // The label of the Enter key on the keyboard of a phone.
+      attribute("enterkeyhint", "next"),
       value := content,
       onInput(msg),
     )
     div(cls := "field")(
-      label(attribute("for", fieldId))(text(name)),
-      input(attributes),
-      span(id := errorId, cls := "error", attribute("role", "alert"))(text(error.getOrElse(""))),
+      List(label(attribute("for", fieldId))(text(name)), input(attributes ++ more)) ++ below.toList ++
+        List(span(id := errorId, cls := "error", attribute("role", "alert"))(text(error.getOrElse(""))))
     )
   }
 
@@ -153,6 +172,8 @@ object PageView {
             id := Ids.greeting(greeting),
             attribute("type", "radio"),
             attribute("name", "greeting"),
+            // The sender sees the whole form before the button submits it.
+            attribute(EnterKey.NextId, Ids.Wrap),
             value := greeting.id,
             checked(form.greeting === greeting),
             onChange(_ => Msg.GreetingChosen(greeting)),

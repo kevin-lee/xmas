@@ -25,6 +25,9 @@ enum Effect derives Eq, Show {
   case StoreSiteLanguage(site: SiteLanguage)
   case Focus(id: String)
 
+  /** Moves the focus after the browser drew the page with the last change, because the element can be new. */
+  case FocusWhenDrawn(id: String)
+
   /** Shows a `<dialog>` in front of the page. The page behind it then gets no click and no focus. */
   case ShowDialog(id: String)
 

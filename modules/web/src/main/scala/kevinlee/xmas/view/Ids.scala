@@ -10,7 +10,9 @@ object Ids {
 
   val From: String            = "gift-from"
   val To: String              = "gift-to"
+  val WithoutName: String     = "gift-without-name"
   val MessageLanguage: String = "message-language"
+  val Wrap: String            = "wrap-gift"
   val SiteLanguage: String    = "site-language"
   val ShareTitle: String      = "share-title"
   val ShareUrl: String        = "share-url"

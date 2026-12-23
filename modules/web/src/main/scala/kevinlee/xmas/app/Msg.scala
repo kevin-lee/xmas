@@ -23,6 +23,9 @@ enum Msg {
   // the form and the link
   case FromTyped(text: String)
   case ToTyped(text: String)
+
+  /** The sender selected or cleared the checkbox for a gift with no name. */
+  case WithoutNameSet(selected: Boolean)
   case MessageLanguageChosen(language: Language)
   case GreetingChosen(greeting: Greeting)
   case WrapGift
