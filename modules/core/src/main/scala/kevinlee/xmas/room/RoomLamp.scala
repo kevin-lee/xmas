@@ -2,7 +2,6 @@ package kevinlee.xmas.room
 
 import cats.{Eq, Show}
 import cats.derived.*
-import kevinlee.xmas.model.Motion
 
 /** A lamp of the Christmas Living Room that the visitor turns on and off with a click on it. */
 enum RoomLamp derives Eq, Show {
@@ -74,13 +73,11 @@ object LampLevels {
       case RoomLamp.Table => levels.table
     }
 
-    /** The levels after `dt` seconds of a fade toward the switches. With reduced motion the levels
-      * are the levels of the switches at once.
-      */
-    def stepped(lamps: RoomLamps, dt: Double, motion: Motion): LampLevels =
+    /** The levels after `dt` seconds of a fade toward the switches. */
+    def stepped(lamps: RoomLamps, dt: Double): LampLevels =
       LampLevels(
-        DeskLamp.step(levels.floor, lamps.floor, dt, motion),
-        DeskLamp.step(levels.table, lamps.table, dt, motion),
+        DeskLamp.step(levels.floor, lamps.floor, dt),
+        DeskLamp.step(levels.table, lamps.table, dt),
       )
   }
 }

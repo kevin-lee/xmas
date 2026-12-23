@@ -8,7 +8,7 @@ import hedgehog.runner.*
 object IndexHtmlSpec extends Properties {
 
   override def tests: List[Test] = List(
-    example("the page with no analytics is the page that the site had before", wholePage),
+    example("the page has the place of the app, and the loading screen after it", wholePage),
     example("with no analytics, the page has no Google tag", noAnalytics),
     example("with analytics, the head has the Google tag before the app starts", withAnalytics),
     example("escape changes the characters that have a meaning in HTML", escapes),
@@ -29,7 +29,15 @@ object IndexHtmlSpec extends Properties {
       """<link rel="icon" href="/favicon.svg" type="image/svg+xml">""",
       """<link rel="stylesheet" href="/static/styles/main.css">""",
       """</head><body>""",
-      """<div id="app"><div class="wait" role="status">Lighting the tree…</div></div>""",
+      """<div id="app"></div>""",
+      """<div id="loading" class="wait" role="status">""",
+      """<div class="wait-snow"></div>""" * 3,
+      """<div class="wait-tree" aria-hidden="true"><span class="wait-star"></span>""",
+      """<span class="wait-light"></span>""" * 12,
+      "</div>",
+      """<p class="wait-title">Please wait</p>""",
+      """<p class="wait-note">The Christmas room is loading…</p>""",
+      "</div>",
       """<script type="module" src="/main.js"></script>""",
       "</body></html>\n",
     ).mkString

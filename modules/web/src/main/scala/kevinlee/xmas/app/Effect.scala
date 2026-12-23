@@ -13,6 +13,9 @@ import kevinlee.xmas.site.TrackedPage
   */
 enum Effect derives Eq, Show {
   case MountRoom(capabilities: Capabilities)
+
+  /** Hides the loading screen that `index.html` shows from the start. */
+  case EndLoading
   case Go(route: Route)
   case SetTitle(title: String)
   case Focus(id: String)

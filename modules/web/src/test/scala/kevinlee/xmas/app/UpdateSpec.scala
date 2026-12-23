@@ -4,7 +4,7 @@ import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
 import kevinlee.xmas.message.GiftBox
-import kevinlee.xmas.model.{GiftCard, Greeting, Motion, PersonName, Receiver, Route}
+import kevinlee.xmas.model.{GiftCard, Greeting, PersonName, Receiver, Route}
 import kevinlee.xmas.music.{MusicPlayer, PlayMode, Track}
 import kevinlee.xmas.room.{RecordPlayerPanel, RoomLamp}
 import kevinlee.xmas.site.TrackedPage
@@ -24,6 +24,7 @@ object UpdateSpec extends Properties {
     property("each click on the box turns it, and the scene turns with it", togglesBox),
     example("the message is complete only when the letters are in it", settles),
     example("without the room, the message is there at once", noRoom),
+    example("only the loading screen shows until the room is there or failed", loadingScreen),
     example("the box closes when another gift opens", otherGift),
     example("the music plays only on the gift page", musicOnlyOnGiftPage),
     example("Previous plays the track again after 3 seconds, and goes back before that", previous),
@@ -125,6 +126,8 @@ object UpdateSpec extends Properties {
         Update.titleOf(opened._1) ==== "A Xmas message for you",
         Texts.christmasGiftFor(generic) ==== "A Christmas gift for you",
         Texts.christmasGiftFor(card) ==== "A Christmas gift for Emma",
+        Texts.christmasMessageFor(generic) ==== "A Christmas message for you",
+        Texts.christmasMessageFor(card) ==== "A Christmas message for Emma",
         Texts.ready(generic) ==== "Your gift is ready",
         Texts.ready(card) ==== "The gift for Emma is ready",
       )
@@ -195,7 +198,7 @@ object UpdateSpec extends Properties {
   )
 
   def noRoom: Result = {
-    val capabilities   = Capabilities(webgl = false, coarsePointer = false, Motion.Full, canShare = false)
+    val capabilities   = Capabilities(webgl = false, coarsePointer = false, canShare = false)
     val (model, asked) = Update(gift, Msg.CapabilitiesDetected(capabilities))
     Result.all(
       List(
@@ -203,6 +206,34 @@ object UpdateSpec extends Properties {
         Result.assert(!asked.contains(Effect.MountRoom(capabilities))),
         settled(after(model, Msg.ToggleGift)) ==== true.some,
       )
+    )
+  }
+
+  def loadingScreen: Result = {
+    val capabilities                         = Capabilities(webgl = true, coarsePointer = false, canShare = false)
+    val pages                                = List(home, gift, Model.initial(base, Route.BrokenGift))
+    def ends(model: Model, msg: Msg): Result = {
+      val (next, asked) = Update(model, msg)
+      Result.all(
+        List(
+          next.shownPage ==== model.page.some,
+          asked.count(_ === Effect.EndLoading) ==== 1,
+        )
+      )
+    }
+    Result.all(
+      pages.flatMap { start =>
+        val (building, asked) = Update(start, Msg.CapabilitiesDetected(capabilities))
+        List(
+          start.shownPage ==== none[Page],
+          building.shownPage ==== none[Page],
+          after(building, Msg.MusicLoaded(player), Msg.MusicBlocked).shownPage ==== none[Page],
+          asked ==== List(Effect.MountRoom(capabilities)),
+          ends(building, Msg.RoomMounted),
+          ends(building, Msg.RoomFailed),
+          ends(start, Msg.CapabilitiesDetected(capabilities.copy(webgl = false))),
+        )
+      }
     )
   }
 

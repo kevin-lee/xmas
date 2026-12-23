@@ -417,9 +417,7 @@ final private[three] class ChristmasPipeline(
     last.uniforms.uPx.value = math.max(1.0, ratio * 0.75)
   }
 
-  /** Draws one frame. `seconds` is the clock of the things that move: it stops with reduced motion,
-    * so the grain is still then.
-    */
+  /** Draws one frame. `seconds` is the clock of the things that move. */
   def render(seconds: Double, dt: Double): Unit = {
     if (stale) capture() else ()
     if (heavy) {

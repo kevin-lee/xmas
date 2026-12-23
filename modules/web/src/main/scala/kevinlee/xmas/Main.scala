@@ -94,6 +94,7 @@ object Main extends TyrianIOApp[Msg, Model] {
 
   private def run(effect: Effect): Cmd[IO, Msg] = effect match {
     case Effect.MountRoom(capabilities) => Cmd.Run(mountRoom(capabilities))
+    case Effect.EndLoading => quiet(Browser.endLoading)
     case Effect.Go(route) =>
       Cmd.Batch[IO, Msg](Nav.pushUrl(Route.render(route)), Cmd.emit(Msg.RouteChanged(route)))
     case Effect.SetTitle(title) => quiet(Browser.setTitle(title))
@@ -126,7 +127,7 @@ object Main extends TyrianIOApp[Msg, Model] {
   private def mountRoom(capabilities: Capabilities): IO[Msg] =
     Browser
       .awaitElement(Ids.Room)
-      .flatMap(ChristmasScene.create(_, capabilities.motion, ChristmasQuality.of(capabilities.coarsePointer)))
+      .flatMap(ChristmasScene.create(_, ChristmasQuality.of(capabilities.coarsePointer)))
       .flatMap(made => scene.set(made.some))
       .as(Msg.RoomMounted)
       .handleErrorWith(error => IO.consoleForIO.errorln(error).as(Msg.RoomFailed))

@@ -81,12 +81,12 @@ object LetterFlight {
     )
   }
 
-  /** The clock `seconds` later. With reduced motion it is at its end at once. */
-  def stepped(clock: Double, box: GiftBox, seconds: Double, still: Boolean): Double = {
+  /** The clock `seconds` later. */
+  def stepped(clock: Double, box: GiftBox, seconds: Double): Double = {
     val time = math.max(0.0, seconds)
     box match {
-      case GiftBox.Open => if (still) Duration else math.min(Duration, clock + time)
-      case GiftBox.Closed => if (still) 0.0 else math.max(0.0, clock - time * BackSpeed)
+      case GiftBox.Open => math.min(Duration, clock + time)
+      case GiftBox.Closed => math.max(0.0, clock - time * BackSpeed)
     }
   }
 

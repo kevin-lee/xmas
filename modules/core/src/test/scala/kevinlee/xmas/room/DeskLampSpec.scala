@@ -3,7 +3,6 @@ package kevinlee.xmas.room
 import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
-import kevinlee.xmas.model.Motion
 
 object DeskLampSpec extends Properties {
 
@@ -13,7 +12,6 @@ object DeskLampSpec extends Properties {
     property("a text that is not the code of a lamp gives no lamp", parseOther),
     property("a click turns the lamp to the other state, and 2 clicks give the first state", toggled),
     example("the level of a lamp that is on is 1, and of a lamp that is off is 0", levels),
-    property("with reduced motion the level is the level of the lamp at once", stepReduced),
     property("a step of the fade moves toward the lamp by dt / FadeSec at most", stepToward),
     property("a step of the fade never goes past the level of the lamp", stepStopsAtTarget),
     property("a fade of FadeSec takes the level from one end to the other", stepFullFade),
@@ -53,20 +51,13 @@ object DeskLampSpec extends Properties {
   def levels: Result =
     Result.all(List(DeskLamp.On.level ==== 1.0, DeskLamp.Off.level ==== 0.0))
 
-  def stepReduced: Property =
-    for {
-      level <- genLevel.forAll
-      lamp  <- genLamp.forAll
-      dt    <- genDt.forAll
-    } yield DeskLamp.step(level, lamp, dt, Motion.Reduced) ==== lamp.level
-
   def stepToward: Property =
     for {
       level <- genLevel.forAll
       lamp  <- genLamp.forAll
       dt    <- genDt.forAll
     } yield {
-      val next = DeskLamp.step(level, lamp, dt, Motion.Full)
+      val next = DeskLamp.step(level, lamp, dt)
       Result.all(
         List(
           Result
@@ -83,7 +74,7 @@ object DeskLampSpec extends Properties {
       lamp  <- genLamp.forAll
       dt    <- Gen.double(Range.linearFrac(0.0, 5.0)).forAll
     } yield {
-      val next = DeskLamp.step(level, lamp, dt, Motion.Full)
+      val next = DeskLamp.step(level, lamp, dt)
       Result.assert(next >= 0.0 && next <= 1.0).log(next.toString)
     }
 
@@ -92,8 +83,8 @@ object DeskLampSpec extends Properties {
       val from   = lamp.toggled.level
       // The frames of the scene are 0.05 seconds long at most.
       val frames = List.fill((DeskLamp.FadeSec / 0.05).ceil.toInt)(0.05)
-      val end    = frames.foldLeft(from)((level, dt) => DeskLamp.step(level, lamp, dt, Motion.Full))
-      val half   = DeskLamp.step(from, lamp, DeskLamp.FadeSec / 2.0, Motion.Full)
+      val end    = frames.foldLeft(from)((level, dt) => DeskLamp.step(level, lamp, dt))
+      val half   = DeskLamp.step(from, lamp, DeskLamp.FadeSec / 2.0)
       Result.all(
         List(
           end ==== lamp.level,
@@ -104,15 +95,14 @@ object DeskLampSpec extends Properties {
 
   def stepAtTarget: Property =
     for {
-      lamp   <- genLamp.forAll
-      dt     <- genDt.forAll
-      motion <- Gen.element1(Motion.Full, Motion.Reduced).forAll
-    } yield DeskLamp.step(lamp.level, lamp, dt, motion) ==== lamp.level
+      lamp <- genLamp.forAll
+      dt   <- genDt.forAll
+    } yield DeskLamp.step(lamp.level, lamp, dt) ==== lamp.level
 
   def stepNoTime: Property =
     for {
       level <- genLevel.forAll
       lamp  <- genLamp.forAll
       dt    <- Gen.double(Range.linearFrac(-1.0, 0.0)).forAll
-    } yield DeskLamp.step(level, lamp, dt, Motion.Full) ==== level
+    } yield DeskLamp.step(level, lamp, dt) ==== level
 }

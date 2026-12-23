@@ -11,7 +11,6 @@ object LetterFlightSpec extends Properties {
     example("the lid moves before the first letter leaves", lidFirst),
     property("the clock stays in the time of the way", clockLimits),
     property("a click in the middle of the way goes back from the same place", turnsRound),
-    property("with reduced motion the message is there at once, and it is gone at once", still),
     property("a floating letter is near the picture", nearPicture),
     example("a click on the box opens it and closes it", toggles),
   )
@@ -64,25 +63,15 @@ object LetterFlightSpec extends Properties {
       clock   <- genClock.forAll
       box     <- genBox.forAll
       seconds <- Gen.double(Range.linearFrac(-1.0, 20.0)).forAll
-      next = LetterFlight.stepped(clock, box, seconds, still = false)
+      next = LetterFlight.stepped(clock, box, seconds)
     } yield Result.assert(next >= 0.0 && next <= LetterFlight.Duration).log(next.toString)
 
   def turnsRound: Property =
     for {
       clock <- genClock.forAll
-      next  = LetterFlight.stepped(clock, GiftBox.Closed, 0.0, still = false)
-      later = LetterFlight.stepped(clock, GiftBox.Closed, 0.1, still = false)
+      next  = LetterFlight.stepped(clock, GiftBox.Closed, 0.0)
+      later = LetterFlight.stepped(clock, GiftBox.Closed, 0.1)
     } yield Result.all(List(next ==== clock, Result.assert(later <= clock)))
-
-  def still: Property =
-    for {
-      clock <- genClock.forAll
-    } yield Result.all(
-      List(
-        LetterFlight.stepped(clock, GiftBox.Open, 0.0, still = true) ==== LetterFlight.Duration,
-        LetterFlight.stepped(clock, GiftBox.Closed, 0.0, still = true) ==== 0.0,
-      )
-    )
 
   def nearPicture: Property =
     for {

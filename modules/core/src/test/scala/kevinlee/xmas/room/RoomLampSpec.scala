@@ -2,7 +2,6 @@ package kevinlee.xmas.room
 
 import hedgehog.*
 import hedgehog.runner.*
-import kevinlee.xmas.model.Motion
 
 object RoomLampSpec extends Properties {
 
@@ -12,7 +11,6 @@ object RoomLampSpec extends Properties {
     property("a click changes only the lamp of the click, and 2 clicks give the first state", toggled),
     property("a lamp with a new switch has that switch, and the other lamp does not change", withLamp),
     property("the levels of lamps at their switches are 1 for on and 0 for off", levelsOfSwitches),
-    property("with reduced motion the levels are the levels of the switches at once", stepReduced),
     property("a step of the fade moves each level toward its switch, and never past it", stepToward),
     property("a fade of FadeSec takes each level to its switch", stepFullFade),
     property("levels at their switches stay", stepAtTarget),
@@ -102,20 +100,13 @@ object RoomLampSpec extends Properties {
       lamps <- genLamps.forAll
     } yield Result.all(RoomLamp.all.map(lamp => LampLevels.of(lamps).of(lamp) ==== lamps.of(lamp).level))
 
-  def stepReduced: Property =
-    for {
-      levels <- genLevels.forAll
-      lamps  <- genLamps.forAll
-      dt     <- Gen.double(Range.linearFrac(0.0, 0.1)).forAll
-    } yield levels.stepped(lamps, dt, Motion.Reduced) ==== LampLevels.of(lamps)
-
   def stepToward: Property =
     for {
       levels <- genLevels.forAll
       lamps  <- genLamps.forAll
       dt     <- Gen.double(Range.linearFrac(0.0, 0.1)).forAll
     } yield {
-      val after = levels.stepped(lamps, dt, Motion.Full)
+      val after = levels.stepped(lamps, dt)
       Result.all(
         RoomLamp.all.map { lamp =>
           val target = lamps.of(lamp).level
@@ -136,14 +127,13 @@ object RoomLampSpec extends Properties {
     for {
       levels <- genLevels.forAll
       lamps  <- genLamps.forAll
-    } yield levels.stepped(lamps, DeskLamp.FadeSec, Motion.Full) ==== LampLevels.of(lamps)
+    } yield levels.stepped(lamps, DeskLamp.FadeSec) ==== LampLevels.of(lamps)
 
   def stepAtTarget: Property =
     for {
-      lamps  <- genLamps.forAll
-      dt     <- Gen.double(Range.linearFrac(0.0, 0.1)).forAll
-      motion <- Gen.element1(Motion.Full, Motion.Reduced).forAll
-    } yield LampLevels.of(lamps).stepped(lamps, dt, motion) ==== LampLevels.of(lamps)
+      lamps <- genLamps.forAll
+      dt    <- Gen.double(Range.linearFrac(0.0, 0.1)).forAll
+    } yield LampLevels.of(lamps).stepped(lamps, dt) ==== LampLevels.of(lamps)
 
   def shadeOn: Property =
     for {

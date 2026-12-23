@@ -2,7 +2,6 @@ package kevinlee.xmas.view
 
 import cats.syntax.all.*
 import kevinlee.xmas.app.{Model, Msg}
-import kevinlee.xmas.model.Motion
 import kevinlee.xmas.music.{MusicPlayer, PlayMode, Playlist}
 import kevinlee.xmas.room.RecordPlayerPanel
 import tyrian.Html
@@ -24,20 +23,18 @@ import tyrian.Html.*
 object PlayerView {
 
   def view(model: Model): Option[Html[Msg]] =
-    model.music.map(player => turntable(model.shownPlayer, player, model.musicTime, model.musicDuration, model.motion))
+    model.music.map(player => turntable(model.shownPlayer, player, model.musicTime, model.musicDuration))
 
   def turntable(
     panel: RecordPlayerPanel,
     player: MusicPlayer,
     seconds: Double,
     duration: Double,
-    motion: Motion,
   ): Html[Msg] = {
     val classes = List(
       "ct".some,
       panel.code.some,
       Option.when(player.playing)("playing"),
-      Option.when(player.playing && !motion.isReduced)("moving"),
     ).flatten
     div(cls := classes.mkString(" "), attribute("role", "region"), attribute("aria-label", Texts.MusicPlayer))(
       // The button of the collapsed player: a small record.

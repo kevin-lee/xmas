@@ -258,16 +258,16 @@ private[three] object ChristmasConsole {
     // scalafix:on DisableSyntax.var
     kit.onFrame { (seconds, dt, _) =>
       val on      = kit.music
-      if (on && !kit.still) spin += dt * 3.49 else ()
+      if (on) spin += dt * 3.49 else ()
       parts.record.rotation.y = -spin
       armA += ((if (on) 0.36 else 0.02) - armA) * math.min(1.0, dt * 3.0)
       parts.arm.rotation.y = armA
       val _       = parts.led.material.color.set(if (on) 0x50ff70 else 0xff5030)
       val pointed = kit.pointed.contains(ChristmasPick.Turntable)
-      val pulse   = ButtonGlow.pulse(seconds, ChristmasGlow.TurntableSpeed, kit.still)
+      val pulse   = ButtonGlow.pulse(seconds, ChristmasGlow.TurntableSpeed)
       val glow    = ChristmasGlow.Turntable.at(pulse, pointed)
-      // The light follows the pointer softly. With reduced motion it is there at once.
-      val follow  = if (kit.still) 1.0 else math.min(1.0, dt * 6.0)
+      // The light follows the pointer softly.
+      val follow  = math.min(1.0, dt * 6.0)
       face += (glow.face - face) * follow
       halo += (glow.halo - halo) * follow
       parts.base.emissiveIntensity = face

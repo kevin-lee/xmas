@@ -53,6 +53,4 @@ object XmasGens {
       from <- genName
       to   <- genReceiver.option
     } yield GiftCard(from, to)
-
-  val genMotion: Gen[Motion] = Gen.element1(Motion.Full, Motion.Reduced)
 }

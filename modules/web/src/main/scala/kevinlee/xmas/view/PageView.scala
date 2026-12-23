@@ -5,7 +5,7 @@ import kevinlee.xmas.app.*
 import kevinlee.xmas.message.{GiftBox, MessageLine}
 import kevinlee.xmas.model.{GiftCard, Greeting}
 import org.scalajs.dom
-import tyrian.Html
+import tyrian.{Elem, Html}
 import tyrian.Html.*
 
 /** The pages of the site over the 3D room: the form, the link to share, and the gift. */
@@ -25,23 +25,12 @@ object PageView {
              "A living room at Christmas night, with a tree in the middle and a big gift box in front of it",
            ),
          )().setKey("room")),
-      loading(model).setKey("loading"),
-      (model.page match {
+      model.shownPage.fold[Elem[Msg]](tyrian.Empty) {
         case Page.Ask(broken) => ask(model.form, broken).setKey("ask")
         case Page.Share(link) => share(link, model.capabilities.exists(_.canShare)).setKey("share")
         case Page.Gift(card, _, _) if model.welcome === Welcome.Shown => welcome(card).setKey("welcome")
         case Page.Gift(card, box, settled) => gift(model, card, box, settled, flat).setKey("gift")
-      }),
-    )
-  }
-
-  private def loading(model: Model): Html[Msg] = {
-    val state = model.room match {
-      case RoomState.Loading => "wait"
-      case RoomState.Ready | RoomState.Missing => "wait gone"
-    }
-    div(cls := state, attribute("role", "status"))(
-      if (model.room === RoomState.Loading) text("Lighting the tree…") else text("")
+      },
     )
   }
 
@@ -167,7 +156,7 @@ object PageView {
   /** The first click of the visitor, anywhere on this screen, starts the music and shows the room. */
   private def welcome(card: GiftCard): Html[Msg] =
     div(cls := "welcome", onClick(Msg.EnterRoom))(
-      h1(text(Texts.giftFor(card))),
+      h1(text(Texts.christmasMessageFor(card))),
       button(attribute("type", "button"))(text("Enter")),
     )
 
@@ -185,7 +174,7 @@ object PageView {
           // no 3D room, this text is the page.
           div(cls := (if (flat) "card letter" else "sr"), attribute("aria-live", "polite"))(
             if (done) lines.map(line => p(text(line)))
-            else if (flat) List(h1(text(Texts.giftFor(card))))
+            else if (flat) List(h1(text(Texts.christmasMessageFor(card))))
             else Nil
           ),
           tag("nav")(cls := "bar")(

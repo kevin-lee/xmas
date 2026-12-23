@@ -1,6 +1,7 @@
 @import "@fontsource/gochi-hand/latin-400.css";
 @import "@fontsource/gaegu/400.css";
 @import "./player.css";
+@import "./loading.css";
 
 :root {
   --paper: #f8efd9;
@@ -339,22 +340,6 @@ button {
   overflow-wrap: anywhere;
 }
 
-.wait {
-  position: fixed;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: var(--night);
-  color: #ffdc9c;
-  font: 400 30px var(--font-hand);
-  transition: opacity 0.9s;
-  pointer-events: none;
-}
-
-.wait.gone {
-  opacity: 0;
-}
-
 /* The screen before the gift, when the browser blocks the music until the first click. */
 .welcome {
   position: fixed;
@@ -433,11 +418,5 @@ button {
   .flat .letter {
     left: 16px;
     transform: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .wait {
-    transition: none;
   }
 }

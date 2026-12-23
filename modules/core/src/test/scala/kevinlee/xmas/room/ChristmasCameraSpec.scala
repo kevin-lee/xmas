@@ -3,9 +3,7 @@ package kevinlee.xmas.room
 import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
-import kevinlee.xmas.XmasGens
 import kevinlee.xmas.message.GiftBox
-import kevinlee.xmas.model.Motion
 
 object ChristmasCameraSpec extends Properties {
 
@@ -19,7 +17,7 @@ object ChristmasCameraSpec extends Properties {
     property("the camera stays inside the living room and looks at the trunk", staysInRoom),
     property("the camera goes all the way to its goal", followReachesGoal),
     property("no time moves the camera not at all", followNoTime),
-    property("the camera turns by itself only while the gift is closed, with motion, after 3 seconds", driftRule),
+    property("the camera turns by itself only while the gift is closed, after 3 seconds", driftRule),
     property("the slow turn changes only the yaw", driftOnlyYaw),
     property("a double-click goes to the first view with the shortest turn", homeShortest),
     property("the field of view is 60 degrees on a wide page and at most 84 degrees on a narrow page", fieldOfView),
@@ -160,17 +158,15 @@ object ChristmasCameraSpec extends Properties {
 
   def driftRule: Property =
     for {
-      idle   <- Gen.double(Range.linearFrac(0.0, 20.0)).forAll
-      motion <- XmasGens.genMotion.forAll
+      idle <- Gen.double(Range.linearFrac(0.0, 20.0)).forAll
     } yield {
-      val closed = ChristmasCamera.drift(idle, GiftBox.Closed, motion)
+      val closed = ChristmasCamera.drift(idle, GiftBox.Closed)
       Result.all(
         List(
-          ChristmasCamera.drift(idle, GiftBox.Open, motion) ==== 0.0,
-          ChristmasCamera.drift(idle, GiftBox.Closed, Motion.Reduced) ==== 0.0,
+          ChristmasCamera.drift(idle, GiftBox.Open) ==== 0.0,
           Result.assert(closed >= 0.0 && closed <= 1.0).log("from 0 to 1"),
-          Result.assert(motion.isReduced || idle > 3.0 || closed === 0.0).log("not before 3 seconds"),
-          Result.assert(motion.isReduced || idle < 7.0 || closed === 1.0).log("full after 7 seconds"),
+          Result.assert(idle > 3.0 || closed === 0.0).log("not before 3 seconds"),
+          Result.assert(idle < 7.0 || closed === 1.0).log("full after 7 seconds"),
         )
       )
     }

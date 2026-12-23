@@ -100,7 +100,7 @@ a.ct-record:hover {
   display: none;
 }
 
-.ct.moving .ct-record {
+.ct.playing .ct-record {
   animation: ct-spin 1.8s linear infinite;
 }
 
@@ -354,7 +354,7 @@ a.ct-record:hover {
 }
 
 /* The button of the collapsed player: a small record. It glows with a slow pulse, so that the
-   visitor finds it. With reduced motion the glow stays and does not pulse. */
+   visitor finds it. */
 .ct-tab {
   position: relative;
   width: 52px;
@@ -423,7 +423,7 @@ a.ct-record:hover {
 }
 
 /* The record turns while the music plays. The button itself does not turn. */
-.ct.moving .ct-tab::before {
+.ct.playing .ct-tab::before {
   animation: ct-spin 1.8s linear infinite;
 }
 
