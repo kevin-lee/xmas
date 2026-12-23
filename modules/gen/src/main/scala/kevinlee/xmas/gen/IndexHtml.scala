@@ -1,5 +1,6 @@
 package kevinlee.xmas.gen
 
+import kevinlee.xmas.i18n.{Languages, SiteTexts}
 import kevinlee.xmas.site.Site
 import tyrian.*
 import tyrian.Html.*
@@ -19,9 +20,8 @@ object IndexHtml {
   val SocialTitle: String       = "A Christmas gift is waiting under the tree"
   val SocialDescription: String = "Open the gift box in the Christmas living room to read the message."
 
-  /** What the loading screen says. */
-  val LoadingTitle: String = "Please wait"
-  val LoadingNote: String  = "The Christmas room is loading…"
+  /** The page is the same file for each visitor, so its texts are in English. The application changes them later. */
+  private val texts: SiteTexts = Languages.English.texts
 
   private def escaped(value: String): Elem[Nothing] = text(HtmlText.escape(value))
 
@@ -47,18 +47,18 @@ object IndexHtml {
         div(cls := "wait-tree", attribute("aria-hidden", "true"))(
           span(cls := "wait-star")() :: List.fill(Site.TreeLights)(span(cls := "wait-light")())
         ),
-        p(cls := "wait-title")(escaped(LoadingTitle)),
-        p(cls := "wait-note")(escaped(LoadingNote)),
+        p(id := Site.LoadingTitleId, cls := "wait-title")(escaped(texts.page.loadingTitle)),
+        p(id := Site.LoadingNoteId, cls := "wait-note")(escaped(texts.page.loadingNote)),
       )
     )
 
   private def page(analytics: Option[Analytics]): Html[Nothing] =
-    html(lang := "en")(
+    html(lang := Languages.English.language.code)(
       head(
         List(
           meta(charset := "UTF-8"),
           metaName("viewport", "width=device-width, initial-scale=1.0, viewport-fit=cover"),
-          title(escaped(Site.Title)),
+          title(escaped(texts.form.title)),
           metaName("description", Description),
           metaName("theme-color", "#0b0604"),
           metaProperty("og:title", SocialTitle),

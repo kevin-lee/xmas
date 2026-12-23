@@ -2,17 +2,40 @@
 
 A site to send a Christmas message in a gift box: https://xmas.kevinly.dev
 
-1. The sender types the names (From and To), and selects how the message starts (`Dear Emma,` or `Emma,`). The name in To is optional. Without it, the message starts with `Merry Christmas` and the gift box says `For you`. Enter moves to the next input, and it submits the form only in the last one.
+1. The sender types the names (From and To), selects the language of the message, and selects how the message starts (for example `Dear Emma,` or `Emma,`). The name in To is optional. Without it, the message starts with `Merry Christmas` and the gift box says `For you`. Enter moves to the next input, and it submits the form only in the last one.
 2. The site shows a link and its QR code.
 3. The sender can look at the gift first, and `Back to the link` shows the link again.
 4. The link opens a living room at Christmas night. A click on the gift box with the name of the receiver opens it. The letters come out, float in the air and make the message. Another click puts the message back.
 5. `Send your own message` on the gift page opens the form, so that the receiver can send a message too.
 
-The `Built with Scala` badge on the form and on the page with the link, and the Scala logo on the gift page, open a pop-up with the languages, the libraries, the tools and the fonts that build the site. The list is in `BuiltWith.scala`. When the project gets a new library, add it there.
+The `Built with Scala` badge on the form and on the page with the link, and the Scala logo on the gift page, open a pop-up with the languages, the libraries, the tools and the fonts that build the site. The list is in `BuiltWith.scala`. When the project gets a new library, add it there, and add its text to `libraries` in the language files.
 
 The music starts when the link opens. When the browser blocks sound, a welcome screen with an `Enter` button shows first, and the click on it starts the music.
 
 There is no backend. The names are in the part of the link after `#`, which the browser does not send to the server. Anyone who has the link can read the names. The site can use Google Analytics, and the site never gives it the names (see [Google Analytics](#google-analytics)).
+
+## Languages
+
+The site is in English and Korean. It uses the language of the browser, or English when it does not have that language. The list of languages on the page changes it, and the browser keeps the choice. The language of the message is a different choice of the sender, and the link has it. The preview of a link in a message app is always in English, because the app cannot see the part of the link after `#`.
+
+Each language is one file in the folder `i18n`, and the name of the file is the language code, for example `ko.json`. The build checks the files and writes the Scala code of the languages (`modules/languages`). An error in a file stops the build and tells the place of the error.
+
+| Field | What it is |
+|---|---|
+| `message` | The texts of the message. `greetings` has the ways to start it. The first one is the default, and the last one is only the name and has the id `name`. |
+| `giftTag` | The texts on the tag of the gift box. `above` can be empty. |
+| `site` | The texts of the site. A language with no `site` can be chosen for a message, but not for the site. |
+| `use`, `backTranslation`, `confidence`, `notes`, `englishName` | Notes for the people who edit the file. The site does not use them. |
+
+`en.json` is the model. Each other file must have the same texts with the same placeholders, such as `{name}`. Only the greetings can be different.
+
+To add a language, add its file. The code does not change. Three things do not work yet:
+
+- The site has hand-written fonts only for English, some other languages with Latin letters, and Korean. Other letters show in a font of the device.
+- The message breaks only at spaces, which does not fit languages such as Japanese and Thai. The build does not accept a `|` in a text.
+- Each letter of the message moves alone and from left to right. This breaks scripts with joined letters or from right to left, such as Hindi and Arabic.
+
+Do not change or remove the code of a language or the `id` of a greeting. The links that people already have use them.
 
 ## Build
 
@@ -33,6 +56,7 @@ Vite starts its own sbt. If an sbt server of this project already runs, stop it 
 ## Code
 
 - `modules/core` is the pure logic: the names, the link, the layout of the message, the way of each letter and the places in the room. Its tests run on the JVM and in Node.js.
+- `modules/languages` checks the files in `i18n` and writes the Scala code of the languages for `core`.
 - `modules/web` is the site: `app` has the state and the decisions (Tyrian), `view` has the pages, and `three` has the 3D room (three.js).
 - `modules/gen` writes `index.html` on the JVM.
 - The room comes from the Christmas Living Room of [Kevin's Coding Atelier](https://github.com/kevin-lee/kevins-coding-atelier). It is a copy, so a change in one project does not change the other.

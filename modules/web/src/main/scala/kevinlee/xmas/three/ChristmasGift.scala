@@ -2,6 +2,7 @@ package kevinlee.xmas.three
 
 import cats.syntax.all.*
 import kevinlee.xmas.message.{GiftBox, GiftTag, LetterFlight, LineAlign, MessageArea, MessageLayout, MessageLine}
+import kevinlee.xmas.i18n.Languages
 import kevinlee.xmas.model.{GiftCard, PersonName}
 import kevinlee.xmas.room.{ChristmasPick, GiftPlace}
 import kevinlee.xmas.three.CanvasPaint.Ctx
@@ -20,10 +21,10 @@ final private[three] class ChristmasGift(kit: ChristmasKit) {
 
   // Mutable interop state, confined to this three.js boundary.
   // scalafix:off DisableSyntax.var
-  private var box: GiftBox                 = GiftBox.Closed
-  private var clock: Double                = 0.0
-  private var receiver: Option[PersonName] = none[PersonName]
-  private var ready: Boolean               = false
+  private var box: GiftBox   = GiftBox.Closed
+  private var clock: Double  = 0.0
+  private var tag: GiftTag   = GiftTag.of(none[PersonName], Languages.English.language)
+  private var ready: Boolean = false
   // scalafix:on DisableSyntax.var
 
   // --- materials -----------------------------------------------------------------------------------
@@ -209,7 +210,6 @@ final private[three] class ChristmasGift(kit: ChristmasKit) {
     g.textBaseline = "middle"
     g.fillStyle = "#9c5a34"
     g.font = "84px " + CanvasPaint.Marker
-    val tag    = GiftTag.of(receiver)
     tag.above.foreach(word => g.fillText(word, middle, 108.0))
     val center = if (tag.above.isDefined) 310.0 else h / 2.0
     val layout =
@@ -404,10 +404,10 @@ final private[three] class ChristmasGift(kit: ChristmasKit) {
 
   // --- what the scene tells the gift --------------------------------------------------------------------
 
-  /** Puts a name on the tag, and a message into the box. */
-  def write(to: Option[PersonName], card: Option[GiftCard]): Unit = {
-    receiver = to
-    ready = to.isDefined || card.isDefined
+  /** Writes the tag, and puts a message into the box. */
+  def write(nextTag: GiftTag, ready: Boolean, card: Option[GiftCard]): Unit = {
+    tag = nextTag
+    this.ready = ready
     redrawTag()
     letters.write(card)
   }

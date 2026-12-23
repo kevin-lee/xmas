@@ -1,0 +1,131 @@
+{
+  "format": 1,
+  "code": "ko",
+  "englishName": "Korean",
+  "nativeName": "한국어",
+  "message": {
+    "greetings": [
+      { "id": "to", "text": "{name}에게,", "use": "To a friend or a younger person" },
+      { "id": "respectful", "text": "{name}께,", "use": "To an older person or with respect" },
+      { "id": "name", "text": "{name},", "use": "Only the name" }
+    ],
+    "christmas": "메리 크리스마스",
+    "newYear": "새해 복 많이 받으세요!",
+    "wish": "따뜻하고 빛나는 날들이 가득하길 바라요.",
+    "closing": "따뜻한 마음을 담아,",
+    "signature": "{sender}"
+  },
+  "giftTag": { "above": "받는 분", "name": "{name}", "noName": "당신을 위한 선물" },
+  "site": {
+    "page": {
+      "loadingTitle": "잠시만 기다려 주세요",
+      "loadingNote": "크리스마스 방을 준비하고 있어요…",
+      "language": "언어",
+      "room": "크리스마스 밤의 거실. 가운데에 트리가 있고 그 앞에 큰 선물 상자가 있어요."
+    },
+    "form": {
+      "title": "크리스마스 메시지 보내기",
+      "lead": "메시지는 트리 아래 선물 상자에 담겨요.",
+      "brokenLink": "링크가 완전하지 않아요. 보낸 분에게 링크를 다시 요청하거나, 여기에서 새 선물을 만들어 보세요.",
+      "from": "보내는 분",
+      "fromHint": "내 이름",
+      "fromMissing": "이름을 입력해 주세요.",
+      "to": "받는 분 (선택)",
+      "toHint": "받는 분 이름",
+      "messageLanguage": "메시지 언어",
+      "greeting": "메시지의 첫 줄",
+      "submit": "선물 포장하기"
+    },
+    "link": {
+      "ready": "선물이 준비됐어요! 받는 분: {name}",
+      "readyForAnyone": "선물이 준비됐어요!",
+      "lead": "링크를 보내거나 QR 코드를 보여 주세요.",
+      "qrCode": "링크의 QR 코드",
+      "address": "공유할 링크",
+      "copy": "복사",
+      "copied": "복사됨",
+      "selected": "선택됨",
+      "saveQrCode": "QR 코드 저장",
+      "share": "공유",
+      "shareTitle": "{name}, 크리스마스 선물이 도착했어요",
+      "shareTitleForAnyone": "크리스마스 선물이 도착했어요",
+      "visit": "받는 분의 화면 미리 보기",
+      "changeNames": "이름 바꾸기"
+    },
+    "gift": {
+      "tabTitle": "{name}, 크리스마스 메시지가 왔어요",
+      "tabTitleForAnyone": "크리스마스 메시지가 왔어요",
+      "heading": "{name}, 크리스마스 메시지가 도착했어요",
+      "headingForAnyone": "크리스마스 메시지가 도착했어요",
+      "enter": "들어가기",
+      "menu": "메뉴",
+      "backToLink": "링크로 돌아가기",
+      "sendYourOwn": "나도 메시지 보내기",
+      "open": "선물 열기",
+      "close": "메시지 다시 넣기"
+    },
+    "player": {
+      "name": "음악 플레이어",
+      "play": "재생",
+      "pause": "일시 정지",
+      "previous": "이전 곡",
+      "next": "다음 곡",
+      "mode": "재생 방식",
+      "shuffle": "무작위 재생",
+      "inOrder": "순서대로 재생",
+      "seek": "재생 위치",
+      "volume": "음량",
+      "mute": "음소거",
+      "unmute": "음소거 해제",
+      "muted": "음소거됨",
+      "unfold": "음악 플레이어 펼치기",
+      "fold": "음악 플레이어 접기",
+      "openPlaylist": "새 탭에서 재생 목록 {title} 열기"
+    },
+    "builtWith": {
+      "name": "Scala로 만들었어요",
+      "hint": "Scala로 만들었어요: 이 사이트를 만든 라이브러리 보기",
+      "intro": "이 사이트는 Scala 3로 작성했어요. 이 사이트를 만드는 데 쓴 언어와 라이브러리, 도구예요. 링크는 새 탭에서 열려요.",
+      "close": "닫기",
+      "languages": "언어",
+      "scalaLibraries": "Scala 라이브러리",
+      "tests": "테스트",
+      "buildTools": "빌드 도구",
+      "webLibraries": "JavaScript 라이브러리와 글꼴"
+    },
+    "libraries": {
+      "scala3": "이 사이트의 모든 코드를 작성한 언어",
+      "scalaJs": "Scala 코드를 브라우저용 JavaScript로 컴파일",
+      "tyrian": "페이지와 앱의 상태를 위한 Elm 방식의 프레임워크",
+      "cats": "함수형 프로그래밍을 위한 타입 클래스",
+      "catsEffect": "방과 음악, 저장소 같은 효과를 다루는 IO",
+      "kittens": "Cats의 타입 클래스를 자동으로 유도",
+      "circe": "선물 링크에 있는 JSON을 쓰고 읽기",
+      "refined4s": "이름 등에 쓰는 정제 타입",
+      "scalaJsDom": "브라우저 API의 타입",
+      "hedgehog": "속성 기반 테스트",
+      "sbt": "Scala 코드를 빌드하고 테스트",
+      "scalablyTyped": "three.js의 TypeScript 타입으로 Scala 타입을 생성",
+      "sbtCrossproject": "JVM과 Scala.js가 함께 쓰는 코드를 빌드",
+      "sbtDevoops": "Scala와 GitHub를 위한 sbt 설정",
+      "sbtGithubPages": "사이트를 GitHub Pages에 배포",
+      "scalafmt": "Scala 코드의 형식을 정리",
+      "scalafix": "Scala 코드의 린트 규칙과 리팩터링",
+      "vite": "JavaScript와 스타일, 자산을 번들링",
+      "vitePluginScalajs": "Vite를 Scala.js의 결과물과 연결",
+      "typescript": "ScalablyTyped가 쓸 타입 선언을 읽기",
+      "threeJs": "3D 거실과 글자",
+      "qrcodeGenerator": "링크의 QR 코드",
+      "gochiHand": "손글씨 글꼴",
+      "gaegu": "한국어 손글씨 글꼴"
+    }
+  },
+  "backTranslation": {
+    "christmas": "Merry Christmas",
+    "newYear": "Receive much luck in the new year!",
+    "wish": "I hope your days are full of warmth and light.",
+    "closing": "With a warm heart,"
+  },
+  "confidence": "high",
+  "notes": ""
+}

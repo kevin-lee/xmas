@@ -1,6 +1,6 @@
 package kevinlee.xmas.view
 
-import kevinlee.xmas.model.Greeting
+import kevinlee.xmas.i18n.Greeting
 
 /** The ids of the elements that the application finds by id. */
 object Ids {
@@ -8,13 +8,15 @@ object Ids {
   /** The element that holds the canvas of the 3D room. */
   val Room: String = "room"
 
-  val From: String       = "gift-from"
-  val To: String         = "gift-to"
-  val ShareTitle: String = "share-title"
-  val ShareUrl: String   = "share-url"
+  val From: String            = "gift-from"
+  val To: String              = "gift-to"
+  val MessageLanguage: String = "message-language"
+  val SiteLanguage: String    = "site-language"
+  val ShareTitle: String      = "share-title"
+  val ShareUrl: String        = "share-url"
 
   /** The choice of one way to start the message. */
-  def greeting(greeting: Greeting): String = "gift-greeting-" + greeting.code
+  def greeting(greeting: Greeting): String = "gift-greeting-" + greeting.id
 
   /** The button that opens and closes the gift. */
   val GiftButton: String = "gift-button"

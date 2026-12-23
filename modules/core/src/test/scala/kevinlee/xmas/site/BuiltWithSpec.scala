@@ -2,6 +2,7 @@ package kevinlee.xmas.site
 
 import hedgehog.*
 import hedgehog.runner.*
+import kevinlee.xmas.i18n.Languages
 
 object BuiltWithSpec extends Properties {
 
@@ -21,7 +22,7 @@ object BuiltWithSpec extends Properties {
       BuiltWith.all.map(_.name).distinct ==== BuiltWith.all.map(_.name),
       BuiltWith.all.map(_.link).distinct ==== BuiltWith.all.map(_.link),
       BuiltWith.all.filterNot(_.link.startsWith("https://")) ==== Nil,
-      BuiltWith.all.filter(_.about.trim.isEmpty) ==== Nil,
+      Languages.sites.flatMap(site => BuiltWith.all.filter(_.about(site.texts.libraries).trim.isEmpty)) ==== Nil,
     )
   )
 
@@ -35,7 +36,7 @@ object BuiltWithSpec extends Properties {
   )
 
   def hosts: Result = {
-    def host(link: String): String = StackItem("", StackGroup.Language, link, "").host
+    def host(link: String): String = StackItem("", StackGroup.Language, link, _ => "").host
     Result.all(
       List(
         host("https://www.scala-lang.org") ==== "scala-lang.org",

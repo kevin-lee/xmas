@@ -1,6 +1,7 @@
 package kevinlee.xmas
 
 import hedgehog.*
+import kevinlee.xmas.i18n.{Greeting, Language, Languages}
 import kevinlee.xmas.model.*
 
 object XmasGens {
@@ -39,18 +40,21 @@ object XmasGens {
       .list(Range.linear(1, 6))
       .map(parts => PersonName.fromInput(parts.mkString(" ")).getOrElse(PersonName.unsafeFrom("Emma")))
 
-  val genGreeting: Gen[Greeting] = Gen.elementUnsafe(Greeting.all)
+  val genLanguage: Gen[Language] = Gen.elementUnsafe(Languages.all)
 
-  val genReceiver: Gen[Receiver] =
+  def genGreeting(language: Language): Gen[Greeting] = Gen.elementUnsafe(language.message.greetings.toList)
+
+  def genReceiver(language: Language): Gen[Receiver] =
     for {
       name     <- genName
-      greeting <- genGreeting
+      greeting <- genGreeting(language)
     } yield Receiver(name, greeting)
 
-  /** A card with a receiver, or for anyone. */
+  /** A card with a receiver, or for anyone, in any language. */
   val genCard: Gen[GiftCard] =
     for {
-      from <- genName
-      to   <- genReceiver.option
-    } yield GiftCard(from, to)
+      language <- genLanguage
+      from     <- genName
+      to       <- genReceiver(language).option
+    } yield GiftCard(from, to, language)
 }

@@ -1,0 +1,130 @@
+{
+  "format": 1,
+  "code": "en",
+  "englishName": "English",
+  "nativeName": "English",
+  "message": {
+    "greetings": [
+      { "id": "dear", "text": "Dear {name},", "use": "General, for everyone" },
+      { "id": "name", "text": "{name},", "use": "Only the name" }
+    ],
+    "christmas": "Merry Christmas",
+    "newYear": "and a Happy New Year!",
+    "wish": "May your days be warm and bright.",
+    "closing": "With warm wishes,",
+    "signature": "{sender}"
+  },
+  "giftTag": { "above": "To", "name": "{name}", "noName": "For you" },
+  "site": {
+    "page": {
+      "loadingTitle": "Please wait",
+      "loadingNote": "The Christmas room is loading…",
+      "language": "Language",
+      "room": "A living room at Christmas night, with a tree in the middle and a big gift box in front of it"
+    },
+    "form": {
+      "title": "Send a Christmas message",
+      "lead": "It waits in a gift box under the tree.",
+      "brokenLink": "This link is not complete. Ask the sender for the link again, or make a new gift here.",
+      "from": "From",
+      "fromHint": "Your name",
+      "fromMissing": "Enter your name.",
+      "to": "To (optional)",
+      "toHint": "Their name",
+      "messageLanguage": "Language of the message",
+      "greeting": "The message starts with",
+      "submit": "Wrap the gift"
+    },
+    "link": {
+      "ready": "The gift for {name} is ready",
+      "readyForAnyone": "Your gift is ready",
+      "lead": "Send the link, or let them scan the code.",
+      "qrCode": "QR code of the link",
+      "address": "Link to share",
+      "copy": "Copy",
+      "copied": "Copied",
+      "selected": "Selected",
+      "saveQrCode": "Save QR code",
+      "share": "Share",
+      "shareTitle": "A Christmas gift for {name}",
+      "shareTitleForAnyone": "A Christmas gift for you",
+      "visit": "See what they will see",
+      "changeNames": "Change the names"
+    },
+    "gift": {
+      "tabTitle": "A Xmas message for {name}",
+      "tabTitleForAnyone": "A Xmas message for you",
+      "heading": "A Christmas message for {name}",
+      "headingForAnyone": "A Christmas message for you",
+      "enter": "Enter",
+      "menu": "Menu",
+      "backToLink": "Back to the link",
+      "sendYourOwn": "Send your own message",
+      "open": "Open the gift",
+      "close": "Put the message back"
+    },
+    "player": {
+      "name": "Music player",
+      "play": "Play",
+      "pause": "Pause",
+      "previous": "Previous track",
+      "next": "Next track",
+      "mode": "Play mode",
+      "shuffle": "Shuffle",
+      "inOrder": "In order",
+      "seek": "Track position",
+      "volume": "Volume",
+      "mute": "Mute",
+      "unmute": "Unmute",
+      "muted": "Muted",
+      "unfold": "Show the music player",
+      "fold": "Fold the music player",
+      "openPlaylist": "Open the playlist {title} in a new tab"
+    },
+    "builtWith": {
+      "name": "Built with Scala",
+      "hint": "Built with Scala: show the libraries that build the site",
+      "intro": "This site is written in Scala 3. These are the languages, the libraries and the tools that build it. Each link opens in a new tab.",
+      "close": "Close",
+      "languages": "Languages",
+      "scalaLibraries": "Scala libraries",
+      "tests": "Tests",
+      "buildTools": "Build tools",
+      "webLibraries": "JavaScript libraries and fonts"
+    },
+    "libraries": {
+      "scala3": "The language of all the code of the site",
+      "scalaJs": "Compiles the Scala code to JavaScript for the browser",
+      "tyrian": "Elm-style framework for the pages and the state of the app",
+      "cats": "Type classes for functional programming",
+      "catsEffect": "IO for the effects: the room, the music and the storage",
+      "kittens": "Derives the type classes of Cats",
+      "circe": "Writes and reads the JSON in the link of a gift",
+      "refined4s": "Refined types, for example for the names",
+      "scalaJsDom": "Types for the browser API",
+      "hedgehog": "Property-based tests",
+      "sbt": "Builds and tests the Scala code",
+      "scalablyTyped": "Makes the Scala types of three.js from its TypeScript types",
+      "sbtCrossproject": "Builds the shared code for the JVM and for Scala.js",
+      "sbtDevoops": "sbt settings for Scala and GitHub",
+      "sbtGithubPages": "Publishes the site to GitHub Pages",
+      "scalafmt": "Formats the Scala code",
+      "scalafix": "Lint rules and refactoring of the Scala code",
+      "vite": "Bundles the JavaScript, the styles and the assets",
+      "vitePluginScalajs": "Connects Vite to the Scala.js output",
+      "typescript": "Reads the type declarations for ScalablyTyped",
+      "threeJs": "The 3D living room and the letters",
+      "qrcodeGenerator": "The QR code of the link",
+      "gochiHand": "The font of the hand-written texts",
+      "gaegu": "The font of the hand-written Korean texts"
+    }
+  },
+  "backTranslation": {
+    "christmas": "Merry Christmas",
+    "newYear": "and a Happy New Year!",
+    "wish": "May your days be warm and bright.",
+    "closing": "With warm wishes,"
+  },
+  "confidence": "high",
+  "notes": ""
+}

@@ -12,6 +12,37 @@ lazy val testDeps = Def.setting(
   libs.tests.munit.value :: libs.tests.hedgehogLibs.value
 )
 
+/* Checks the language files in the folder `i18n`, and writes the Scala code of the languages for `core`. */
+lazy val languages = project
+  .in(file("modules/languages"))
+  .settings(
+    name := "languages",
+    libraryDependencies ++= List(
+      libs.catsCore.value,
+      libs.kittens.value,
+      libs.circeCore.value,
+      libs.circeParser.value,
+    ) ++ testDeps.value,
+    testFrameworks += TestFramework("hedgehog.sbt.Framework"),
+  )
+
+// Runs again only when a language file or the generator changes. An error in a language file stops the build.
+lazy val generateLanguages = Def.task {
+  val folder    = (ThisBuild / baseDirectory).value / "i18n"
+  val target    = (Compile / sourceManaged).value / "kevinlee" / "xmas" / "i18n" / "Languages.scala"
+  val classpath = (languages / Compile / fullClasspath).value.files
+  val runner    = (languages / Compile / run / Keys.runner).value
+  val log       = streams.value.log
+  val generate  = FileFunction.cached(streams.value.cacheDirectory / "languages", FileInfo.hash, FileInfo.exists) { _ =>
+    runner
+      .run("kevinlee.xmas.languages.GenerateLanguages", classpath, List(folder.getPath, target.getPath), log)
+      .get
+    Set(target)
+  }
+  val generator = (languages / Compile / classDirectory).value
+  generate(((folder ** "*.json") +++ (generator ** "*.class")).get.toSet).toList
+}
+
 // The pure logic. The tests run on the JVM and in Node.js, because the browser runs the Scala.js build.
 lazy val core = crossProject(JSPlatform, JVMPlatform)
   .withoutSuffixFor(JVMPlatform)
@@ -27,6 +58,7 @@ lazy val core = crossProject(JSPlatform, JVMPlatform)
       libs.refined4sCore.value,
       libs.refined4sCats.value,
     ) ++ testDeps.value,
+    Compile / sourceGenerators += generateLanguages.taskValue,
     testFrameworks += TestFramework("hedgehog.sbt.Framework"),
   )
 
@@ -78,7 +110,7 @@ lazy val gen = project
 lazy val root = project
   .in(file("."))
   .enablePlugins(GitHubPagesPlugin)
-  .aggregate(core.jvm, core.js, web, gen)
+  .aggregate(languages, core.jvm, core.js, web, gen)
   .settings(
     name := props.RepoName,
     gitHubPagesOrgName := props.GitHubUsername,

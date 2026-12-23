@@ -2,6 +2,7 @@ package kevinlee.xmas.view
 
 import cats.syntax.all.*
 import kevinlee.xmas.app.{Model, Msg, Page, Welcome}
+import kevinlee.xmas.i18n.SiteTexts
 import kevinlee.xmas.site.{BuiltWith, StackGroup, StackItem}
 import org.scalajs.dom
 import tyrian.Html
@@ -22,21 +23,24 @@ object BuiltWithView {
     */
   def opener(model: Model): Option[Html[Msg]] = model.shownPage.flatMap {
     case Page.Ask(_) | Page.Share(_) =>
-      button("made-with", List(text(Texts.BuiltWithScala), small(text(Texts.BuiltWithStack)))).some
+      val texts = model.site.texts.builtWith
+      button(texts, "made-with", List(text(texts.name), small(text(BuiltWith.Stack)))).some
     case Page.Gift(_, _, _) =>
-      Option.when(model.welcome =!= Welcome.Shown)(button("made-with logo-only", Nil))
+      Option.when(model.welcome =!= Welcome.Shown)(
+        button(model.site.texts.builtWith, "made-with logo-only", Nil)
+      )
   }
 
-  private def button(classes: String, words: List[tyrian.Elem[Msg]]): Html[Msg] =
+  private def button(texts: SiteTexts.BuiltWith, classes: String, words: List[tyrian.Elem[Msg]]): Html[Msg] =
     tyrian
       .Html
       .button(
         id := Ids.BuiltWithButton,
         cls := classes,
         attribute("type", "button"),
-        attribute("aria-label", Texts.BuiltWithHint),
+        attribute("aria-label", texts.hint),
         attribute("aria-haspopup", "dialog"),
-        title := Texts.BuiltWithHint,
+        title := texts.hint,
         onClick(Msg.OpenBuiltWith),
       )(logo :: (if (words.isEmpty) Nil else List(span(words))))
       .setKey(Ids.BuiltWithButton)
@@ -45,7 +49,8 @@ object BuiltWithView {
   private val logo: Html[Msg] =
     img(cls := "scala-logo", src := ScalaLogo, attribute("alt", ""), attribute("draggable", "false"))
 
-  def popUp(model: Model): Option[Html[Msg]] =
+  def popUp(model: Model): Option[Html[Msg]] = {
+    val texts = model.site.texts.builtWith
     Option.when(model.builtWithOpen)(
       tag("dialog")(
         id := Ids.BuiltWithDialog,
@@ -58,34 +63,35 @@ object BuiltWithView {
         div(cls := "built-with-panel")(
           div(cls := "built-with-head")(
             logo,
-            h2(id := Ids.BuiltWithTitle)(text(Texts.BuiltWithScala)),
+            h2(id := Ids.BuiltWithTitle)(text(texts.name)),
             tyrian
               .Html
               .button(
                 cls := "built-with-close",
                 attribute("type", "button"),
-                attribute("aria-label", Texts.Close),
-                title := Texts.Close,
+                attribute("aria-label", texts.close),
+                title := texts.close,
                 onClick(Msg.CloseBuiltWith),
               )(text("×")),
           ),
-          p(text(Texts.BuiltWithIntro)),
-          div(BuiltWith.byGroup.map { case (group, items) => groupView(group, items) }),
+          p(text(texts.intro)),
+          div(BuiltWith.byGroup.map { case (group, items) => groupView(model.site.texts, group, items) }),
         )
       ).setKey(Ids.BuiltWithDialog)
     )
+  }
 
-  private def groupView(group: StackGroup, items: List[StackItem]): Html[Msg] = {
+  private def groupView(texts: SiteTexts, group: StackGroup, items: List[StackItem]): Html[Msg] = {
     val titleId = Ids.BuiltWithDialog + "-" + group.code
     section(attribute("aria-labelledby", titleId))(
-      h3(id := titleId)(text(group.label)),
+      h3(id := titleId)(text(group.label(texts.builtWith))),
       ul(items.map { item =>
         li(
           a(NewTabLink.to(item.link))(
             span(cls := "built-with-name")(text(item.name)),
             span(cls := "built-with-host")(text(item.host)),
           ),
-          span(cls := "built-with-about")(text(item.about)),
+          span(cls := "built-with-about")(text(item.about(texts.libraries))),
         )
       }),
     )
