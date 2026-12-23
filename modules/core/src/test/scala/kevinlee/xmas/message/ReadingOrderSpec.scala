@@ -73,6 +73,8 @@ object ReadingOrderSpec extends Properties {
     List(
       seen("إلى Emma (Kim)،", RightToLeft) ==== List("،", "Emma (Kim)", "إلى "),
       seen("Dear Emma (دانا),", LeftToRight) ==== List("Dear Emma (", "دانا", "),"),
+      // The first pair gets its direction first, and the pair after it then follows it.
+      seen("(aב)[ג]", LeftToRight) ==== List("(a", "ב", ")[", "ג", "]"),
     )
   )
 

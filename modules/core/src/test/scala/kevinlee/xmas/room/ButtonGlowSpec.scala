@@ -10,6 +10,7 @@ object ButtonGlowSpec extends Properties {
     property("the plate of a button never passes its limit, so its text is easy to read", faceBelowLimit),
     property("the halo is from 0 to 1, and the plate is brighter than 0", valuesInRange),
     property("the pointer on a button makes its halo brighter, and never makes its plate darker", pointerIsBrighter),
+    example("the light has the factors of the pointer, up to the limit of the plate", pointerFactors),
     property("a higher place in the pulse never makes the light weaker", pulseGrows),
     property("a place outside the pulse is the low point or the high point", pulseIsClamped),
     example("the halo changes more than the plate through a pulse", haloCarriesThePulse),
@@ -27,6 +28,27 @@ object ButtonGlowSpec extends Properties {
     property("the soft change is even on the screen", softIsEvenOnScreen),
     example("a box name blinks slowly and stays off and full for a long time", boxNameBlinksSlowly),
   )
+
+  def pointerFactors: Result = {
+    val glow = ButtonGlow(
+      faceLow = 1.0,
+      faceHigh = 2.0,
+      haloLow = 0.25,
+      haloHigh = 0.5,
+      pointerFace = 1.5,
+      pointerHalo = 1.5,
+      faceLimit = 2.5,
+    )
+    Result.all(
+      List(
+        glow.at(0.0, pointed = false) ==== Glow(face = 1.0, halo = 0.25),
+        glow.at(0.0, pointed = true) ==== Glow(face = 1.5, halo = 0.375),
+        glow.at(1.0, pointed = false) ==== Glow(face = 2.0, halo = 0.5),
+        // 2.0 * 1.5 is above the limit.
+        glow.at(1.0, pointed = true) ==== Glow(face = 2.5, halo = 0.75),
+      )
+    )
+  }
 
   private val genCycle: Gen[BlinkCycle] =
     for {
