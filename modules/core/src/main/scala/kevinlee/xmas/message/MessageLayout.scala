@@ -15,6 +15,7 @@ final case class MessageArea(width: Double, height: Double, maxFont: Double) der
 final case class PlacedLetter(
   letter: String,
   direction: TextDirection,
+  role: TextRole,
   x: Double,
   y: Double,
   size: Double,
@@ -150,6 +151,7 @@ object MessageLayout {
             PlacedLetter(
               letter,
               run.direction,
+              row.role,
               (start + x * row.scale) * font,
               middle * font,
               row.scale * font,

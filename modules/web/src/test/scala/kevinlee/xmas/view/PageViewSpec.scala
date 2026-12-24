@@ -28,6 +28,7 @@ object PageViewSpec extends Properties {
     example("the greetings of a message have a font with all their letters", greetingFont),
     example("nobody sees the marks for the line breaks", noMarks),
     example("a message from right to left has this direction in the form and in the letter with no room", rightToLeft),
+    example("in the letter with no room, only the greeting is To and only the signature is From", letterRoles),
     example("the form has a button with the language of the message, outside of the search", languageButton),
     example("the pop-up has each language of a message, with its name in the language of the site", messageLanguages),
     example("the pop-up shows only the results of the search, or a text when there are none", searchResults),
@@ -278,6 +279,35 @@ object PageViewSpec extends Properties {
         directionsOf(named) ==== List.fill(2)("ltr"),
         directionsOf(after(named, Msg.MessageLanguageChosen(arabic))) ==== List.fill(6)("rtl"),
         directionsOf(gift) ==== List.fill(5)("rtl"),
+      )
+    )
+  }
+
+  def letterRoles: Result = {
+    def classesOf(to: Option[Receiver]): List[(String, String)] = {
+      val card = GiftCard(PersonName.unsafeFrom("Kevin"), to, Languages.English.language)
+      val gift = after(
+        Model.initial("https://xmas.kevinly.dev/", Languages.English, Route.Gift(card)).copy(room = RoomState.Missing),
+        Msg.ToggleGift,
+      )
+      "<p([^>]*)>([^<]*)</p>"
+        .r
+        .findAllMatchIn(PageView.view(gift).toString)
+        .map(found => (attributeOf("class")(found.group(1)).getOrElse(""), found.group(2)))
+        .toList
+    }
+    val rest                                                    = List(
+      ("", "Merry Christmas"),
+      ("", "and a Happy New Year!"),
+      ("", "May your days be warm and bright."),
+      ("", "With warm wishes,"),
+      ("message-from", "Kevin"),
+    )
+    val emma = Receiver(PersonName.unsafeFrom("Emma"), Languages.English.language.defaultGreeting)
+    Result.all(
+      List(
+        classesOf(emma.some) ==== ("message-to", "Dear Emma,") :: rest,
+        classesOf(none[Receiver]) ==== rest,
       )
     )
   }

@@ -3,7 +3,7 @@ package kevinlee.xmas.view
 import cats.syntax.all.*
 import kevinlee.xmas.app.*
 import kevinlee.xmas.i18n.{Language, Languages, SiteLanguage, SiteTexts}
-import kevinlee.xmas.message.{GiftBox, MessageFont, MessageLine}
+import kevinlee.xmas.message.{GiftBox, MessageFont, MessageLine, TextRole}
 import kevinlee.xmas.model.{GiftCard, PersonName}
 import kevinlee.xmas.site.Site
 import kevinlee.xmas.util.{EnterKey, LinkCopier}
@@ -241,9 +241,16 @@ object PageView {
       )
     )
 
+  /** The style sheet gives To and From their colors. The other lines have the color of the page. */
+  private def colorOf(role: TextRole): Option[tyrian.Attr[Msg]] = role match {
+    case TextRole.To => (cls := "message-to").some
+    case TextRole.From => (cls := "message-from").some
+    case TextRole.Plain => none[tyrian.Attr[Msg]]
+  }
+
   private def gift(model: Model, card: GiftCard, box: GiftBox, settled: Boolean, flat: Boolean): Html[Msg] = {
     val texts = model.site.texts
-    val lines = MessageLine.of(card).map(_.text)
+    val lines = MessageLine.of(card)
     val done  = box.isOpen && settled
     div(cls := (if (box.isOpen) "gift open" else "gift"))(
       tag("nav")(cls := "menu", attribute("aria-label", texts.gift.menu))(
@@ -256,8 +263,10 @@ object PageView {
           // The letters are pictures in the 3D room, so a screen reader gets the message from here. With
           // no 3D room, this text is the page.
           div(cls := (if (flat) "card letter" else "sr"), attribute("aria-live", "polite"))(
-            if (done) lines.map(line => p(written(card.language, card.from :: card.to.toList.map(_.name)))(text(line)))
-            else if (flat) List(h1(text(Texts.headingFor(texts, card))))
+            if (done) {
+              val attributes = written(card.language, card.from :: card.to.toList.map(_.name))
+              lines.map(line => p(attributes ++ colorOf(line.role).toList)(text(line.text)))
+            } else if (flat) List(h1(text(Texts.headingFor(texts, card))))
             else Nil
           ),
           tag("nav")(cls := "bar")(

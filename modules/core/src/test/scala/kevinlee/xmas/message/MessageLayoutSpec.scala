@@ -12,6 +12,7 @@ object MessageLayoutSpec extends Properties {
   override def tests: List[Test] = List(
     property("the message starts with the greeting that the sender chose and ends with the sender", greeting),
     property("the layout keeps every letter in the order of reading", keepsLetters),
+    property("each letter has the role of its line, also after a wrap", keepsRoles),
     property("each letter is inside the area", insideArea),
     example("a word stays whole when the letters can still have a readable size", wholeWords),
     example("a word that is far too long breaks", breaksLongWord),
@@ -35,7 +36,7 @@ object MessageLayoutSpec extends Properties {
     } yield MessageArea(width, height, 0.23)
 
   private def rows(text: String): List[String] =
-    rowsOf(MessageLine.of(text, TextDirection.LeftToRight, LineAlign.Middle, 1.0, 0.0))
+    rowsOf(MessageLine.of(text, TextDirection.LeftToRight, TextRole.Plain, LineAlign.Middle, 1.0, 0.0))
 
   private def rowsOf(line: MessageLine): List[String] =
     MessageLayout
@@ -63,6 +64,14 @@ object MessageLayoutSpec extends Properties {
       lines = MessageLine.of(card)
     } yield MessageLayout.of(lines, measure, area).letters.map(_.letter) ====
       lines.flatMap(line => LetterPieces.split(line.text)).filter(_.trim.nonEmpty)
+
+  def keepsRoles: Property =
+    for {
+      card <- XmasGens.genCard.forAll
+      area <- genArea.forAll
+      lines = MessageLine.of(card)
+    } yield MessageLayout.of(lines, measure, area).letters.map(_.role) ====
+      lines.flatMap(line => LetterPieces.split(line.text).filter(_.trim.nonEmpty).map(_ => line.role))
 
   def insideArea: Property =
     for {
@@ -105,7 +114,9 @@ object MessageLayoutSpec extends Properties {
 
   def parts: Result = {
     def rowsOfParts(text: String): List[String] =
-      rowsOf(MessageLine(BreakableText(text).parts, TextDirection.LeftToRight, LineAlign.Middle, 1.0, 0.0))
+      rowsOf(
+        MessageLine(BreakableText(text).parts, TextDirection.LeftToRight, TextRole.Plain, LineAlign.Middle, 1.0, 0.0)
+      )
     Result.all(
       List(
         // It fits in 1 row, so nothing breaks.
@@ -118,7 +129,7 @@ object MessageLayoutSpec extends Properties {
   }
 
   def partsAndSpaces: Result = {
-    val line   = MessageLine(List("aa bb", "cc"), TextDirection.LeftToRight, LineAlign.Middle, 1.0, 0.0)
+    val line   = MessageLine(List("aa bb", "cc"), TextDirection.LeftToRight, TextRole.Plain, LineAlign.Middle, 1.0, 0.0)
     val placed = MessageLayout.of(List(line), measure, MessageArea(780.0, 270.0, 230.0)).letters.map(_.x)
     val steps  = placed.zip(placed.drop(1)).map { case (one, next) => next - one }
     // The space is 1 letter wide, and there is no space before "cc".
@@ -130,13 +141,17 @@ object MessageLayoutSpec extends Properties {
   /** The pieces from the left to the right of the page, in 1 row. */
   private def fromLeft(text: String, direction: TextDirection): List[(String, TextDirection)] =
     MessageLayout
-      .of(List(MessageLine.of(text, direction, LineAlign.Middle, 1.0, 0.0)), measure, MessageArea(780.0, 270.0, 100.0))
+      .of(
+        List(MessageLine.of(text, direction, TextRole.Plain, LineAlign.Middle, 1.0, 0.0)),
+        measure,
+        MessageArea(780.0, 270.0, 100.0)
+      )
       .letters
       .sortBy(_.x)
       .map(letter => (letter.letter, letter.direction))
 
   def rightToLeft: Result = {
-    val line    = MessageLine.of("חג שמח", TextDirection.RightToLeft, LineAlign.Middle, 1.0, 0.0)
+    val line    = MessageLine.of("חג שמח", TextDirection.RightToLeft, TextRole.Plain, LineAlign.Middle, 1.0, 0.0)
     val letters = MessageLayout.of(List(line), measure, MessageArea(780.0, 270.0, 100.0)).letters
     Result.all(
       List(
@@ -165,7 +180,9 @@ object MessageLayoutSpec extends Properties {
 
   def highRows: Result = {
     def step(first: String, second: String): Double    = {
-      val lines = List(first, second).map(MessageLine.of(_, TextDirection.LeftToRight, LineAlign.Middle, 1.0, 0.0))
+      val lines = List(first, second).map(
+        MessageLine.of(_, TextDirection.LeftToRight, TextRole.Plain, LineAlign.Middle, 1.0, 0.0)
+      )
       MessageLayout.of(lines, measure, MessageArea(780.0, 1000.0, 100.0)).letters.map(_.y) match {
         case one :: other :: Nil => one - other
         case _ => 0.0

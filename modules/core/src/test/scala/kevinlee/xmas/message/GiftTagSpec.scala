@@ -22,24 +22,35 @@ object GiftTagSpec extends Properties {
   def named: Property =
     for {
       name <- XmasGens.genName.forAll
-    } yield GiftTag.of(name.some, english) ==== GiftTag("To".some, name.value, TextDirection.LeftToRight)
+    } yield GiftTag.of(name.some, english) ==== GiftTag("To".some, name.value, TextDirection.LeftToRight, TextRole.To)
 
   def forAnyone: Result =
-    GiftTag.of(none[PersonName], english) ==== GiftTag(none[String], "For you", TextDirection.LeftToRight)
+    GiftTag
+      .of(none[PersonName], english) ==== GiftTag(none[String], "For you", TextDirection.LeftToRight, TextRole.Plain)
 
   def korean: Result = Language.parse("ko").fold(Result.failure) { language =>
     Result.all(
       List(
         GiftTag
-          .of(PersonName.unsafeFrom("지우").some, language) ==== GiftTag("받는 분".some, "지우", TextDirection.LeftToRight),
-        GiftTag.of(none[PersonName], language) ==== GiftTag(none[String], "당신을 위한 선물", TextDirection.LeftToRight),
+          .of(PersonName.unsafeFrom("지우").some, language) ==== GiftTag(
+          "받는 분".some,
+          "지우",
+          TextDirection.LeftToRight,
+          TextRole.To
+        ),
+        GiftTag.of(none[PersonName], language) ==== GiftTag(
+          none[String],
+          "당신을 위한 선물",
+          TextDirection.LeftToRight,
+          TextRole.Plain
+        ),
       )
     )
   }
 
   def rightToLeft: Result = Language.parse("ar").fold(Result.failure) { language =>
     GiftTag.of(PersonName.unsafeFrom("Emma").some, language) ====
-      GiftTag("إلى".some, "Emma", TextDirection.RightToLeft)
+      GiftTag("إلى".some, "Emma", TextDirection.RightToLeft, TextRole.To)
   }
 
   def nothingAbove: Result = {
@@ -48,7 +59,8 @@ object GiftTagSpec extends Properties {
     GiftTag.of(PersonName.unsafeFrom("さくら").some, japanese) ==== GiftTag(
       none[String],
       "さくらへ",
-      TextDirection.LeftToRight
+      TextDirection.LeftToRight,
+      TextRole.To,
     )
   }
 }
