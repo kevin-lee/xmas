@@ -1,6 +1,6 @@
 package kevinlee.xmas.three
 
-import kevinlee.xmas.message.{LetterPicture, MessageFont}
+import kevinlee.xmas.message.{LetterInk, LetterPicture, MessageFont}
 import kevinlee.xmas.model.TextDirection
 import kevinlee.xmas.three.CanvasPaint.Ctx
 
@@ -18,14 +18,18 @@ private[three] object HandFont {
   private val Probe: Int = 100
 }
 
-/** The picture of one golden letter, or of the letters that move together. */
+/** The picture of one letter, or of the letters that move together. */
 private[three] object LetterPaint {
 
   /** The picture of a letter of the size 1 is this high in the room. */
   val MeshPerFont: Double = LetterPicture.Height.toDouble / LetterPicture.Font.toDouble
 
   /** `direction` turns a mark such as a bracket in the right way. */
-  def gold(letter: String, direction: TextDirection, font: MessageFont)(g: Ctx, w: Double, h: Double): Unit = {
+  def letter(text: String, direction: TextDirection, ink: LetterInk, font: MessageFont)(
+    g: Ctx,
+    w: Double,
+    h: Double
+  ): Unit = {
     g.clearRect(0.0, 0.0, w, h)
     g.font = LetterPicture.Font.toString + "px " + font.stack
     g.textAlign = "center"
@@ -37,13 +41,13 @@ private[three] object LetterPaint {
     g.shadowBlur = 14.0
     g.strokeStyle = "rgba(52,18,4,0.9)"
     g.lineWidth = 8.0
-    g.strokeText(letter, w / 2.0, h / 2.0)
+    g.strokeText(text, w / 2.0, h / 2.0)
     g.shadowBlur = 0.0
     val gradient = g.createLinearGradient(0.0, h / 2.0 - 50.0, 0.0, h / 2.0 + 44.0)
-    gradient.addColorStop(0.0, "#fffbe8")
-    gradient.addColorStop(1.0, "#ffc658")
+    gradient.addColorStop(0.0, ink.top)
+    gradient.addColorStop(1.0, ink.bottom)
     g.fillStyle = gradient
-    g.fillText(letter, w / 2.0, h / 2.0)
+    g.fillText(text, w / 2.0, h / 2.0)
   }
 
   /** A soft dark patch. It is behind the message, so that the lights of the tree do not make it hard to read. */

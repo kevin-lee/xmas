@@ -9,7 +9,8 @@ import kevinlee.xmas.message.{
   MessageArea,
   MessageFont,
   MessageLayout,
-  MessageLine
+  MessageLine,
+  RoleColors
 }
 import kevinlee.xmas.i18n.Languages
 import kevinlee.xmas.model.{GiftCard, PersonName}
@@ -225,11 +226,11 @@ final private[three] class ChristmasGift(kit: ChristmasKit) {
     val center = if (tag.above.isDefined) 310.0 else h / 2.0
     val layout =
       MessageLayout.of(
-        List(MessageLine.of(tag.text, tag.direction, LineAlign.Middle, 1.0, 0.0)),
+        List(MessageLine.of(tag.text, tag.direction, tag.role, LineAlign.Middle, 1.0, 0.0)),
         handFont.measure(font),
         MessageArea(780.0, 270.0, 230.0)
       )
-    g.fillStyle = "#8e1018"
+    g.fillStyle = RoleColors.tag(tag.role)
     g.font = layout.font.toString + "px " + font.stack
     layout.letters.foreach { letter =>
       CanvasPaint.turnText(g, letter.direction)

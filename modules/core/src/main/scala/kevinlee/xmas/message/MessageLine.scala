@@ -12,12 +12,13 @@ enum LineAlign derives Eq, Show {
 }
 
 /** One line of a message. A row can end at each space, and between 2 of the `parts`, which have no space between them.
-  * `direction` is the direction of the language, also when a name in the line has the other one. `scale` is the size of its
+  * `direction` is the direction of the language, also when a name in the line has the other one. `role` gives the line its color. `scale` is the size of its
   * letters, and `gap` is the empty space above it, in lines.
   */
 final case class MessageLine(
   parts: List[String],
   direction: TextDirection,
+  role: TextRole,
   align: LineAlign,
   scale: Double,
   gap: Double,
@@ -31,8 +32,15 @@ object MessageLine {
   }
 
   /** A line that can break only at its spaces. */
-  def of(text: String, direction: TextDirection, align: LineAlign, scale: Double, gap: Double): MessageLine =
-    MessageLine(List(text), direction, align, scale, gap)
+  def of(
+    text: String,
+    direction: TextDirection,
+    role: TextRole,
+    align: LineAlign,
+    scale: Double,
+    gap: Double,
+  ): MessageLine =
+    MessageLine(List(text), direction, role, align, scale, gap)
 
   /** The lines of the message of a card, in the language of the card. With no receiver, it has no greeting. The greeting
     * is on the side where people start to read, and the signature is on the other side.
@@ -46,13 +54,20 @@ object MessageLine {
     }
     card
       .to
-      .map(to => MessageLine.of(to.greeting.text.fill(to.name.value), direction, start, 1.0, 0.0))
+      .map(to => MessageLine.of(to.greeting.text.fill(to.name.value), direction, TextRole.To, start, 1.0, 0.0))
       .toList ++ List(
-      MessageLine(texts.christmas.parts, direction, LineAlign.Middle, 1.55, if (card.to.isDefined) 0.25 else 0.0),
-      MessageLine(texts.newYear.parts, direction, LineAlign.Middle, 1.1, 0.0),
-      MessageLine(texts.wish.parts, direction, LineAlign.Middle, 0.8, 0.2),
-      MessageLine(texts.closing.parts, direction, end, 0.8, 0.35),
-      MessageLine.of(texts.signature.fill(card.from.value), direction, end, 1.0, 0.0),
+      MessageLine(
+        texts.christmas.parts,
+        direction,
+        TextRole.Plain,
+        LineAlign.Middle,
+        1.55,
+        if (card.to.isDefined) 0.25 else 0.0
+      ),
+      MessageLine(texts.newYear.parts, direction, TextRole.Plain, LineAlign.Middle, 1.1, 0.0),
+      MessageLine(texts.wish.parts, direction, TextRole.Plain, LineAlign.Middle, 0.8, 0.2),
+      MessageLine(texts.closing.parts, direction, TextRole.Plain, end, 0.8, 0.35),
+      MessageLine.of(texts.signature.fill(card.from.value), direction, TextRole.From, end, 1.0, 0.0),
     )
   }
 }

@@ -8,7 +8,9 @@ import kevinlee.xmas.message.{
   MessageFont,
   MessageLayout,
   MessageLine,
-  PlacedLetter
+  PlacedLetter,
+  RoleColors,
+  TextRole
 }
 import kevinlee.xmas.model.{GiftCard, TextDirection, Vec3}
 import kevinlee.xmas.three.Gl.Obj
@@ -72,13 +74,13 @@ final private[three] class ChristmasLetters(kit: ChristmasKit, source: Vec3) {
 
   // Mutable interop state, confined to this three.js boundary.
   // scalafix:off DisableSyntax.var
-  private var card: Option[GiftCard]                          = none[GiftCard]
-  private var font: MessageFont                               = MessageFont.Default
-  private var letters: Vector[Letter]                         = Vector.empty
-  private var pictures: Map[(String, TextDirection), Picture] = Map.empty
-  private var laidFor: Option[(Double, Double)]               = none[(Double, Double)]
-  private var width: Double                                   = 1.0
-  private var height: Double                                  = 1.0
+  private var card: Option[GiftCard]                                    = none[GiftCard]
+  private var font: MessageFont                                         = MessageFont.Default
+  private var letters: Vector[Letter]                                   = Vector.empty
+  private var pictures: Map[(String, TextDirection, TextRole), Picture] = Map.empty
+  private var laidFor: Option[(Double, Double)]                         = none[(Double, Double)]
+  private var width: Double                                             = 1.0
+  private var height: Double                                            = 1.0
   // scalafix:on DisableSyntax.var
 
   private val right: Obj  = Gl.vector3(0.0, 0.0, 0.0)
@@ -89,22 +91,23 @@ final private[three] class ChristmasLetters(kit: ChristmasKit, source: Vec3) {
   private val alongZ: Obj = Gl.vector3(0.0, 0.0, 1.0)
   private val alongY: Obj = Gl.vector3(0.0, 1.0, 0.0)
 
-  /** The picture of a letter. The same letter has one picture in the whole message. */
-  private def picture(letter: String, direction: TextDirection): Picture =
+  /** The picture of a letter. The same letter has one picture for each of its colors in the whole message. */
+  private def picture(letter: String, direction: TextDirection, role: TextRole): Picture =
     pictures.getOrElse(
-      (letter, direction), {
+      (letter, direction, role), {
+        val ink      = RoleColors.message(role)
         val wide     = LetterPicture.width(handFont.measure(font)(letter))
         val texture  =
-          kit.ctex(wide, LetterPicture.Height, Wrap.Clamp)(LetterPaint.gold(letter, direction, font))
+          kit.ctex(wide, LetterPicture.Height, Wrap.Clamp)(LetterPaint.letter(letter, direction, ink, font))
         // The letters write their depth. Without it, the pass that darkens corners (ambient occlusion)
         // draws the corners of the tree behind them on their faces.
         val material = Gl.basic(
           js.Dynamic.literal(map = texture, transparent = true, alphaTest = 0.4, side = Gl.DoubleSide, fog = false)
         )
         // A little brighter than white, so that the letters glow.
-        val _        = material.color.setRGB(1.12, 1.05, 0.9)
+        val _        = material.color.setRGB(ink.glow.red, ink.glow.green, ink.glow.blue)
         val made     = Picture(material, wide.toDouble / LetterPicture.Height.toDouble)
-        pictures = pictures.updated((letter, direction), made)
+        pictures = pictures.updated((letter, direction, role), made)
         made
       },
     )
@@ -152,7 +155,7 @@ final private[three] class ChristmasLetters(kit: ChristmasKit, source: Vec3) {
       letters = layout
         .letters
         .map { place =>
-          val painted = picture(place.letter, place.direction)
+          val painted = picture(place.letter, place.direction, place.role)
           val mesh    = Gl.mesh(quad, painted.material)
           mesh.renderOrder = 21
           mesh.frustumCulled = false

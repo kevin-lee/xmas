@@ -3,6 +3,7 @@ package kevinlee.xmas.message
 import cats.syntax.all.*
 import hedgehog.*
 import hedgehog.runner.*
+import kevinlee.xmas.XmasGens
 import kevinlee.xmas.i18n.Language
 import kevinlee.xmas.model.{GiftCard, PersonName, Receiver, Route, TextDirection}
 
@@ -12,6 +13,7 @@ object MessageLineSpec extends Properties {
     example("the links that people already have show the English message", oldLinks),
     example("a Korean gift has the Korean message, with each greeting", korean),
     example("a language from right to left has the greeting on the right and the signature on the left", sides),
+    property("the greeting is To, the signature is From, and the other lines have no role", roles),
   )
 
   private def linesOf(link: String): List[(String, LineAlign, Double, Double)] = Route.parse(link) match {
@@ -54,6 +56,12 @@ object MessageLineSpec extends Properties {
         List("en", "hi").map(sidesOf(_) ==== expected(LineAlign.Left, LineAlign.Right, TextDirection.LeftToRight))
     )
   }
+
+  def roles: Property =
+    for {
+      card <- XmasGens.genCard.forAll
+    } yield MessageLine.of(card).map(_.role) ====
+      card.to.map(_ => TextRole.To).toList ++ List.fill(4)(TextRole.Plain) ++ List(TextRole.From)
 
   // Do not change these links. People have them.
   def oldLinks: Result = {

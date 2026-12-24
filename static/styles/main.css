@@ -589,6 +589,17 @@ button {
   overflow-wrap: anywhere;
 }
 
+/* To and From, in the colors of `RoleColors`. Red is not one of them: in some cultures, a name in red is the name of a
+ * deceased person.
+ */
+.flat .letter .message-to {
+  color: #1f5a3c;
+}
+
+.flat .letter .message-from {
+  color: #1d4f86;
+}
+
 /* The screen before the gift, when the browser blocks the music until the first click. */
 .welcome {
   position: fixed;
