@@ -91,7 +91,7 @@ Vite starts its own sbt. If an sbt server of this project already runs, stop it 
 - `modules/languages` checks the files in `i18n` and writes the Scala code of the languages for `core`.
 - `modules/web` is the site: `app` has the state and the decisions (Tyrian), `view` has the pages, and `three` has the 3D room (three.js).
 - `modules/gen` writes `index.html` on the JVM.
-- The room comes from the Christmas Living Room of [Kevin's Coding Atelier](https://github.com/kevin-lee/kevins-coding-atelier). It is a copy, so a change in one project does not change the other.
+- The room comes from the Christmas Living Room of [Kevin's Coding Atelier](https://kevinly.dev). It is a copy, so a change in one project does not change the other.
 
 ## Links that already exist
 
