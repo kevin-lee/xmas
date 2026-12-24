@@ -188,12 +188,23 @@ object PageView {
     fieldset(cls := "greet")(legend(text(texts.greeting)) :: choices)
   }
 
+  /** The style sheet gives To and From their colors. The other lines have the color of the page. */
+  private def colorOf(role: TextRole): Option[tyrian.Attr[Msg]] = role match {
+    case TextRole.To => (cls := "message-to").some
+    case TextRole.From => (cls := "message-from").some
+    case TextRole.Plain => none[tyrian.Attr[Msg]]
+  }
+
+  /** The title of a card about a gift. It is To when it has the name of the receiver. */
+  private def title(card: GiftCard, words: String, more: List[tyrian.Attr[Msg]]): Html[Msg] =
+    h1(more ++ colorOf(if (card.to.isDefined) TextRole.To else TextRole.Plain).toList)(text(words))
+
   // --- the link ---------------------------------------------------------------------------------------
 
   private def share(site: SiteTexts, link: SharedLink, canShare: Boolean): Html[Msg] = {
     val texts = site.link
     section(cls := "card", attribute("aria-labelledby", Ids.ShareTitle))(
-      h1(id := Ids.ShareTitle, attribute("tabindex", "-1"))(text(Texts.readyFor(site, link.card))),
+      title(link.card, Texts.readyFor(site, link.card), List(id := Ids.ShareTitle, attribute("tabindex", "-1"))),
       p(cls := "lead")(text(texts.lead)),
       link
         .qr
@@ -241,13 +252,6 @@ object PageView {
       )
     )
 
-  /** The style sheet gives To and From their colors. The other lines have the color of the page. */
-  private def colorOf(role: TextRole): Option[tyrian.Attr[Msg]] = role match {
-    case TextRole.To => (cls := "message-to").some
-    case TextRole.From => (cls := "message-from").some
-    case TextRole.Plain => none[tyrian.Attr[Msg]]
-  }
-
   private def gift(model: Model, card: GiftCard, box: GiftBox, settled: Boolean, flat: Boolean): Html[Msg] = {
     val texts = model.site.texts
     val lines = MessageLine.of(card)
@@ -266,7 +270,7 @@ object PageView {
             if (done) {
               val attributes = written(card.language, card.from :: card.to.toList.map(_.name))
               lines.map(line => p(attributes ++ colorOf(line.role).toList)(text(line.text)))
-            } else if (flat) List(h1(text(Texts.headingFor(texts, card))))
+            } else if (flat) List(title(card, Texts.headingFor(texts, card), Nil))
             else Nil
           ),
           tag("nav")(cls := "bar")(

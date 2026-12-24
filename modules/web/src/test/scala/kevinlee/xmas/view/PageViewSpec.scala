@@ -29,6 +29,7 @@ object PageViewSpec extends Properties {
     example("nobody sees the marks for the line breaks", noMarks),
     example("a message from right to left has this direction in the form and in the letter with no room", rightToLeft),
     example("in the letter with no room, only the greeting is To and only the signature is From", letterRoles),
+    example("a title with the name of the receiver is To, and a title with no name is not", titleRoles),
     example("the form has a button with the language of the message, outside of the search", languageButton),
     example("the pop-up has each language of a message, with its name in the language of the site", messageLanguages),
     example("the pop-up shows only the results of the search, or a text when there are none", searchResults),
@@ -308,6 +309,31 @@ object PageViewSpec extends Properties {
       List(
         classesOf(emma.some) ==== ("message-to", "Dear Emma,") :: rest,
         classesOf(none[Receiver]) ==== rest,
+      )
+    )
+  }
+
+  def titleRoles: Result = {
+    def titlesOf(model: Model): List[(String, String)] =
+      "<h1([^>]*)>([^<]*)</h1>"
+        .r
+        .findAllMatchIn(PageView.view(model).toString)
+        .map(found => (attributeOf("class")(found.group(1)).getOrElse(""), found.group(2)))
+        .toList
+    def giftOf(to: Option[Receiver]): Model            = {
+      val card = GiftCard(PersonName.unsafeFrom("Kevin"), to, Languages.English.language)
+      Model.initial("https://xmas.kevinly.dev/", Languages.English, Route.Gift(card)).copy(room = RoomState.Missing)
+    }
+    val emma = Receiver(PersonName.unsafeFrom("Emma"), Languages.English.language.defaultGreeting)
+    Result.all(
+      List(
+        titlesOf(home) ==== List(("", "Send a Christmas message")),
+        titlesOf(after(home, Msg.FromTyped("Kevin"), Msg.ToTyped("Emma"), Msg.WrapGift)) ====
+          List(("message-to", "The gift for Emma is ready")),
+        titlesOf(after(home, Msg.FromTyped("Kevin"), Msg.WithoutNameSet(true), Msg.WrapGift)) ====
+          List(("", "Your gift is ready")),
+        titlesOf(giftOf(emma.some)) ==== List(("message-to", "A Christmas message for Emma")),
+        titlesOf(giftOf(none[Receiver])) ==== List(("", "A Christmas message for you")),
       )
     )
   }

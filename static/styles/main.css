@@ -12,6 +12,8 @@
   --ink: #3a2416;
   --soft: #75543c;
   --red: #a8141e;
+  --to: #1f5a3c;
+  --from: #1d4f86;
   --line: #d8c39a;
   --night: #0b0604;
   --header-height: 0px;
@@ -109,6 +111,17 @@ button {
 
 .card h1:focus {
   outline: 0;
+}
+
+/* To and From, in the colors of `RoleColors`. Red is not one of them: in some cultures, a name in red is the name of a
+ * deceased person.
+ */
+.card .message-to {
+  color: var(--to);
+}
+
+.card .message-from {
+  color: var(--from);
 }
 
 .lead {
@@ -269,9 +282,9 @@ button {
 
 /* Not `:checked`: after a tap, WebKit (each browser on an iPhone) does not style the text again. */
 .greet input[checked] + span {
-  border-color: var(--red);
+  border-color: var(--to);
   background: #fffaf0;
-  color: var(--red);
+  color: var(--to);
 }
 
 .greet input:focus-visible + span {
@@ -587,17 +600,6 @@ button {
 .flat .letter p {
   font: 400 26px / 1.4 var(--font-hand);
   overflow-wrap: anywhere;
-}
-
-/* To and From, in the colors of `RoleColors`. Red is not one of them: in some cultures, a name in red is the name of a
- * deceased person.
- */
-.flat .letter .message-to {
-  color: #1f5a3c;
-}
-
-.flat .letter .message-from {
-  color: #1d4f86;
 }
 
 /* The screen before the gift, when the browser blocks the music until the first click. */
