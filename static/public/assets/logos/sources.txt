@@ -1,0 +1,37 @@
+The logos belong to their owners. This site uses them only to name the projects that it uses. They are not under the license of this site.
+
+cats.svg: https://github.com/typelevel/cats
+cats-effect.svg: https://typelevel.org/cats-effect/
+circe.png: https://github.com/circe
+github.svg: https://github.com/primer/octicons
+hedgehog.png: https://github.com/hedgehogqa/scala-hedgehog (its website says: some icons made by Darius Dan and Pixel perfect from www.flaticon.com)
+padauk.png: https://software.sil.org/padauk/
+refined4s.png: https://refined4s.kevinly.dev (its website says: Scala, Shapes and Shield icons created by Freepik - Flaticon)
+sbt.svg: https://github.com/sbt/website
+sbt-devoops.png: https://github.com/kevin-lee/sbt-devoops (its website says: some icons made by Pixel perfect and surang from www.flaticon.com)
+sbt-github-pages.png: https://sbt-github-pages.kevinly.dev (its website says: some icons made by prettycons and Roundicons from www.flaticon.com)
+scala-js.svg: https://github.com/scala-js/scala-js-website
+scalablytyped.svg: https://github.com/ScalablyTyped/Converter
+scalafix.png: https://github.com/scalacenter/scalafix
+scalameta.png: https://github.com/scalameta/scalafmt
+three-js.svg: https://github.com/mrdoob/three.js
+typelevel.svg: https://github.com/typelevel/typelevel.github.com
+typescript.svg: https://www.typescriptlang.org/branding/
+tyrian.png: https://tyrian.indigoengine.io
+vite.svg: https://github.com/vitejs/vite
+
+These fonts have no logo. Each picture is 1 letter of the font, which is under the SIL Open Font License (see ../font-licenses.txt).
+
+chilanka.svg: Chilanka
+gaegu.svg: Gaegu
+gochi-hand.svg: Gochi Hand
+kavivanar.svg: Kavivanar
+klee-one.svg: Klee One
+lakki-reddy.svg: Lakki Reddy
+lxgw-wenkai-tc.svg: LXGW WenKai TC
+noto-serif.svg: Noto Serif Georgian
+playpen-sans.svg: Playpen Sans
+
+This picture is for the libraries with no logo.
+
+code.svg: made for this site

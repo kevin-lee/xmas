@@ -1,6 +1,7 @@
 {
   "name": "xmas",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "predev": "sbt gen/run",

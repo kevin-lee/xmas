@@ -3,15 +3,12 @@ package kevinlee.xmas.view
 import cats.syntax.all.*
 import kevinlee.xmas.app.{Model, Msg, Page, Welcome}
 import kevinlee.xmas.i18n.SiteTexts
-import kevinlee.xmas.site.{BuiltWith, StackGroup, StackItem}
+import kevinlee.xmas.site.{BuiltWith, Site, StackGroup, StackItem, StackLogo}
 import tyrian.Html
 import tyrian.Html.*
 
 /** The button with the Scala logo, and the pop-up with Scala 3 and the libraries and tools that build the site. */
 object BuiltWithView {
-
-  /** The official Scala logo, with no changes. */
-  private val ScalaLogo: String = "assets/scala-logo.svg"
 
   /** The button that opens the pop-up. On the gift page it is only the logo, so that it does not compete with the
     * message. The loading screen and the welcome screen have no button.
@@ -42,7 +39,10 @@ object BuiltWithView {
 
   // The text next to the logo and the label of the button tell its meaning.
   private val logo: Html[Msg] =
-    img(cls := "scala-logo", src := ScalaLogo, attribute("alt", ""), attribute("draggable", "false"))
+    picture(StackLogo.Scala, "scala-logo")
+
+  private def picture(logo: StackLogo, classes: String): Html[Msg] =
+    img(cls := classes, src := logo.path, attribute("alt", ""), attribute("draggable", "false"))
 
   def popUp(model: Model): Option[Html[Msg]] = {
     val texts = model.site.texts.builtWith
@@ -61,11 +61,18 @@ object BuiltWithView {
       )(
         List(
           p(text(texts.intro)),
+          sourceLink(texts),
           div(BuiltWith.byGroup.map { case (group, items) => groupView(model.site.texts, group, items) }),
         )
       )
     )
   }
+
+  private def sourceLink(texts: SiteTexts.BuiltWith): Html[Msg] =
+    a((cls := "built-with-source") :: NewTabLink.to(Site.Repository))(
+      picture(StackLogo.GitHub, "built-with-source-logo"),
+      span(text(texts.source)),
+    )
 
   private def groupView(texts: SiteTexts, group: StackGroup, items: List[StackItem]): Html[Msg] = {
     val titleId = Ids.BuiltWithDialog + "-" + group.code
@@ -74,6 +81,7 @@ object BuiltWithView {
       ul(items.map { item =>
         li(
           a(NewTabLink.to(item.link))(
+            picture(item.logo, "built-with-logo"),
             span(cls := "built-with-name")(text(item.name)),
             span(cls := "built-with-host")(text(item.host)),
           ),
