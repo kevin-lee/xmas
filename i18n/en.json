@@ -89,6 +89,7 @@
       "name": "Built with Scala",
       "hint": "Built with Scala: show the libraries that build the site",
       "intro": "This site is written in Scala 3. These are the languages, the libraries and the tools that build it. Each link opens in a new tab.",
+      "source": "Source code on GitHub",
       "close": "Close",
       "languages": "Languages",
       "scalaLibraries": "Scala libraries",

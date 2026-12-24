@@ -8,7 +8,7 @@ A site to send a Christmas message in a gift box: https://xmas.kevinly.dev
 4. The link opens a living room at Christmas night. A click on the gift box with the name of the receiver opens it. The letters come out, float in the air and make the message. Another click puts the message back.
 5. `Send your own message` on the gift page opens the form, so that the receiver can send a message too.
 
-The `Built with Scala` badge on the form and on the page with the link, and the Scala logo on the gift page, open a pop-up with the languages, the libraries, the tools and the fonts that build the site. The list is in `BuiltWith.scala`. When the project gets a new library, add it there, and add its text to `libraries` in the language files.
+The `Built with Scala` badge on the form and on the page with the link, and the Scala logo on the gift page, open a pop-up with the languages, the libraries, the tools and the fonts that build the site, and a link to this repository. The list is in `BuiltWith.scala`. When the project gets a new library, add it there, and add its text to `libraries` in the language files. Its logo goes into `static/public/assets/logos`, into `StackLogo`, and into `sources.txt` in the same folder. `StackLogosSpec` checks the files.
 
 The music starts when the link opens. When the browser blocks sound, a welcome screen with an `Enter` button shows first, and the click on it starts the music.
 
@@ -131,3 +131,11 @@ The Google tag also sends events by itself, for example a scroll. With some GA4 
 In the GA4 data stream, turn off Enhanced measurement, Page views, "Page changes based on browser history events", because the web app already sends each move to another page.
 
 To try it locally: `GA_TRACKING_ID=G-ABC123 npm run dev`.
+
+## License
+
+The code is under the [MIT License](LICENSE). These parts are not under it:
+
+- The music in `static/public/assets/audio`.
+- The logos in `static/public/assets/logos` and `static/public/assets/scala-logo.svg`. They belong to their owners, and the site uses them only to name the projects. `sources.txt` in the folder of the logos tells where each one comes from.
+- The fonts, which are under the SIL Open Font License. `static/public/assets/font-licenses.txt` has the notices.

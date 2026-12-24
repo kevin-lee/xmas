@@ -95,6 +95,7 @@ object SiteTexts {
     name: String,
     hint: String,
     intro: String,
+    source: String,
     close: String,
     languages: String,
     scalaLibraries: String,

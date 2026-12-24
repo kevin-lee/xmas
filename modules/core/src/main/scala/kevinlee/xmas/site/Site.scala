@@ -9,6 +9,9 @@ object Site {
   /** The public address of the site. `static/public/CNAME` has the same host. */
   val Url: String = "https://xmas.kevinly.dev/"
 
+  /** The source code of the site. */
+  val Repository: String = "https://github.com/kevin-lee/xmas"
+
   /** The id of the loading screen. The page has it from the start, and the application hides it. */
   val LoadingId: String = "loading"
 

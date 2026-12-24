@@ -6,7 +6,7 @@ import hedgehog.runner.*
 import kevinlee.xmas.app.{Model, Msg, RoomState, Update}
 import kevinlee.xmas.i18n.{Languages, SiteLanguage, SiteTexts}
 import kevinlee.xmas.model.{GiftCard, PersonName, Receiver, Route}
-import kevinlee.xmas.site.{BuiltWith, StackGroup}
+import kevinlee.xmas.site.{BuiltWith, Site, StackGroup, StackLogo}
 
 /** Tests of the HTML of the Built with Scala button and of its pop-up. */
 object BuiltWithViewSpec extends Properties {
@@ -17,6 +17,8 @@ object BuiltWithViewSpec extends Properties {
     example("the loading screen and the welcome screen have no button", noButton),
     example("the pop-up shows only while it is open", popUpOnlyOpen),
     example("the pop-up lists each item with its text and a link that opens in a new tab", lists),
+    example("each item has its logo before its name, in the same link", itemLogos),
+    example("the pop-up has a link to the source code, with the GitHub logo and its words", sourceLink),
     example("the badge and the pop-up are in the language of the site", korean),
     example("a click outside the pop-up closes it, and a click in it does not", clicks),
   )
@@ -93,7 +95,8 @@ object BuiltWithViewSpec extends Properties {
       List(
         has(page, "aria-labelledby=\"" + Ids.BuiltWithTitle + "\""),
         has(page, "aria-label=\"" + texts.builtWith.close + "\""),
-        links.length ==== BuiltWith.all.length,
+        // One more link goes to the source code.
+        links.length ==== BuiltWith.all.length + 1,
         links.filterNot(_.contains("target=\"_blank\"")) ==== Nil,
         links.filterNot(_.contains("rel=\"noopener noreferrer\"")) ==== Nil,
       ) ++
@@ -108,6 +111,34 @@ object BuiltWithViewSpec extends Properties {
         }
     )
   }
+
+  /** The links of the pop-up as the address, the logo and the rest of the HTML in the link. */
+  private def linksWithLogo(page: String): List[(String, String, String)] =
+    """<a [^>]*href="([^"]*)"[^>]*><img [^>]*src="([^"]*)"[^>]*>(.*?)</a>"""
+      .r
+      .findAllMatchIn(page)
+      .map(link => (link.group(1), link.group(2), link.group(3)))
+      .toList
+
+  def itemLogos: Result = {
+    val links = linksWithLogo(BuiltWithView.popUp(after(form, Msg.OpenBuiltWith)).fold("")(_.toString))
+    Result.all(BuiltWith.all.map { item =>
+      links
+        .collect {
+          case (link, logo, words) if link === item.link => (logo, words.contains(">" + item.name + "<"))
+        } ====
+        List((item.logo.path, true))
+    })
+  }
+
+  def sourceLink: Result = Result.all(Languages.sites.map { site =>
+    val start = after(form, Msg.SiteLanguageChosen(site))
+    val links = linksWithLogo(BuiltWithView.popUp(after(start, Msg.OpenBuiltWith)).fold("")(_.toString))
+    links.collect {
+      case (link, logo, words) if link === Site.Repository =>
+        (logo, words.contains(">" + site.texts.builtWith.source + "<"))
+    } ==== List((StackLogo.GitHub.path, true))
+  })
 
   def korean: Result = SiteLanguage.parse("ko").fold(Result.failure) { site =>
     val start = after(form, Msg.SiteLanguageChosen(site))

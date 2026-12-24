@@ -10,6 +10,7 @@ object BuiltWithSpec extends Properties {
     example("Scala 3 and Scala.js are the first items", scalaFirst),
     example("each item has its own name and its own https link, and a text", items),
     example("each item is in 1 group, and no group is empty", groups),
+    example("each logo has its own file, and the panel uses each logo", logos),
     example("the host of a link has no scheme, no www and no slash at the end", hosts),
   )
 
@@ -35,8 +36,16 @@ object BuiltWithSpec extends Properties {
     )
   )
 
+  def logos: Result = Result.all(
+    List(
+      StackLogo.all.map(_.path).distinct ==== StackLogo.all.map(_.path),
+      StackLogo.all.diff(StackLogo.GitHub :: BuiltWith.all.map(_.logo)) ==== Nil,
+      StackLogo.Cats.path ==== "assets/logos/cats.svg",
+    )
+  )
+
   def hosts: Result = {
-    def host(link: String): String = StackItem("", StackGroup.Language, link, _ => "").host
+    def host(link: String): String = StackItem("", StackGroup.Language, link, StackLogo.Code, _ => "").host
     Result.all(
       List(
         host("https://www.scala-lang.org") ==== "scala-lang.org",
