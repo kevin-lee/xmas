@@ -300,7 +300,7 @@ button {
 .other-link {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 6px;
+  gap: 0 4px;
   align-items: baseline;
   justify-content: center;
   margin-top: 14px;
@@ -313,7 +313,7 @@ button {
 }
 
 .other-link button {
-  padding: 4px;
+  padding: 4px 2px;
   background: none;
   color: inherit;
   font-size: inherit;
@@ -336,6 +336,12 @@ button {
   color: var(--ink);
   font-size: 14px;
   font-weight: 650;
+}
+
+/* The arrow points to the button. The empty text after the slash keeps it from screen readers. */
+.other-link .other-title::after {
+  content: "\2192" / "";
+  margin-inline-start: 4px;
 }
 
 .other-link p:last-child {
