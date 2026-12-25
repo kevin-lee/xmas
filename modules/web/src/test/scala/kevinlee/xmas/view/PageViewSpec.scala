@@ -73,6 +73,8 @@ object PageViewSpec extends Properties {
         Result
           .assert(shared.contains(s"""$button<p id="${Ids.OtherNote}">${texts.previewNote}</p></div>"""))
           .log(shared),
+        // It is the last thing on the card, away from the button that copies the link of the site.
+        Result.assert(shared.indexOf(label) > shared.indexOf(s">${texts.changeNames}</button>")).log(shared),
         Result.assert(shared.contains("class=\"sr\"")).log(shared),
         Result.assert(refused.contains("class=\"other-url\"")).log(refused),
       )
@@ -210,13 +212,13 @@ object PageViewSpec extends Properties {
           "Link to share",
           "Copy link",
           "Save QR code",
+          "See what they will see",
+          "Change the names",
           // The label of the hidden address, and the label that shows.
           "Only for LinkedIn or Discord",
           "Only for LinkedIn or Discord",
           "Copy link",
           "This site's web host gets the names in this link.",
-          "See what they will see",
-          "Change the names",
         ) ++ badge,
         textsOf(gift) ====
           List("Menu", "Send your own message", "A Christmas message for Emma", "Open the gift") ++ badge.take(1),
