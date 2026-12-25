@@ -48,7 +48,7 @@ object Update {
   private def linkOf(model: Model, card: GiftCard): SharedLink = SharedLink(
     card,
     model.linkTest.fold(GiftAddress.Current)(_.address).of(model.base, card),
-    model.linkTest.flatMap(_.target),
+    model.linkTest.flatMap(_.other).map(other => OtherLink(other.of(model.base, card), LinkCopy.Ready)),
     none[String],
     LinkCopy.Ready,
   )
@@ -69,7 +69,7 @@ object Update {
   private def openRoute(model: Model, route: Route): Result = {
     // The form and the link have the same address. The sender who comes back from the gift gets the link.
     val link    = route match {
-      case Route.Home => model.preview.map(_.copy(copy = LinkCopy.Ready)).orElse(linkOn(model.page))
+      case Route.Home => model.preview.map(_.withNoCopy).orElse(linkOn(model.page))
       case Route.Gift(_) | Route.BrokenGift => none[SharedLink]
     }
     // The Back button of the browser can change the page while the pop-up is open.
@@ -236,10 +236,14 @@ object Update {
         (link.copy(copy = result), if (result === LinkCopy.Ready) Nil else List(Effect.ResetCopy))
       }
 
-    case Msg.ShareTargetChosen(target) =>
+    case Msg.OtherLinkCopied(result) =>
       withLink(model) { link =>
-        val url = target.address.of(model.base, link.card)
-        (link.copy(url = url, target = target.some, qr = none[String], copy = LinkCopy.Ready), List(Effect.DrawQr(url)))
+        // After a refusal, the page shows the address, and it must stay there until the visitor copied it.
+        val effects = result match {
+          case LinkCopy.Copied => List(Effect.ResetOtherCopy)
+          case LinkCopy.Ready | LinkCopy.Selected => Nil
+        }
+        (link.copy(other = link.other.map(_.copy(copy = result))), effects)
       }
 
     case Msg.SaveQr => withLink(model)(link => (link, List(Effect.SaveQr(link.url))))

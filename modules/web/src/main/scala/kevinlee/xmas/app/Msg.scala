@@ -2,7 +2,7 @@ package kevinlee.xmas.app
 
 import kevinlee.xmas.i18n.{Greeting, Language, SiteLanguage}
 import kevinlee.xmas.message.GiftBox
-import kevinlee.xmas.model.{Route, ShareTarget}
+import kevinlee.xmas.model.Route
 import kevinlee.xmas.music.MusicPlayer
 import kevinlee.xmas.room.{RoomLamp, RoomLamps}
 
@@ -31,7 +31,7 @@ enum Msg {
   case WrapGift
   case QrDrawn(url: String, picture: String)
   case LinkCopied(result: LinkCopy)
-  case ShareTargetChosen(target: ShareTarget)
+  case OtherLinkCopied(result: LinkCopy)
   case SaveQr
   case ShareLink
   case VisitGift

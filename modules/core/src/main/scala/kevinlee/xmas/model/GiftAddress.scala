@@ -37,25 +37,15 @@ object GiftAddress {
   }
 }
 
-/** The place where the sender shares the link, in [[LinkTest.C]]. */
-enum ShareTarget(val address: GiftAddress) derives Eq, Show {
-  case SocialMedia extends ShareTarget(GiftAddress.InQuery)
-  case PrivateMessage extends ShareTarget(GiftAddress.AfterHash)
-}
-
-object ShareTarget {
-  val all: List[ShareTarget] = ShareTarget.values.toList
-}
-
 /** A test of the links on the real site, for issue 36: which links does the preview in each app open? `?test=A` in the
   * address of the form starts it. With no test, the site makes the links of [[GiftAddress.Current]].
   */
-enum LinkTest(val address: GiftAddress, val target: Option[ShareTarget]) derives Eq, Show {
+enum LinkTest(val address: GiftAddress, val other: Option[GiftAddress]) derives Eq, Show {
   case A extends LinkTest(GiftAddress.InQuery, None)
   case B extends LinkTest(GiftAddress.AfterHash, None)
 
-  /** The sender chooses between the links of the other two. */
-  case C extends LinkTest(ShareTarget.SocialMedia.address, Some(ShareTarget.SocialMedia))
+  /** The link of the site, and a button that copies the link of A for the apps whose preview opens the first page. */
+  case C extends LinkTest(GiftAddress.Current, Some(GiftAddress.InQuery))
 }
 
 object LinkTest {

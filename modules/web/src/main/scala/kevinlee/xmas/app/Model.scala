@@ -5,7 +5,7 @@ import cats.syntax.all.*
 import cats.{Eq, Show}
 import kevinlee.xmas.i18n.{Greeting, Language, SiteLanguage}
 import kevinlee.xmas.message.GiftBox
-import kevinlee.xmas.model.{GiftCard, LinkTest, PersonName, Receiver, Route, ShareTarget}
+import kevinlee.xmas.model.{GiftCard, LinkTest, PersonName, Receiver, Route}
 import kevinlee.xmas.music.{MusicPlayer, Track, VolumeControl}
 import kevinlee.xmas.room.{RecordPlayerPanel, RoomLamps}
 
@@ -104,17 +104,29 @@ enum LinkCopy derives Eq, Show {
   case Selected
 }
 
-/** A link to share: the address, and the picture of its QR code when it is ready. `target` is there only when the sender
-  * chooses where they share it.
+/** The link for the apps whose preview opens the first page with the link of the site. */
+final case class OtherLink(url: String, copy: LinkCopy) derives Eq, Show
+
+/** A link to share: the address, and the picture of its QR code when it is ready. `other` is there only when the page has a
+  * second link.
   */
 final case class SharedLink(
   card: GiftCard,
   url: String,
-  target: Option[ShareTarget],
+  other: Option[OtherLink],
   qr: Option[String],
   copy: LinkCopy,
 ) derives Eq,
       Show
+
+object SharedLink {
+  extension (link: SharedLink) {
+
+    /** The link with no result of an older copy. */
+    def withNoCopy: SharedLink =
+      link.copy(copy = LinkCopy.Ready, other = link.other.map(_.copy(copy = LinkCopy.Ready)))
+  }
+}
 
 enum Page derives Eq, Show {
 

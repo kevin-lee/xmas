@@ -4,7 +4,7 @@ import cats.syntax.all.*
 import kevinlee.xmas.app.*
 import kevinlee.xmas.i18n.{Language, Languages, SiteLanguage, SiteTexts}
 import kevinlee.xmas.message.{GiftBox, MessageFont, MessageLine, TextRole}
-import kevinlee.xmas.model.{GiftCard, PersonName, ShareTarget}
+import kevinlee.xmas.model.{GiftCard, PersonName}
 import kevinlee.xmas.site.Site
 import kevinlee.xmas.util.{EnterKey, LinkCopier}
 import org.scalajs.dom
@@ -201,38 +201,40 @@ object PageView {
 
   // --- the link ---------------------------------------------------------------------------------------
 
-  /** The choice of the place where the sender shares the link, when there is a choice. */
-  private def shareTargets(texts: SiteTexts.Link, link: SharedLink): Option[Html[Msg]] =
-    link.target.map { chosen =>
-      def labelOf(target: ShareTarget): String = target match {
-        case ShareTarget.SocialMedia => texts.socialMedia
-        case ShareTarget.PrivateMessage => texts.privateMessage
-      }
-      val note                                 = chosen match {
-        case ShareTarget.SocialMedia => texts.socialMediaNote
-        case ShareTarget.PrivateMessage => texts.privateMessageNote
-      }
-      fieldset(cls := "where")(
-        legend(text(texts.where)) :: ShareTarget.all.map { target =>
-          val radio = List[tyrian.Attr[Msg]](
-            attribute("type", "radio"),
-            attribute("name", "share-target"),
-            checked(chosen === target),
-            onChange(_ => Msg.ShareTargetChosen(target)),
-          )
-          label(input(radio), span(text(labelOf(target))))
-        } ++ List(p(attribute("aria-live", "polite"))(text(note)))
-      )
-    }
+  private def copyText(texts: SiteTexts.Link, copy: LinkCopy, ready: String): String = copy match {
+    case LinkCopy.Ready => ready
+    case LinkCopy.Copied => texts.copied
+    case LinkCopy.Selected => texts.selected
+  }
+
+  /** The button that copies the other link. The address shows only when the browser refused to copy it. */
+  private def otherLink(texts: SiteTexts.Link, other: OtherLink): List[Html[Msg]] = List(
+    div(cls := "row")(
+      input(
+        id := Ids.OtherUrl,
+        cls := (other.copy match {
+          case LinkCopy.Selected => "other-url"
+          case LinkCopy.Ready | LinkCopy.Copied => "sr"
+        }),
+        attribute("type", "text"),
+        attribute("readonly", ""),
+        attribute("tabindex", "-1"),
+        attribute("aria-label", texts.copyForPreview),
+        value := other.url,
+      ),
+      button(attribute("type", "button"), attribute(LinkCopier.InputId, Ids.OtherUrl))(
+        text(copyText(texts, other.copy, texts.copyForPreview))
+      ),
+    ),
+    p(cls := "other-note")(text(texts.copyForPreviewNote)),
+  )
 
   private def share(site: SiteTexts, link: SharedLink, canShare: Boolean): Html[Msg] = {
     val texts = site.link
-    val top   = List[Html[Msg]](
-      title(link.card, Texts.readyFor(site, link.card), List(id := Ids.ShareTitle, attribute("tabindex", "-1"))),
-      p(cls := "lead")(text(texts.lead)),
-    ) ++ shareTargets(texts, link).toList
     section(cls := "card", attribute("aria-labelledby", Ids.ShareTitle))(
-      top ++ List[Html[Msg]](
+      List[Html[Msg]](
+        title(link.card, Texts.readyFor(site, link.card), List(id := Ids.ShareTitle, attribute("tabindex", "-1"))),
+        p(cls := "lead")(text(texts.lead)),
         link
           .qr
           .fold[Html[Msg]](div(cls := "qr")())(picture =>
@@ -248,17 +250,14 @@ object PageView {
           ),
           // `LinkCopier` copies the link during the click.
           button(attribute("type", "button"), attribute(LinkCopier.InputId, Ids.ShareUrl))(
-            text(link.copy match {
-              case LinkCopy.Ready => texts.copy
-              case LinkCopy.Copied => texts.copied
-              case LinkCopy.Selected => texts.selected
-            })
+            text(copyText(texts, link.copy, texts.copy))
           ),
         ),
         div(cls := "row")(
           List(button(attribute("type", "button"), onClick(Msg.SaveQr))(text(texts.saveQrCode))) ++
             Option.when(canShare)(button(attribute("type", "button"), onClick(Msg.ShareLink))(text(texts.share))).toList
         ),
+      ) ++ link.other.toList.flatMap(otherLink(texts, _)) ++ List[Html[Msg]](
         button(cls := "main", attribute("type", "button"), onClick(Msg.VisitGift))(text(texts.visit)),
         button(cls := "plain", attribute("type", "button"), onClick(Msg.ChangeNames))(text(texts.changeNames)),
       )

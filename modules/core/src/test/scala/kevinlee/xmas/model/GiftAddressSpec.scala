@@ -13,7 +13,10 @@ object GiftAddressSpec extends Properties {
     example("the kinds of links have their addresses", addresses),
     example("the address of the first page is the same on the page of a gift", base),
     example("the name of a test starts it, and nothing else does", testNames),
-    example("test A has the names in the query, B has them after #, and C has both", testLinks),
+    example(
+      "test A has the names in the query, B has them after #, and C has the link of the site and of A",
+      testLinks
+    ),
   )
 
   private val site: String = "https://xmas.kevinly.dev/"
@@ -60,9 +63,9 @@ object GiftAddressSpec extends Properties {
   )
 
   def testLinks: Result =
-    LinkTest.values.toList.map(test => (test.address, test.target)) ==== List(
-      (GiftAddress.InQuery, none[ShareTarget]),
-      (GiftAddress.AfterHash, none[ShareTarget]),
-      (GiftAddress.InQuery, ShareTarget.SocialMedia.some),
+    LinkTest.values.toList.map(test => (test.address, test.other)) ==== List(
+      (GiftAddress.InQuery, none[GiftAddress]),
+      (GiftAddress.AfterHash, none[GiftAddress]),
+      (GiftAddress.Current, GiftAddress.InQuery.some),
     )
 }
