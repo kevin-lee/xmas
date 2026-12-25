@@ -119,7 +119,10 @@ object RouteSpec extends Properties {
         "?" + code + "&fbclid=a=b",
         "?utm_source=m=1&" + code,
         "https://a.b/gift?" + code + "#",
-        "?" + code + "#:~:text=a"
+        "?" + code + "#:~:text=a",
+        // The page of the gift moves the query there, so that Google Analytics cannot read it.
+        "https://a.b/gift#?" + code,
+        "https://a.b/gift#?fbclid=x&" + code,
       )
         .map(address => Route.parse(address) ==== Route.Gift(card))
     )
@@ -177,7 +180,7 @@ object RouteSpec extends Properties {
     } yield Route.parse(link.dropRight(lost)) ==== Route.BrokenGift
 
   def home: Result = Result.all(
-    List("", "#", "#/", "#/x/abc", "#top", "?", "?x=1", "?am=1", "?test=A#/").map(hash =>
+    List("", "#", "#/", "#/x/abc", "#top", "?", "?x=1", "?am=1", "?test=A#/", "#?", "#?x=1").map(hash =>
       Route.parse(hash) ==== Route.Home
     )
   )

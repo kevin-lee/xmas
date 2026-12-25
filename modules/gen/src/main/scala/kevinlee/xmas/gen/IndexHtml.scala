@@ -46,10 +46,10 @@ object IndexHtml {
   /** The Google tag: the library, loaded with `async`, and the script that configures each ID. The config is before
     * the script of the app, so that `gtag` exists when the app sends the first page view.
     */
-  private def googleTag(analytics: Analytics, configScript: String): List[Html[Nothing]] =
+  private def googleTag(analytics: Analytics): List[Html[Nothing]] =
     List(
       script(attribute("async", ""), src := HtmlText.escape(analytics.loaderSrc))(),
-      raw("script")(configScript),
+      raw("script")(analytics.configScript),
     )
 
   /** The loading screen: a tree with lights, in falling snow. It shows until the application hides it. */
@@ -64,11 +64,20 @@ object IndexHtml {
       )
     )
 
-  /** Asks search engines not to list a gift, because its address and its title can have names. It is a script, because
-    * an app that makes a preview does not run it, so that it cannot stop the preview.
+  /** The script of the page of a gift. An app that makes a preview does not run it, so it does not change the preview.
+    *
+    * First, it moves the query of the address after `#`, because the query can have the names. The Google tag sends
+    * events by itself with the address and the query, but not with the part after `#`, so this must run before that tag
+    * loads. `Route.parse` reads the moved query.
+    *
+    * Then it asks search engines not to list the gift, because its address and its title can have names.
     */
-  val HideGiftScript: String =
-    """const robots = document.createElement("meta");
+  val GiftScript: String =
+    """if (location.search) {
+      |  const hash = location.hash.startsWith("#/") ? location.hash : "#" + location.search;
+      |  history.replaceState(null, "", location.pathname + hash);
+      |}
+      |const robots = document.createElement("meta");
       |robots.name = "robots";
       |robots.content = "noindex";
       |document.head.append(robots);""".stripMargin
@@ -114,7 +123,7 @@ object IndexHtml {
     textOf(
       page(
         List(metaProperty("og:url", Site.Url)),
-        analytics.toList.flatMap(found => googleTag(found, found.configScript)),
+        analytics.toList.flatMap(googleTag),
       )
     )
 
@@ -125,8 +134,8 @@ object IndexHtml {
   def renderGift(analytics: Option[Analytics]): String =
     textOf(
       page(
-        List(metaName("referrer", "strict-origin"), raw("script")(HideGiftScript)),
-        analytics.toList.flatMap(found => googleTag(found, found.giftConfigScript)),
+        List(metaName("referrer", "strict-origin"), raw("script")(GiftScript)),
+        analytics.toList.flatMap(googleTag),
       )
     )
 }

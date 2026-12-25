@@ -14,7 +14,7 @@ object IndexHtmlSpec extends Properties {
   override def tests: List[Test] = List(
     example("the page has the place of the app, and the loading screen after it", wholePage),
     example("the page of a gift is the first page with no address of its own, and asks not to be listed", giftPage),
-    example("the page of a gift gives Google the address with no query", giftAnalytics),
+    example("the page of a gift removes the query from its address before the Google tag loads", giftAnalytics),
     example("the picture of a shared link is in the published files, with the type and the size in the tags", picture),
     example("with no analytics, the page has no Google tag", noAnalytics),
     example("with analytics, the head has the Google tag before the app starts", withAnalytics),
@@ -57,12 +57,12 @@ object IndexHtmlSpec extends Properties {
 
   def giftPage: Result = {
     val first = """<meta property="og:url" content="https://xmas.kevinly.dev/">"""
-    val own   = """<meta name="referrer" content="strict-origin">""" + s"<script>${IndexHtml.HideGiftScript}</script>"
+    val own   = """<meta name="referrer" content="strict-origin">""" + s"<script>${IndexHtml.GiftScript}</script>"
     val html  = IndexHtml.renderGift(none[Analytics])
     Result.all(
       List(
         html.replace(own, first) ==== IndexHtml.render(none[Analytics]),
-        Result.assert(IndexHtml.HideGiftScript.contains("noindex")),
+        Result.assert(IndexHtml.GiftScript.contains("noindex")),
       ) ++ List("og:url", "canonical").map(part => Result.assert(!html.contains(part)).log(part))
     )
   }
@@ -70,7 +70,14 @@ object IndexHtmlSpec extends Properties {
   def giftAnalytics: Result = {
     val analytics = Analytics(NonEmptyList.of(Analytics.MeasurementId("G-ABC123")))
     val html      = IndexHtml.renderGift(analytics.some)
-    Result.assert(html.contains(s"<script>${analytics.giftConfigScript}</script>")).log(html)
+    // The script that removes the query from the address must run before the Google tag can read the address.
+    val removes   = html.indexOf("history.replaceState")
+    Result.all(
+      List(
+        Result.assert(removes > 0 && removes < html.indexOf(analytics.loaderSrc)).log(html),
+        Result.assert(html.contains(s"<script>${analytics.configScript}</script>")).log(html),
+      )
+    )
   }
 
   /** The folder that Vite copies to the site. The tests run in the root folder of the repository. */
