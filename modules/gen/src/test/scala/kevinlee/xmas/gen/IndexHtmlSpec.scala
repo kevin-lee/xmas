@@ -14,7 +14,8 @@ object IndexHtmlSpec extends Properties {
   override def tests: List[Test] = List(
     example("the page has the place of the app, and the loading screen after it", wholePage),
     example("the page of a gift is the first page with no address of its own, and asks not to be listed", giftPage),
-    example("the page of a gift removes the query from its address before the Google tag loads", giftAnalytics),
+    example("each page moves the query with a gift after # before the Google tag loads", movedQuery),
+    example("the first page moves only a query with a gift", giftQueries),
     example("the picture of a shared link is in the published files, with the type and the size in the tags", picture),
     example("with no analytics, the page has no Google tag", noAnalytics),
     example("with analytics, the head has the Google tag before the app starts", withAnalytics),
@@ -33,6 +34,7 @@ object IndexHtmlSpec extends Properties {
       """<meta property="og:description" content="Open the gift box in the Christmas living room to read the message.">""",
       """<meta property="og:type" content="website">""",
       """<meta property="og:url" content="https://xmas.kevinly.dev/">""",
+      s"<script>${IndexHtml.FirstPageScript}</script>",
       """<meta property="og:image" content="https://xmas.kevinly.dev/assets/link-preview.jpg">""",
       """<meta property="og:image:type" content="image/jpeg">""",
       """<meta property="og:image:width" content="1200">""",
@@ -56,7 +58,8 @@ object IndexHtmlSpec extends Properties {
     ).mkString
 
   def giftPage: Result = {
-    val first = """<meta property="og:url" content="https://xmas.kevinly.dev/">"""
+    val first = """<meta property="og:url" content="https://xmas.kevinly.dev/">""" +
+      s"<script>${IndexHtml.FirstPageScript}</script>"
     val own   = """<meta name="referrer" content="strict-origin">""" + s"<script>${IndexHtml.GiftScript}</script>"
     val html  = IndexHtml.renderGift(none[Analytics])
     Result.all(
@@ -67,16 +70,32 @@ object IndexHtmlSpec extends Properties {
     )
   }
 
-  def giftAnalytics: Result = {
+  def movedQuery: Result = {
     val analytics = Analytics(NonEmptyList.of(Analytics.MeasurementId("G-ABC123")))
-    val html      = IndexHtml.renderGift(analytics.some)
-    // The script that removes the query from the address must run before the Google tag can read the address.
-    val removes   = html.indexOf("history.replaceState")
     Result.all(
-      List(
-        Result.assert(removes > 0 && removes < html.indexOf(analytics.loaderSrc)).log(html),
-        Result.assert(html.contains(s"<script>${analytics.configScript}</script>")).log(html),
-      )
+      List(IndexHtml.render(analytics.some), IndexHtml.renderGift(analytics.some)).flatMap { html =>
+        // The script that moves the query must run before the Google tag can read the address.
+        val moves = html.indexOf("history.replaceState")
+        List(
+          Result.assert(moves > 0 && moves < html.indexOf(analytics.loaderSrc)).log(html),
+          Result.assert(html.contains(s"<script>${analytics.configScript}</script>")).log(html),
+        )
+      }
+    )
+  }
+
+  def giftQueries: Result = {
+    val pattern                         = IndexHtml.GiftQuery.r
+    def hasGift(query: String): Boolean = pattern.findFirstIn(query).isDefined
+    Result.all(
+      Result.assert(IndexHtml.FirstPageScript.contains(s"/${IndexHtml.GiftQuery}/.test(location.search)")) ::
+        List("?m=abc", "?fbclid=x&m=abc", "?fbclid=x&amp;m=abc").map(query =>
+          Result.assert(hasGift(query)).log(query)
+        ) ++
+        // Google Analytics needs these to tell where a visitor comes from.
+        List("", "?utm_source=x&utm_medium=y", "?utm_medium=m", "?fbclid=x").map(query =>
+          Result.assert(!hasGift(query)).log(query)
+        )
     )
   }
 

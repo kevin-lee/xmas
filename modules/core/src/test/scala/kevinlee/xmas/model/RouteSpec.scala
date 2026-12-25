@@ -120,7 +120,7 @@ object RouteSpec extends Properties {
         "?utm_source=m=1&" + code,
         "https://a.b/gift?" + code + "#",
         "?" + code + "#:~:text=a",
-        // The page of the gift moves the query there, so that Google Analytics cannot read it.
+        // The page moves the query there, because the Google tag sends the address of the page with its query.
         "https://a.b/gift#?" + code,
         "https://a.b/gift#?fbclid=x&" + code,
       )

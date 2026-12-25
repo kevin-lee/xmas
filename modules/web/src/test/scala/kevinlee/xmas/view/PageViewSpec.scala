@@ -13,6 +13,7 @@ object PageViewSpec extends Properties {
 
   override def tests: List[Test] = List(
     example("the form has the inputs From and To, and the greetings only with a name in To", inputs),
+    example("the form has its own address with no names, also after a link that nobody can read", formAddress),
     example("the next input of From is To", afterFrom),
     example("the next input of To is the language, or the checkbox when To is empty", afterTo),
     example("only the chosen greeting is checked", checkedGreeting),
@@ -88,6 +89,15 @@ object PageViewSpec extends Properties {
       attributes("type", Msg.ToTyped("Emma")) ====
         List("text".some, "text".some, "checkbox".some, "radio".some, "radio".some),
     )
+  )
+
+  /** With no `action`, the address of the form is the address of the page, and the Google tag can send it. */
+  def formAddress: Result = Result.all(
+    List(home, Update.all(home, List(Msg.RouteChanged(Route.BrokenGift))) match { case (model, _) => model }).map {
+      model =>
+        val html = PageView.view(model).toString
+        "<form[^>]*>".r.findAllIn(html).toList.map(attributeOf("action")) ==== List("./".some)
+    }
   )
 
   def afterFrom: Result = Result.all(

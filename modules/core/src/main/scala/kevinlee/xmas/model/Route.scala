@@ -34,8 +34,8 @@ enum Route derives Eq, Show {
   * is no receiver.
   *
   * A link of [[GiftAddress.InQuery]] has the same list in the query, `?m=<code>`, with the code of [[LinkCode]]. A
-  * browser sends the query to the web host. Then the page moves the query after `#`, `#?m=<code>`, so that Google
-  * Analytics cannot read it.
+  * browser sends the query to the web host. Then the page moves the query after `#`, `#?m=<code>`, because the Google
+  * tag sends the address of the page with its query, but with no part after `#`.
   */
 object Route {
 
