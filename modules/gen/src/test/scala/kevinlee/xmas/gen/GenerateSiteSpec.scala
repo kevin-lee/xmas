@@ -24,12 +24,16 @@ object GenerateSiteSpec extends Properties {
   private def indexHtml(root: Path): String =
     new String(Files.readAllBytes(GenerateSite.indexHtmlUnder(root)), StandardCharsets.UTF_8)
 
+  private def giftHtml(root: Path): String =
+    new String(Files.readAllBytes(GenerateSite.giftHtmlUnder(root)), StandardCharsets.UTF_8)
+
   def noSetting: Result = {
     val root = emptyRoot
     Result.all(
       List(
         GenerateSite.generate(none[String], root) ==== Right(None),
         indexHtml(root) ==== IndexHtml.render(none[Analytics]),
+        giftHtml(root) ==== IndexHtml.renderGift(none[Analytics]),
         GenerateSite.report(none[Analytics]) ====
           "Generated index.html with no Google Analytics, because GA_TRACKING_ID is not set.",
       )
@@ -42,6 +46,7 @@ object GenerateSiteSpec extends Properties {
       List(
         GenerateSite.generate("G-ABC123".some, root) ==== Right(Some(analytics)),
         indexHtml(root) ==== IndexHtml.render(analytics.some),
+        giftHtml(root) ==== IndexHtml.renderGift(analytics.some),
         GenerateSite.report(analytics.some) ==== "Generated index.html with Google Analytics for G-ABC123.",
       )
     )

@@ -61,7 +61,15 @@ object Analytics {
     /** Gives the IDs to the web app, starts the Google tag and configures each ID. Each ID has only `G-`, letters and
       * digits, so it needs no escape in the script.
       */
-    def configScript: String =
+    def configScript: String = scriptWith(Nil)
+
+    /** The same for the page of a gift, whose query can have the names. The Google tag can send an event by itself when
+      * it starts, so it first gets the address with no query.
+      */
+    def giftConfigScript: String =
+      scriptWith(List("""gtag("set", { page_location: location.origin + location.pathname });"""))
+
+    private def scriptWith(commands: List[String]): String =
       (
         List(
           analytics
@@ -72,7 +80,10 @@ object Analytics {
           "window.dataLayer = window.dataLayer || [];",
           "function gtag() { dataLayer.push(arguments); }",
           """gtag("js", new Date());""",
-        ) ++ analytics.ids.toList.map(id => s"""gtag("config", "${id.value}", { send_page_view: false });""")
+        ) ++ commands ++ analytics
+          .ids
+          .toList
+          .map(id => s"""gtag("config", "${id.value}", { send_page_view: false });""")
       ).mkString("\n")
   }
 }

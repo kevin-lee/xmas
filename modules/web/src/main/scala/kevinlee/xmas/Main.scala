@@ -4,7 +4,7 @@ import cats.effect.{IO, Ref}
 import cats.syntax.all.*
 import kevinlee.xmas.app.*
 import kevinlee.xmas.message.MessageFont
-import kevinlee.xmas.model.Route
+import kevinlee.xmas.model.{GiftAddress, LinkTest, Route}
 import kevinlee.xmas.room.{ChristmasEvent, ChristmasQuality}
 import kevinlee.xmas.three.ChristmasScene
 import kevinlee.xmas.util.{
@@ -41,14 +41,20 @@ object Main extends TyrianIOApp[Msg, Model] {
 
   def router: Location => Msg =
     Routing.basic(
-      internal => Msg.RouteChanged(Route.parse(internal.dropWhile(_ =!= '#'))),
+      internal => Msg.RouteChanged(Route.parse(internal)),
       _ => Msg.NoOp,
     )
 
   def init(flags: Map[String, String]): (Model, Cmd[IO, Msg]) = {
     val location = jsdom.window.location
     val model    =
-      Model.initial(location.origin + location.pathname, LanguageService.siteLanguage(), Route.parse(location.hash))
+      Model
+        .initial(
+          GiftAddress.baseOf(location.origin, location.pathname),
+          LanguageService.siteLanguage(),
+          Route.parse(location.href),
+        )
+        .copy(linkTest = LinkTest.fromQuery(location.search))
     (
       model,
       Cmd.Batch[IO, Msg](

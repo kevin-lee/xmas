@@ -46,10 +46,10 @@ object IndexHtml {
   /** The Google tag: the library, loaded with `async`, and the script that configures each ID. The config is before
     * the script of the app, so that `gtag` exists when the app sends the first page view.
     */
-  private def googleTag(analytics: Analytics): List[Html[Nothing]] =
+  private def googleTag(analytics: Analytics, configScript: String): List[Html[Nothing]] =
     List(
       script(attribute("async", ""), src := HtmlText.escape(analytics.loaderSrc))(),
-      raw("script")(analytics.configScript),
+      raw("script")(configScript),
     )
 
   /** The loading screen: a tree with lights, in falling snow. It shows until the application hides it. */
@@ -64,7 +64,17 @@ object IndexHtml {
       )
     )
 
-  private def page(analytics: Option[Analytics]): Html[Nothing] =
+  /** Asks search engines not to list a gift, because its address and its title can have names. It is a script, because
+    * an app that makes a preview does not run it, so that it cannot change the result of the test of the links.
+    */
+  val HideGiftScript: String =
+    """const robots = document.createElement("meta");
+      |robots.name = "robots";
+      |robots.content = "noindex";
+      |document.head.append(robots);""".stripMargin
+
+  /** What the first page and the page of a gift do not have in common. */
+  private def page(own: List[Html[Nothing]], google: List[Html[Nothing]]): Html[Nothing] =
     html(lang := Languages.English.language.code)(
       head(
         List(
@@ -76,7 +86,7 @@ object IndexHtml {
           metaProperty("og:title", SocialTitle),
           metaProperty("og:description", SocialDescription),
           metaProperty("og:type", "website"),
-          metaProperty("og:url", Site.Url),
+        ) ++ own ++ List(
           metaProperty("og:image", Site.Url + SocialPicture.path),
           metaProperty("og:image:type", SocialPicture.mimeType),
           metaProperty("og:image:width", SocialPicture.width.toString),
@@ -84,7 +94,7 @@ object IndexHtml {
           metaProperty("og:image:alt", SocialPicture.alt),
           // Without it, X shows only a small picture next to the text.
           metaName("twitter:card", "summary_large_image"),
-        ) ++ analytics.toList.flatMap(googleTag) ++ List(
+        ) ++ google ++ List(
           link(rel := "icon", href := "/favicon.svg", tpe := "image/svg+xml"),
           link(rel := "stylesheet", href := "/static/styles/main.css"),
         )
@@ -96,7 +106,27 @@ object IndexHtml {
       ),
     )
 
-  /** The page, with the Google tag when `analytics` has IDs. */
+  private def textOf(html: Html[Nothing]): String =
+    "<!doctype html>" + HtmlText.withoutVoidEndTags(html.render) + "\n"
+
+  /** The first page, with the Google tag when `analytics` has IDs. */
   def render(analytics: Option[Analytics]): String =
-    "<!doctype html>" + HtmlText.withoutVoidEndTags(page(analytics).render) + "\n"
+    textOf(
+      page(
+        List(metaProperty("og:url", Site.Url)),
+        analytics.toList.flatMap(found => googleTag(found, found.configScript)),
+      )
+    )
+
+  /** The page that the links of `LinkTest` open. It has no `og:url`: the page is the same file for each gift, so the tag
+    * could only have the address of 1 page, and the preview of each gift would open that page. No other site gets the
+    * query of its address.
+    */
+  def renderGift(analytics: Option[Analytics]): String =
+    textOf(
+      page(
+        List(metaName("referrer", "strict-origin"), raw("script")(HideGiftScript)),
+        analytics.toList.flatMap(found => googleTag(found, found.giftConfigScript)),
+      )
+    )
 }
