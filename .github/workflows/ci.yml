@@ -8,6 +8,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Without this, the token of the job stays on disk for each later step, also for the scripts of npm packages.
+          persist-credentials: false
 
       - uses: actions/setup-java@v6
         with:
@@ -22,9 +25,9 @@ jobs:
         with:
           node-version: 24
 
-      # package-lock.json is not tracked (.gitignore), so npm ci cannot run.
+      # Installs exactly the versions in package-lock.json.
       - name: Install npm dependencies
-        run: npm install
+        run: npm ci
 
       - name: Check the format and the lint rules
         run: sbt scalafmtCheckAll "scalafixAll --check"
