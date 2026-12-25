@@ -82,12 +82,16 @@ object Main extends TyrianIOApp[Msg, Model] {
       Sub.fromEvent[IO, jsdom.Event, Msg]("durationchange", audio)(progress),
       Sub.fromEvent[IO, jsdom.Event, Msg](MusicService.Blocked, audio)(_ => Msg.MusicBlocked.some),
       Sub.fromEvent[IO, jsdom.Event, Msg]("ended", audio)(_ => Msg.MusicNext.some),
-      Sub.fromEvent[IO, jsdom.Event, Msg](LinkCopier.Copied, jsdom.document)(_ => Msg.LinkCopied(LinkCopy.Copied).some),
-      Sub.fromEvent[IO, jsdom.Event, Msg](LinkCopier.Selected, jsdom.document)(_ =>
-        Msg.LinkCopied(LinkCopy.Selected).some
-      ),
+      Sub.fromEvent[IO, jsdom.CustomEvent, Msg](LinkCopier.Copied, jsdom.document)(copied(LinkCopy.Copied)),
+      Sub.fromEvent[IO, jsdom.CustomEvent, Msg](LinkCopier.Selected, jsdom.document)(copied(LinkCopy.Selected)),
       Sub.fromEvent[IO, jsdom.KeyboardEvent, Msg]("keydown", jsdom.document)(arrowKey),
     )
+  }
+
+  /** The event has the id of the input with the link. */
+  private def copied(result: LinkCopy)(event: jsdom.CustomEvent): Option[Msg] = event.detail match {
+    case Ids.OtherUrl => Msg.OtherLinkCopied(result).some
+    case _ => Msg.LinkCopied(result).some
   }
 
   private val sceneEvents: Sub[IO, Msg] =
@@ -148,6 +152,7 @@ object Main extends TyrianIOApp[Msg, Model] {
     case Effect.SaveQr(url) =>
       quiet(QrCode.picture(url, QrCode.InFile).flatMap(Browser.download("christmas-message-qr.png", _)))
     case Effect.ResetCopy => Cmd.Run(IO.sleep(1800.millis).as(Msg.LinkCopied(LinkCopy.Ready)))
+    case Effect.ResetOtherCopy => Cmd.Run(IO.sleep(1800.millis).as(Msg.OtherLinkCopied(LinkCopy.Ready)))
     case Effect.ShareLink(title, url) => quiet(Browser.share(title, url))
     case Effect.Play(track) =>
       Cmd.Batch[IO, Msg](quiet(MusicService.play(track)), inScene(_.setMusic(track.isDefined)))

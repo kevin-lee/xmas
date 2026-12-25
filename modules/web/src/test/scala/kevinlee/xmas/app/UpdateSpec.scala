@@ -5,7 +5,7 @@ import hedgehog.*
 import hedgehog.runner.*
 import kevinlee.xmas.i18n.{Greeting, Language, Languages, SiteLanguage}
 import kevinlee.xmas.message.GiftBox
-import kevinlee.xmas.model.{GiftCard, LinkTest, PersonName, Receiver, Route, ShareTarget}
+import kevinlee.xmas.model.{GiftCard, LinkTest, PersonName, Receiver, Route}
 import kevinlee.xmas.music.{MusicPlayer, PlayMode, Track, VolumeControl}
 import kevinlee.xmas.room.{RecordPlayerPanel, RoomLamp}
 import kevinlee.xmas.site.TrackedPage
@@ -14,8 +14,9 @@ import kevinlee.xmas.view.{Ids, Texts}
 object UpdateSpec extends Properties {
 
   override def tests: List[Test] = List(
+    example("a refused copy of the other link stays, and coming back from the gift ends it", otherLinkRefused),
     example("a test of the links changes the link of the form", linkTests),
-    example("in test C, the choice of the sender changes the link and the QR code", linkChoice),
+    example("in test C, each link shows the result of its own copy", otherLinkCopy),
     property("the names and the greeting of the form come back from the shared link", wrapsGift),
     example("a name typed with separate accents or Korean letters gives the same link", composedNames),
     example("a gift with no receiver is for anyone", noReceiver),
@@ -564,31 +565,46 @@ object UpdateSpec extends Properties {
   private val inQuery: String   = base + "gift?m=24JmhswJmquZ_uZ1cdDlB57V3Go"
   private val afterHash: String = base + "gift#/m/WyJLZXZpbiIsIkVtbWEiXQ"
 
+  private val today: String = base + "#/m/WyJLZXZpbiIsIkVtbWEiXQ"
+
   def linkTests: Result =
-    (none[LinkTest] :: LinkTest.values.toList.map(_.some)).map(sharedIn(_).map(link => (link.url, link.target))) ====
+    (none[LinkTest] :: LinkTest.values.toList.map(_.some)).map(sharedIn(_).map(link => (link.url, link.other))) ====
       List(
-        (base + "#/m/WyJLZXZpbiIsIkVtbWEiXQ", none[ShareTarget]).some,
-        (inQuery, none[ShareTarget]).some,
-        (afterHash, none[ShareTarget]).some,
-        (inQuery, ShareTarget.SocialMedia.some).some,
+        (today, none[OtherLink]).some,
+        (inQuery, none[OtherLink]).some,
+        (afterHash, none[OtherLink]).some,
+        (today, OtherLink(inQuery, LinkCopy.Ready).some).some,
       )
 
-  def linkChoice: Result = {
-    val sent               = after(
-      home.copy(linkTest = LinkTest.C.some),
-      Msg.FromTyped("Kevin"),
-      Msg.ToTyped("Emma"),
-      Msg.WrapGift,
-      Msg.QrDrawn(inQuery, "picture"),
-      Msg.LinkCopied(LinkCopy.Copied),
-    )
-    val (chosen, effects1) = Update(sent, Msg.ShareTargetChosen(ShareTarget.PrivateMessage))
+  private val sentInC: Model =
+    after(home.copy(linkTest = LinkTest.C.some), Msg.FromTyped("Kevin"), Msg.ToTyped("Emma"), Msg.WrapGift)
+
+  private def copiesOf(model: Model): Option[(LinkCopy, Option[LinkCopy])] =
+    linkOf(model).map(link => (link.copy, link.other.map(_.copy)))
+
+  def otherLinkCopy: Result = {
+    val (copied, asked) = Update(sentInC, Msg.OtherLinkCopied(LinkCopy.Copied))
     Result.all(
       List(
-        linkOf(chosen).map(link => (link.url, link.target, link.qr, link.copy)) ====
-          (afterHash, ShareTarget.PrivateMessage.some, none[String], LinkCopy.Ready).some,
-        effects1 ==== List(Effect.DrawQr(afterHash)),
-        linkOf(after(chosen, Msg.ShareTargetChosen(ShareTarget.SocialMedia))).map(_.url) ==== inQuery.some,
+        copiesOf(copied) ==== (LinkCopy.Ready, LinkCopy.Copied.some).some,
+        asked ==== List(Effect.ResetOtherCopy),
+        copiesOf(after(copied, Msg.OtherLinkCopied(LinkCopy.Ready))) ==== (LinkCopy.Ready, LinkCopy.Ready.some).some,
+        copiesOf(after(sentInC, Msg.LinkCopied(LinkCopy.Copied))) ==== (LinkCopy.Copied, LinkCopy.Ready.some).some,
+        // The QR code and the button Share keep the link of the site.
+        effects(sentInC, Msg.SaveQr) ==== List(Effect.SaveQr(today)),
+      )
+    )
+  }
+
+  def otherLinkRefused: Result = {
+    val (refused, asked) = Update(sentInC, Msg.OtherLinkCopied(LinkCopy.Selected))
+    val card             = sentInC.form.card.fold[Route](Route.Home)(Route.Gift.apply)
+    val back             = after(refused, Msg.VisitGift, Msg.RouteChanged(card), Msg.RouteChanged(Route.Home))
+    Result.all(
+      List(
+        copiesOf(refused) ==== (LinkCopy.Ready, LinkCopy.Selected.some).some,
+        asked ==== Nil,
+        copiesOf(back) ==== (LinkCopy.Ready, LinkCopy.Ready.some).some,
       )
     )
   }

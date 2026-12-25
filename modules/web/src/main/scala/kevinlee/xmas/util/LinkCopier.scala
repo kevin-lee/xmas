@@ -12,7 +12,7 @@ import scala.util.Try
   * Some browsers on a phone do not have the clipboard of the page or refuse it, for example with no HTTPS or inside
   * another app. An older way to copy then works, but a browser can allow it only during the tap. So the listener is a
   * native listener of the browser, as in [[NewTabLinks]], and it starts both ways before the tap is over. It tells the
-  * result with an event on the document, and `Main` makes a message of it.
+  * result with an event on the document, which has the id of the input, and `Main` makes a message of it.
   */
 object LinkCopier {
 
@@ -58,16 +58,18 @@ object LinkCopier {
       input.setSelectionRange(0, 0)
       input.blur()
     } else ()
-    tell(result)
+    tell(result, input.id)
   }
 
-  private def tell(result: LinkCopy): Unit = {
+  private def tell(result: LinkCopy, inputId: String): Unit = {
     val name = result match {
       case LinkCopy.Copied => Copied.some
       case LinkCopy.Selected => Selected.some
       case LinkCopy.Ready => none[String]
     }
-    name.foreach(event => dom.document.dispatchEvent(new dom.Event(event)))
+    name.foreach { event =>
+      dom.document.dispatchEvent(new dom.CustomEvent(event, new dom.CustomEventInit { detail = inputId }))
+    }
   }
 
   private val listener: js.Function1[dom.MouseEvent, Unit] = e =>

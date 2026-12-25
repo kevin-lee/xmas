@@ -105,9 +105,9 @@ The preview of a gift opens the first page in some apps, for example in LinkedIn
 |---|---|---|
 | `/?test=A` | `/gift?m=<code>` | Yes |
 | `/?test=B` | `/gift#/m/<code>` | No |
-| `/?test=C` | The sender chooses: the link of A for social media, or the link of B for a private message | Only with the link of A |
+| `/?test=C` | The link of the site, and a button that copies the link of A for LinkedIn or Discord | Only with the button |
 
-An app does not run the script of the page, so `?test=` cannot change the tags of the page. So these links open `gift.html`, which is `index.html` with no `og:url`. It also asks search engines not to list it, and it gives the address with no query to Google Analytics.
+An app does not run the script of the page, so `?test=` cannot change the tags of the page. So the links of A and B open `gift.html`, which is `index.html` with no `og:url`. It also asks search engines not to list it, and it gives the address with no query to Google Analytics.
 
 `LinkCode` makes the code in the query. A Base64 decoder cannot read it, but it is not encryption, because this repository has the code that reads it.
 
