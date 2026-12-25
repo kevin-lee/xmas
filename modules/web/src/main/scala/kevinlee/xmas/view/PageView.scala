@@ -201,8 +201,8 @@ object PageView {
 
   // --- the link ---------------------------------------------------------------------------------------
 
-  private def copyText(texts: SiteTexts.Link, copy: LinkCopy, ready: String): String = copy match {
-    case LinkCopy.Ready => ready
+  private def copyText(texts: SiteTexts.Link, copy: LinkCopy): String = copy match {
+    case LinkCopy.Ready => texts.copy
     case LinkCopy.Copied => texts.copied
     case LinkCopy.Selected => texts.selected
   }
@@ -229,7 +229,7 @@ object PageView {
         attribute("type", "button"),
         attribute(LinkCopier.InputId, Ids.OtherUrl),
         attribute("aria-describedby", Ids.OtherTitle + " " + Ids.OtherNote),
-      )(text(copyText(texts, other.copy, texts.copyPreviewLink))),
+      )(text(copyText(texts, other.copy))),
       p(id := Ids.OtherNote)(text(texts.previewNote)),
     )
 
@@ -254,7 +254,7 @@ object PageView {
           ),
           // `LinkCopier` copies the link during the click.
           button(attribute("type", "button"), attribute(LinkCopier.InputId, Ids.ShareUrl))(
-            text(copyText(texts, link.copy, texts.copy))
+            text(copyText(texts, link.copy))
           ),
         ),
         div(cls := "row")(

@@ -101,8 +101,8 @@ People keep the links that they received. `RouteSpec` has examples of links, and
 
 | Link | Address | The web host gets the names |
 |---|---|---|
-| The link of the site, also in the QR code and in `Share` | `/#/m/<code>` | No |
-| `Copy link` in the box `Only for LinkedIn or Discord` | `/gift?m=<code>` | Yes |
+| The green button `Copy link`, also the QR code and `Share` | `/#/m/<code>` | No |
+| The small button `Copy link` in the box `Only for LinkedIn or Discord` | `/gift?m=<code>` | Yes |
 
 With the link of the site, the preview in LinkedIn and Discord opens the first page and not the gift ([#36](https://github.com/kevin-lee/xmas/issues/36)). So the page with the link has a button that copies another link for these apps.
 
