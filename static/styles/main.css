@@ -331,6 +331,13 @@ button {
   font-size: inherit;
 }
 
+/* People who need the link look for the names of the apps, so only this part is stronger than the text around it. */
+.other-link .other-title {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 650;
+}
+
 .other-link p:last-child {
   width: 100%;
 }
