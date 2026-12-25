@@ -294,10 +294,41 @@ button {
   outline-offset: 2px;
 }
 
-/* The other link. Its address shows only when the browser refused to copy it. */
+/* The button for the other link and its note. The box and the gap keep them apart from the buttons for the link of the site. */
+.other-link {
+  margin-top: 16px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #f1e4c4;
+}
+
+.other-link button {
+  width: 100%;
+  padding: 9px 8px;
+  border: 1px solid #b99f70;
+  border-radius: 6px;
+  background: var(--paper);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.other-link button:hover {
+  background: #fffaf0;
+}
+
+.other-link p {
+  margin-top: 6px;
+  color: #6b4b34;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* The address shows only when the browser refused to copy it. */
 .other-url {
-  flex: 1;
-  min-width: 0;
+  width: 100%;
+  margin-bottom: 8px;
   padding: 9px 8px;
   border: 1px solid #b99f70;
   border-radius: 6px;
@@ -305,12 +336,17 @@ button {
   font-size: 14px;
 }
 
-.other-note {
-  margin-top: 4px;
-  color: var(--soft);
-  font-size: 13px;
-  text-align: center;
+.other-link + .main {
+  margin-top: 16px;
 }
+
+/* The box needs this place, so that the card does not scroll in a low window. */
+.card:has(.other-link) .qr {
+  width: 176px;
+  height: 176px;
+  margin-top: 14px;
+}
+
 .main {
   width: 100%;
   margin-top: 12px;
