@@ -1,6 +1,7 @@
 package kevinlee.xmas.gen
 
 import kevinlee.xmas.i18n.{Languages, SiteTexts}
+import kevinlee.xmas.model.Route
 import kevinlee.xmas.site.Site
 import tyrian.*
 import tyrian.Html.*
@@ -64,23 +65,39 @@ object IndexHtml {
       )
     )
 
-  /** The script of the page of a gift. An app that makes a preview does not run it, so it does not change the preview.
-    *
-    * First, it moves the query of the address after `#`, because the query can have the names. The Google tag sends
-    * events by itself with the address and the query, but not with the part after `#`, so this must run before that tag
+  /** Moves the query of the address after `#` when `condition` is true, because the query can have the names. The Google
+    * tag sends its own first page view and other events with the address and the query, so this must run before that tag
     * loads. `Route.parse` reads the moved query.
     *
-    * Then it asks search engines not to list the gift, because its address and its title can have names.
+    * It does not hide the names from the Google tag. The tag can read the part after `#` too, and sends it when an event
+    * has a full address, for example the address of a form or of a link. So no form and no link of the site may have
+    * the address of a gift.
+    */
+  private def moveQueryWhen(condition: String): String =
+    s"""if ($condition) {
+       |  const hash = location.hash.startsWith("#/") ? location.hash : "#" + location.search;
+       |  history.replaceState(null, "", location.pathname + hash);
+       |}""".stripMargin
+
+  /** The regular expression for a query with a gift. An app can change `&` to `&amp;`, so `;` can be before the name. */
+  val GiftQuery: String = s"[?&;]${Route.GiftParameter}="
+
+  /** The script of the first page. The site makes no link to the first page with a gift in the query, but such a link
+    * opens the gift. Other queries stay, because Google Analytics reads `utm_source` and similar parameters.
+    */
+  val FirstPageScript: String = moveQueryWhen(s"/$GiftQuery/.test(location.search)")
+
+  /** The script of the page of a gift. An app that makes a preview does not run it, so it does not change the preview.
+    *
+    * First, it moves each query. Then it asks search engines not to list the gift, because its address and its title can
+    * have names.
     */
   val GiftScript: String =
-    """if (location.search) {
-      |  const hash = location.hash.startsWith("#/") ? location.hash : "#" + location.search;
-      |  history.replaceState(null, "", location.pathname + hash);
-      |}
-      |const robots = document.createElement("meta");
-      |robots.name = "robots";
-      |robots.content = "noindex";
-      |document.head.append(robots);""".stripMargin
+    s"""${moveQueryWhen("location.search")}
+       |const robots = document.createElement("meta");
+       |robots.name = "robots";
+       |robots.content = "noindex";
+       |document.head.append(robots);""".stripMargin
 
   /** What the first page and the page of a gift do not have in common. */
   private def page(own: List[Html[Nothing]], google: List[Html[Nothing]]): Html[Nothing] =
@@ -122,7 +139,7 @@ object IndexHtml {
   def render(analytics: Option[Analytics]): String =
     textOf(
       page(
-        List(metaProperty("og:url", Site.Url)),
+        List(metaProperty("og:url", Site.Url), raw("script")(FirstPageScript)),
         analytics.toList.flatMap(googleTag),
       )
     )

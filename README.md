@@ -12,7 +12,7 @@ The `Built with Scala` badge on the form and on the page with the link, and the 
 
 The music starts when the link opens. When the browser blocks sound, a welcome screen with an `Enter` button shows first, and the click on it starts the music.
 
-There is no backend. The names are in the part of the link after `#`, which the browser does not send to the server (only the links of a [test](#test-of-the-links) can be different). Anyone who has the link can read the names. The site can use Google Analytics, and the site never gives it the names (see [Google Analytics](#google-analytics)).
+There is no backend. The names are in the link, so anyone who has the link can read them. In the normal link, they are after `#`, and the browser does not send that part to the web host (GitHub Pages). The link for LinkedIn and Discord sends them to the web host (see [The 2 links of a gift](#the-2-links-of-a-gift)). The site can use Google Analytics, and it does not send the names there (see [Google Analytics](#google-analytics)).
 
 ## Languages
 
@@ -106,7 +106,7 @@ People keep the links that they received. `RouteSpec` has examples of links, and
 
 With the link of the site, the preview in LinkedIn and Discord opens the first page and not the gift ([#36](https://github.com/kevin-lee/xmas/issues/36)). So the page with the link has a button that copies another link for these apps.
 
-An app does not run the script of the page, and `og:url` in `index.html` has the address of the first page. So the other link opens `gift.html`, which is `index.html` with no `og:url`. It also asks search engines not to list it, and it moves the query after `#` before the Google tag loads, so that Google Analytics cannot read the names.
+An app does not run the script of the page, and `og:url` in `index.html` has the address of the first page. So the other link opens `gift.html`, which is `index.html` with no `og:url`. It also asks search engines not to list it, and it moves the query after `#` before the Google tag loads, because that tag sends the address of the page with its query (see [Google Analytics](#google-analytics)).
 
 `LinkCode` makes the code in the query. A Base64 decoder cannot read it, but it is not encryption, because this repository has the code that reads it.
 
@@ -143,7 +143,10 @@ These addresses are only for the reports. No such pages are on the site.
 
 The Google tag also sends events by itself, for example a scroll. With some GA4 properties, it also sends a first page view for `/` when it starts, and `send_page_view: false` does not stop it. That page view has the title of the browser tab, so **the tab title must not have a name until the Google tag of each ID is ready**. Until then, the tab of a gift says "A Xmas message for you". After that, it says for example "A Xmas message for Emma", and Google still gets only the titles above. The web app asks each ID with the command `get` to know that. When something blocks the Google tag, the tab keeps "A Xmas message for you". `UpdateSpec` and `BrowserSpec` check this.
 
-The events that the Google tag sends by itself have the address with its query, but not the part after `#`. A `page_location` for all events does not stop this, because the first page view ignores it. So no address may have a name in the query while the Google tag runs, and `gift.html` moves its query after `#` first.
+The Google tag runs in the page, so it can read the whole address, also the part after `#`. What it sends depends on the event:
+
+- The address of the page has its query, but not the part after `#`. A `page_location` for all events does not stop this, because the first page view ignores it. So no address may have a name in the query while the Google tag runs. `gift.html` moves its query after `#` first, and `index.html` does the same when the query has a gift.
+- The address of a form or of a link has the part after `#` too. When a form has no `action`, its address is the address of the page. After a link that nobody can read, that address still has the names, and the event `form_start` sent them. So the form has `action="./"`, and no form and no link on the site may have the address of a gift. `PageViewSpec` checks the form.
 
 In the GA4 data stream, turn off Enhanced measurement, Page views, "Page changes based on browser history events", because the web app already sends each move to another page.
 

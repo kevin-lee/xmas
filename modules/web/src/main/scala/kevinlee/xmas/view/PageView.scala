@@ -73,6 +73,9 @@ object PageView {
       else tyrian.Empty
     tag("form")(
       cls := "card",
+      // The browser never opens this address. With no `action`, the address of the form is the address of the page. After
+      // a link that nobody can read, that address still has the names, and the Google tag sends the address of a form.
+      attribute("action", "./"),
       attribute("novalidate", ""),
       attribute("autocomplete", "off"),
       onEvent("submit", (_: dom.Event) => Msg.WrapGift).usePreventDefault,
