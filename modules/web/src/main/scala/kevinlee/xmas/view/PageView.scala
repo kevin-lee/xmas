@@ -207,8 +207,8 @@ object PageView {
     case LinkCopy.Selected => texts.selected
   }
 
-  /** The button that copies the other link, in 1 box with its note, so that nobody takes it for a button that shares the
-    * link of the site. The address shows only when the browser refused to copy it.
+  /** The button that copies the other link, in 1 box with the apps that it is for and its note. The button is small, so
+    * that nobody takes it for the button that copies the link of the site. The address shows only when the browser refused to copy it.
     */
   private def otherLink(texts: SiteTexts.Link, other: OtherLink): Html[Msg] =
     div(cls := "other-link")(
@@ -221,15 +221,16 @@ object PageView {
         attribute("type", "text"),
         attribute("readonly", ""),
         attribute("tabindex", "-1"),
-        attribute("aria-label", texts.copyForPreview),
+        attribute("aria-label", texts.previewOnly),
         value := other.url,
       ),
+      p(id := Ids.OtherTitle, cls := "other-title")(text(texts.previewOnly)),
       button(
         attribute("type", "button"),
         attribute(LinkCopier.InputId, Ids.OtherUrl),
-        attribute("aria-describedby", Ids.OtherNote),
-      )(text(copyText(texts, other.copy, texts.copyForPreview))),
-      p(id := Ids.OtherNote)(text(texts.copyForPreviewNote)),
+        attribute("aria-describedby", Ids.OtherTitle + " " + Ids.OtherNote),
+      )(text(copyText(texts, other.copy, texts.copyPreviewLink))),
+      p(id := Ids.OtherNote)(text(texts.previewNote)),
     )
 
   private def share(site: SiteTexts, link: SharedLink, canShare: Boolean): Html[Msg] = {

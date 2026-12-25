@@ -294,22 +294,27 @@ button {
   outline-offset: 2px;
 }
 
-/* The button for the other link and its note. The box and the gap keep them apart from the buttons for the link of the site. */
+/* The other link: the apps that it is for, a small button and a note. The green button of the link of the site must stay
+   the one that people see first. */
 .other-link {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 10px;
+  align-items: center;
   margin-top: 16px;
-  padding: 10px;
-  border: 1px solid var(--line);
+  padding: 10px 12px;
+  border: 1px dashed #b99f70;
   border-radius: 6px;
   background: #f1e4c4;
 }
 
 .other-link button {
-  width: 100%;
-  padding: 9px 8px;
+  min-width: 78px;
+  padding: 6px 10px;
   border: 1px solid #b99f70;
   border-radius: 6px;
   background: var(--paper);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -318,17 +323,23 @@ button {
 }
 
 .other-link p {
-  margin-top: 6px;
+  grid-column: 1 / -1;
   color: #6b4b34;
   font-size: 13px;
   line-height: 1.4;
-  text-align: center;
+}
+
+.other-link .other-title {
+  grid-column: 1;
+  color: #8c0f18;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 /* The address shows only when the browser refused to copy it. */
 .other-url {
+  grid-column: 1 / -1;
   width: 100%;
-  margin-bottom: 8px;
   padding: 9px 8px;
   border: 1px solid #b99f70;
   border-radius: 6px;

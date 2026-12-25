@@ -59,15 +59,19 @@ object PageViewSpec extends Properties {
       val (model, _) = Update.all(home, msgs)
       PageView.view(model).toString
     }
-    val button                        = s">${texts.copyForPreview}</button>"
+    val label                         = s"""<p id="${Ids.OtherTitle}" class="other-title">${texts.previewOnly}</p>"""
+    val button                        = s">${texts.copyPreviewLink}</button>"
     val shared                        = pageAfter()
     val refused                       = pageAfter(Msg.OtherLinkCopied(LinkCopy.Selected))
     Result.all(
       List(
         Result.assert(shared.contains(button)).log(shared),
+        // The label says which apps the link is for. It is before the button, and a screen reader reads it with the button.
+        Result.assert(shared.indexOf(label) > 0 && shared.indexOf(label) < shared.indexOf(button)).log(shared),
+        Result.assert(shared.contains(s"""aria-describedby="${Ids.OtherTitle} ${Ids.OtherNote}"""")).log(shared),
         // The note is in the same box as the button.
         Result
-          .assert(shared.contains(s"""$button<p id="${Ids.OtherNote}">${texts.copyForPreviewNote}</p></div>"""))
+          .assert(shared.contains(s"""$button<p id="${Ids.OtherNote}">${texts.previewNote}</p></div>"""))
           .log(shared),
         Result.assert(shared.contains("class=\"sr\"")).log(shared),
         Result.assert(refused.contains("class=\"other-url\"")).log(refused),
@@ -206,9 +210,10 @@ object PageViewSpec extends Properties {
           "Link to share",
           "Copy",
           "Save QR code",
-          // The label of the hidden address, and the button.
-          "Copy link for LinkedIn or Discord",
-          "Copy link for LinkedIn or Discord",
+          // The label of the hidden address, and the label that shows.
+          "Only for LinkedIn or Discord",
+          "Only for LinkedIn or Discord",
+          "Copy link",
           "This site's web host gets the names in this link.",
           "See what they will see",
           "Change the names",
