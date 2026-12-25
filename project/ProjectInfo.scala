@@ -1,4 +1,6 @@
-import org.portablescala.sbtplatformdeps.PlatformDepsPlugin.autoImport.*
+import devoops.DevOopsGitHubPlugin.autoImport.*
+import org.scalajs.linker.interface.ModuleSplitStyle
+
 import sbt.*
 import devoops.DevOopsGitHubPlugin.autoImport.findRepoOrgAndName
 
@@ -35,30 +37,30 @@ object ProjectInfo {
 
   object libs {
 
-    lazy val catsCore   = Def.setting("org.typelevel" %%% "cats-core" % props.CatsVersion)
-    lazy val catsEffect = Def.setting("org.typelevel" %%% "cats-effect" % props.CatsEffectVersion)
+    lazy val catsCore   = Def.setting("org.typelevel" %% "cats-core" % props.CatsVersion)
+    lazy val catsEffect = Def.setting("org.typelevel" %% "cats-effect" % props.CatsEffectVersion)
 
-    lazy val kittens = Def.setting("org.typelevel" %%% "kittens" % props.KittensVersion)
+    lazy val kittens = Def.setting("org.typelevel" %% "kittens" % props.KittensVersion)
 
-    lazy val circeCore   = Def.setting("io.circe" %%% "circe-core" % props.CirceVersion)
-    lazy val circeParser = Def.setting("io.circe" %%% "circe-parser" % props.CirceVersion)
+    lazy val circeCore   = Def.setting("io.circe" %% "circe-core" % props.CirceVersion)
+    lazy val circeParser = Def.setting("io.circe" %% "circe-parser" % props.CirceVersion)
 
-    lazy val refined4sCore  = Def.setting("io.kevinlee" %%% "refined4s-core" % props.Refined4sVersion)
-    lazy val refined4sCats  = Def.setting("io.kevinlee" %%% "refined4s-cats" % props.Refined4sVersion)
+    lazy val refined4sCore  = Def.setting("io.kevinlee" %% "refined4s-core" % props.Refined4sVersion)
+    lazy val refined4sCats  = Def.setting("io.kevinlee" %% "refined4s-cats" % props.Refined4sVersion)
 
-    lazy val tyrianIo   = Def.setting("io.indigoengine" %%% "tyrian-io" % props.TyrianVersion)
+    lazy val tyrianIo   = Def.setting("io.indigoengine" %% "tyrian-io" % props.TyrianVersion)
 
     /* The HTML tags of Tyrian. On the JVM, `gen` renders `index.html` with them. */
-    lazy val tyrianTags = Def.setting("io.indigoengine" %%% "tyrian-tags" % props.TyrianVersion)
+    lazy val tyrianTags = Def.setting("io.indigoengine" %% "tyrian-tags" % props.TyrianVersion)
 
-    lazy val scalaJsDom = Def.setting("org.scala-js" %%% "scalajs-dom" % props.ScalaJsDomVersion)
+    lazy val scalaJsDom = Def.setting("org.scala-js" %% "scalajs-dom" % props.ScalaJsDomVersion)
 
     object tests {
-      lazy val munit = Def.setting("org.scalameta" %%% "munit" % props.MunitVersion % Test)
+      lazy val munit = Def.setting("org.scalameta" %% "munit" % props.MunitVersion % Test)
 
-      lazy val hedgehogCore   = Def.setting("qa.hedgehog" %%% "hedgehog-core" % props.HedgehogVersion % Test)
-      lazy val hedgehogRunner = Def.setting("qa.hedgehog" %%% "hedgehog-runner" % props.HedgehogVersion % Test)
-      lazy val hedgehogSbt    = Def.setting("qa.hedgehog" %%% "hedgehog-sbt" % props.HedgehogVersion % Test)
+      lazy val hedgehogCore   = Def.setting("qa.hedgehog" %% "hedgehog-core" % props.HedgehogVersion % Test)
+      lazy val hedgehogRunner = Def.setting("qa.hedgehog" %% "hedgehog-runner" % props.HedgehogVersion % Test)
+      lazy val hedgehogSbt    = Def.setting("qa.hedgehog" %% "hedgehog-sbt" % props.HedgehogVersion % Test)
 
       lazy val hedgehogLibs = Def.setting(
         List(

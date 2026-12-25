@@ -29,8 +29,10 @@ jobs:
       - name: Check the format and the lint rules
         run: sbt scalafmtCheckAll "scalafixAll --check"
 
-      - name: Run tests (core JVM + JS, web, gen)
-        run: sbt test
+      # In sbt 2, `sbt test` skips the tests that passed before, and setup-sbt restores those results from its cache.
+      # `testFull` runs all the tests each time.
+      - name: Run tests (languages, core JVM + JS, web, gen)
+        run: sbt testFull
 
       - name: Test the deploy scripts
         run: bash scripts/retry-test.sh
