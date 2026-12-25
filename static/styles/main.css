@@ -239,9 +239,12 @@ button {
   transform: rotate(45deg);
 }
 
+/* 2 greetings in a row. The greetings often differ only at the end, so a greeting that needs more than half of the row has
+ * its own row, and no part of it is hidden.
+ */
 .greet {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin: 2px 0 6px;
   border: 0;
@@ -253,7 +256,8 @@ button {
 
 .greet label {
   position: relative;
-  min-width: 0;
+  flex: 0 1 calc(50% - 4px);
+  min-width: fit-content;
   cursor: pointer;
 }
 
@@ -268,13 +272,11 @@ button {
   border: 2px solid var(--line);
   border-radius: 6px;
   font: 400 21px / 1.25 var(--font-hand);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .greet p {
-  grid-column: 1 / -1;
+  width: 100%;
   padding: 9px 2px;
   color: var(--soft);
   font: 400 21px / 1.25 var(--font-hand);
