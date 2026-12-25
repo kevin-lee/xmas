@@ -53,7 +53,6 @@ object SiteTexts {
     saveQrCode: String,
     share: String,
     previewOnly: String,
-    copyPreviewLink: String,
     previewNote: String,
     shareTitle: Template,
     shareTitleForAnyone: String,

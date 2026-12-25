@@ -60,14 +60,14 @@ object PageViewSpec extends Properties {
       PageView.view(model).toString
     }
     val label                         = s"""<p id="${Ids.OtherTitle}" class="other-title">${texts.previewOnly}</p>"""
-    val button                        = s">${texts.copyPreviewLink}</button>"
+    val button                        = s">${texts.copy}</button>"
     val shared                        = pageAfter()
     val refused                       = pageAfter(Msg.OtherLinkCopied(LinkCopy.Selected))
     Result.all(
       List(
         Result.assert(shared.contains(button)).log(shared),
         // The label says which apps the link is for. It is before the button, and a screen reader reads it with the button.
-        Result.assert(shared.indexOf(label) > 0 && shared.indexOf(label) < shared.indexOf(button)).log(shared),
+        Result.assert(shared.indexOf(label) > 0 && shared.indexOf(label) < shared.lastIndexOf(button)).log(shared),
         Result.assert(shared.contains(s"""aria-describedby="${Ids.OtherTitle} ${Ids.OtherNote}"""")).log(shared),
         // The note is in the same box as the button.
         Result
@@ -208,7 +208,7 @@ object PageViewSpec extends Properties {
           "The gift for Emma is ready",
           "Send the link, or let them scan the code.",
           "Link to share",
-          "Copy",
+          "Copy link",
           "Save QR code",
           // The label of the hidden address, and the label that shows.
           "Only for LinkedIn or Discord",
