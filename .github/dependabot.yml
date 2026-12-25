@@ -1,0 +1,12 @@
+version: 2
+updates:
+  # The workflows use each action by a commit hash, so they get new versions only when somebody changes the hashes.
+  # Dependabot changes each hash and the version in its comment, in one pull request on the first day of each month.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      github-actions:
+        patterns:
+          - "*"
