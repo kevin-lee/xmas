@@ -294,61 +294,55 @@ button {
   outline-offset: 2px;
 }
 
-/* The other link: the apps that it is for, a small button and a note. The green button of the link of the site must stay
-   the one that people see first. */
+/* The other link: 1 line of small text at the end of the card, with no box and no color of its own. The green button of the
+ * link of the site must stay the one that people see and click.
+ */
 .other-link {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 6px 10px;
-  align-items: center;
-  margin-top: 16px;
-  padding: 10px 12px;
-  border: 1px dashed #b99f70;
-  border-radius: 6px;
-  background: #f1e4c4;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  align-items: baseline;
+  justify-content: center;
+  margin-top: 14px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  color: var(--soft);
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
 }
 
 .other-link button {
-  min-width: 78px;
-  padding: 6px 10px;
-  border: 1px solid #b99f70;
-  border-radius: 6px;
-  background: var(--paper);
-  font-size: 13px;
-  font-weight: 600;
+  padding: 4px;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+  font-weight: 400;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .other-link button:hover {
-  background: #fffaf0;
+  color: var(--ink);
 }
 
 .other-link p {
-  grid-column: 1 / -1;
-  color: #6b4b34;
-  font-size: 13px;
-  line-height: 1.4;
+  color: inherit;
+  font-size: inherit;
 }
 
-.other-link .other-title {
-  grid-column: 1;
-  color: #8c0f18;
-  font-size: 14px;
-  font-weight: 700;
+.other-link p:last-child {
+  width: 100%;
 }
 
 /* The address shows only when the browser refused to copy it. */
 .other-url {
-  grid-column: 1 / -1;
   width: 100%;
   padding: 9px 8px;
   border: 1px solid #b99f70;
   border-radius: 6px;
   background: #fffaf0;
   font-size: 14px;
-}
-
-.other-link + .main {
-  margin-top: 16px;
 }
 
 .main {

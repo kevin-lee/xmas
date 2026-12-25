@@ -207,8 +207,9 @@ object PageView {
     case LinkCopy.Selected => texts.selected
   }
 
-  /** The button that copies the other link, in 1 box with the apps that it is for and its note. The button is small, so
-    * that nobody takes it for the button that copies the link of the site. The address shows only when the browser refused to copy it.
+  /** The button that copies the other link, with the apps that it is for and its note. It is small text at the end of the
+    * card, so that nobody takes it for the button that copies the link of the site. The address shows only when the
+    * browser refused to copy it.
     */
   private def otherLink(texts: SiteTexts.Link, other: OtherLink): Html[Msg] =
     div(cls := "other-link")(
@@ -261,9 +262,9 @@ object PageView {
           List(button(attribute("type", "button"), onClick(Msg.SaveQr))(text(texts.saveQrCode))) ++
             Option.when(canShare)(button(attribute("type", "button"), onClick(Msg.ShareLink))(text(texts.share))).toList
         ),
-        otherLink(texts, link.other),
         button(cls := "main", attribute("type", "button"), onClick(Msg.VisitGift))(text(texts.visit)),
         button(cls := "plain", attribute("type", "button"), onClick(Msg.ChangeNames))(text(texts.changeNames)),
+        otherLink(texts, link.other),
       )
     )
   }
