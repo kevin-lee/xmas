@@ -7,12 +7,11 @@ import io.circe.parser.decode
 import io.circe.syntax.*
 import kevinlee.xmas.i18n.{Greeting, Language, Languages}
 
-import java.nio.ByteBuffer
-import java.nio.charset.{CodingErrorAction, StandardCharsets}
+import java.nio.charset.StandardCharsets
 import java.util.Base64
 import scala.util.Try
 
-/** The page that the part of the address after `#` asks for. */
+/** The page that the address asks for. */
 enum Route derives Eq, Show {
 
   /** The page that asks for the names. */
@@ -33,43 +32,41 @@ enum Route derives Eq, Show {
   * receiver, `[from, to]`, or `[from, to, greeting]` when the greeting is not the default one. These links are in
   * English. In any other language, it is `[from, to, greeting, language]`, and `to` and `greeting` are empty when there
   * is no receiver.
+  *
+  * The links of [[LinkTest]] can have the same list in the query, `?m=<code>`, with the code of [[LinkCode]]. A browser
+  * sends the query to the web host.
   */
 object Route {
 
   private val GiftPrefix: String = "#/m/"
 
+  /** The part after `#` of the first page. */
+  private val HomeHash: String = "#/"
+
+  /** The parameter of the query with a gift. */
+  val GiftParameter: String = "m"
+
   /** The language of a link that has no language. */
   private val English: Language = Languages.English.language
 
-  private def encoded(card: GiftCard): String = {
+  private def jsonOf(card: GiftCard): String = {
     val parts =
       if (card.language === English)
         card.to.toList.flatMap { to =>
           to.name.value :: Option.when(to.greeting =!= English.defaultGreeting)(to.greeting.id).toList
         }
       else card.to.fold(List("", ""))(to => List(to.name.value, to.greeting.id)) :+ card.language.code
-    val json  = (card.from.value :: parts).asJson.noSpaces
-    Base64.getUrlEncoder.withoutPadding.encodeToString(json.getBytes(StandardCharsets.UTF_8))
+    (card.from.value :: parts).asJson.noSpaces
   }
-
-  private def strictUtf8(bytes: Array[Byte]): Option[String] =
-    Try(
-      StandardCharsets
-        .UTF_8
-        .newDecoder()
-        .onMalformedInput(CodingErrorAction.REPORT)
-        .onUnmappableCharacter(CodingErrorAction.REPORT)
-        .decode(ByteBuffer.wrap(bytes))
-        .toString
-    ).toOption
 
   private def receiver(name: String, greeting: Greeting): Option[Receiver] =
     PersonName.fromInput(name).map(Receiver(_, greeting))
 
-  private def decoded(code: String): Option[GiftCard] =
+  private def jsonIn(code: String): Option[String] =
+    Try(Base64.getUrlDecoder.decode(code)).toOption.flatMap(LinkCode.strictUtf8)
+
+  private def cardOfJson(json: String): Option[GiftCard] =
     for {
-      bytes <- Try(Base64.getUrlDecoder.decode(code)).toOption
-      json  <- strictUtf8(bytes)
       parts <- decode[List[String]](json).toOption
       card  <- parts match {
                  case List(from) => PersonName.fromInput(from).map(GiftCard(_, none[Receiver], English))
@@ -91,11 +88,32 @@ object Route {
     cardOf(from, language.greeting(greeting).flatMap(receiver(to, _)), language)
 
   def render(route: Route): String = route match {
-    case Route.Home | Route.BrokenGift => "#/"
-    case Route.Gift(card) => GiftPrefix + encoded(card)
+    case Route.Home | Route.BrokenGift => HomeHash
+    case Route.Gift(card) =>
+      GiftPrefix + Base64.getUrlEncoder.withoutPadding.encodeToString(jsonOf(card).getBytes(StandardCharsets.UTF_8))
   }
 
-  def parse(hash: String): Route =
-    if (hash.startsWith(GiftPrefix)) decoded(hash.stripPrefix(GiftPrefix)).fold(Route.BrokenGift)(Route.Gift.apply)
-    else Route.Home
+  /** The query with a gift, for a link of [[LinkTest]]. */
+  def renderQuery(card: GiftCard): String = "?" + GiftParameter + "=" + LinkCode.encode(jsonOf(card))
+
+  /** The value of a parameter in a query, which starts with `?`. Apps add their own parameters to a link. */
+  def parameterIn(name: String, query: String): Option[String] =
+    query.stripPrefix("?").split('&').toList.collectFirstSome { part =>
+      Option.when(part.startsWith(name + "="))(part.drop(name.length + 1))
+    }
+
+  private def giftOf(json: Option[String]): Route = json.flatMap(cardOfJson).fold(Route.BrokenGift)(Route.Gift.apply)
+
+  /** The page of an address, which can be the whole address or only its end from `?` or `#`. The part after `#` comes
+    * first, because the application changes only that part when the visitor moves to another page.
+    */
+  def parse(address: String): Route = {
+    val (beforeHash, hash) = address.span(_ =!= '#')
+    if (hash.startsWith(GiftPrefix)) giftOf(jsonIn(hash.stripPrefix(GiftPrefix)))
+    else if (hash === HomeHash) Route.Home
+    else {
+      parameterIn(GiftParameter, beforeHash.dropWhile(_ =!= '?'))
+        .fold(Route.Home)(code => giftOf(LinkCode.decode(code)))
+    }
+  }
 }

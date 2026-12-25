@@ -4,7 +4,7 @@ import cats.syntax.all.*
 import kevinlee.xmas.app.*
 import kevinlee.xmas.i18n.{Language, Languages, SiteLanguage, SiteTexts}
 import kevinlee.xmas.message.{GiftBox, MessageFont, MessageLine, TextRole}
-import kevinlee.xmas.model.{GiftCard, PersonName}
+import kevinlee.xmas.model.{GiftCard, PersonName, ShareTarget}
 import kevinlee.xmas.site.Site
 import kevinlee.xmas.util.{EnterKey, LinkCopier}
 import org.scalajs.dom
@@ -201,39 +201,67 @@ object PageView {
 
   // --- the link ---------------------------------------------------------------------------------------
 
+  /** The choice of the place where the sender shares the link, when there is a choice. */
+  private def shareTargets(texts: SiteTexts.Link, link: SharedLink): Option[Html[Msg]] =
+    link.target.map { chosen =>
+      def labelOf(target: ShareTarget): String = target match {
+        case ShareTarget.SocialMedia => texts.socialMedia
+        case ShareTarget.PrivateMessage => texts.privateMessage
+      }
+      val note                                 = chosen match {
+        case ShareTarget.SocialMedia => texts.socialMediaNote
+        case ShareTarget.PrivateMessage => texts.privateMessageNote
+      }
+      fieldset(cls := "where")(
+        legend(text(texts.where)) :: ShareTarget.all.map { target =>
+          val radio = List[tyrian.Attr[Msg]](
+            attribute("type", "radio"),
+            attribute("name", "share-target"),
+            checked(chosen === target),
+            onChange(_ => Msg.ShareTargetChosen(target)),
+          )
+          label(input(radio), span(text(labelOf(target))))
+        } ++ List(p(attribute("aria-live", "polite"))(text(note)))
+      )
+    }
+
   private def share(site: SiteTexts, link: SharedLink, canShare: Boolean): Html[Msg] = {
     val texts = site.link
-    section(cls := "card", attribute("aria-labelledby", Ids.ShareTitle))(
+    val top   = List[Html[Msg]](
       title(link.card, Texts.readyFor(site, link.card), List(id := Ids.ShareTitle, attribute("tabindex", "-1"))),
       p(cls := "lead")(text(texts.lead)),
-      link
-        .qr
-        .fold[Html[Msg]](div(cls := "qr")())(picture =>
-          img(cls := "qr", src := picture, attribute("alt", texts.qrCode))
+    ) ++ shareTargets(texts, link).toList
+    section(cls := "card", attribute("aria-labelledby", Ids.ShareTitle))(
+      top ++ List[Html[Msg]](
+        link
+          .qr
+          .fold[Html[Msg]](div(cls := "qr")())(picture =>
+            img(cls := "qr", src := picture, attribute("alt", texts.qrCode))
+          ),
+        div(cls := "link")(
+          input(
+            id := Ids.ShareUrl,
+            attribute("type", "text"),
+            attribute("readonly", ""),
+            attribute("aria-label", texts.address),
+            value := link.url,
+          ),
+          // `LinkCopier` copies the link during the click.
+          button(attribute("type", "button"), attribute(LinkCopier.InputId, Ids.ShareUrl))(
+            text(link.copy match {
+              case LinkCopy.Ready => texts.copy
+              case LinkCopy.Copied => texts.copied
+              case LinkCopy.Selected => texts.selected
+            })
+          ),
         ),
-      div(cls := "link")(
-        input(
-          id := Ids.ShareUrl,
-          attribute("type", "text"),
-          attribute("readonly", ""),
-          attribute("aria-label", texts.address),
-          value := link.url,
+        div(cls := "row")(
+          List(button(attribute("type", "button"), onClick(Msg.SaveQr))(text(texts.saveQrCode))) ++
+            Option.when(canShare)(button(attribute("type", "button"), onClick(Msg.ShareLink))(text(texts.share))).toList
         ),
-        // `LinkCopier` copies the link during the click.
-        button(attribute("type", "button"), attribute(LinkCopier.InputId, Ids.ShareUrl))(
-          text(link.copy match {
-            case LinkCopy.Ready => texts.copy
-            case LinkCopy.Copied => texts.copied
-            case LinkCopy.Selected => texts.selected
-          })
-        ),
-      ),
-      div(cls := "row")(
-        List(button(attribute("type", "button"), onClick(Msg.SaveQr))(text(texts.saveQrCode))) ++
-          Option.when(canShare)(button(attribute("type", "button"), onClick(Msg.ShareLink))(text(texts.share))).toList
-      ),
-      button(cls := "main", attribute("type", "button"), onClick(Msg.VisitGift))(text(texts.visit)),
-      button(cls := "plain", attribute("type", "button"), onClick(Msg.ChangeNames))(text(texts.changeNames)),
+        button(cls := "main", attribute("type", "button"), onClick(Msg.VisitGift))(text(texts.visit)),
+        button(cls := "plain", attribute("type", "button"), onClick(Msg.ChangeNames))(text(texts.changeNames)),
+      )
     )
   }
 

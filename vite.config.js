@@ -19,5 +19,10 @@ export default defineConfig({
   // Relative base: the site works at the custom domain and at the GitHub Pages project path.
   base: "./",
   publicDir: "static/public",
-  build: { outDir: "dist", minify: "esbuild" },
+  build: {
+    outDir: "dist",
+    minify: "esbuild",
+    // `gift.html` is the page of the links in the test of the links (see README.md).
+    rolldownOptions: { input: ["index.html", "gift.html"] },
+  },
 });

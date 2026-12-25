@@ -294,6 +294,62 @@ button {
   outline-offset: 2px;
 }
 
+/* The place where the sender shares the link. */
+.where {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  border: 0;
+}
+
+.where legend {
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.where label {
+  position: relative;
+  flex: 1;
+  cursor: pointer;
+}
+
+.where input {
+  position: absolute;
+  opacity: 0;
+}
+
+.where span {
+  display: block;
+  padding: 8px 6px;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Not `:checked`, for the same reason as in the greetings. */
+.where input[checked] + span {
+  border-color: var(--to);
+  background: #fffaf0;
+  color: var(--to);
+}
+
+.where input:focus-visible + span {
+  outline: 3px solid #ffcf6a;
+  outline-offset: 2px;
+}
+
+.where p {
+  width: 100%;
+  min-height: 55px;
+  color: var(--soft);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
 .main {
   width: 100%;
   margin-top: 12px;

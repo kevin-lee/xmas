@@ -4,6 +4,7 @@ project/project/
 node_modules/
 dist/
 /index.html
+/gift.html
 .bloop/
 .metals/
 .bsp/

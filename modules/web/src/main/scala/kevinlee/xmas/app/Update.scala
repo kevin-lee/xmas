@@ -3,7 +3,7 @@ package kevinlee.xmas.app
 import cats.syntax.all.*
 import kevinlee.xmas.i18n.{Language, SiteLanguage}
 import kevinlee.xmas.message.GiftBox
-import kevinlee.xmas.model.{GiftCard, Route}
+import kevinlee.xmas.model.{GiftAddress, GiftCard, Route}
 import kevinlee.xmas.music.MusicPlayer
 import kevinlee.xmas.room.RecordPlayerPanel
 import kevinlee.xmas.site.TrackedPage
@@ -45,7 +45,13 @@ object Update {
   /** What the application does once, when it starts. */
   def start(model: Model): List[Effect] = List(Effect.ShowSiteLanguage(model.site), pageView(model))
 
-  private def linkOf(model: Model, card: GiftCard): String = model.base + Route.render(Route.Gift(card))
+  private def linkOf(model: Model, card: GiftCard): SharedLink = SharedLink(
+    card,
+    model.linkTest.fold(GiftAddress.Current)(_.address).of(model.base, card),
+    model.linkTest.flatMap(_.target),
+    none[String],
+    LinkCopy.Ready,
+  )
 
   /** What the scene and the music need for the page of now. */
   private def pageEffects(model: Model): List[Effect] = List(
@@ -150,13 +156,12 @@ object Update {
 
   private def wrap(model: Model): Result = model.form.card match {
     case Some(card) =>
-      val url  = linkOf(model, card)
-      val link = SharedLink(card, url, none[String], LinkCopy.Ready)
+      val link = linkOf(model, card)
       // The form keeps the names as the receiver will see them.
       (
         model.copy(page = Page.Share(link), form = GiftForm.of(card)),
         List(
-          Effect.DrawQr(url),
+          Effect.DrawQr(link.url),
           Effect.WriteGift(card.to.map(_.name), card.language, none[GiftCard]),
           Effect.Focus(Ids.ShareTitle)
         ),
@@ -229,6 +234,12 @@ object Update {
     case Msg.LinkCopied(result) =>
       withLink(model) { link =>
         (link.copy(copy = result), if (result === LinkCopy.Ready) Nil else List(Effect.ResetCopy))
+      }
+
+    case Msg.ShareTargetChosen(target) =>
+      withLink(model) { link =>
+        val url = target.address.of(model.base, link.card)
+        (link.copy(url = url, target = target.some, qr = none[String], copy = LinkCopy.Ready), List(Effect.DrawQr(url)))
       }
 
     case Msg.SaveQr => withLink(model)(link => (link, List(Effect.SaveQr(link.url))))

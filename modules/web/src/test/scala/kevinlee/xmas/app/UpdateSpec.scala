@@ -5,7 +5,7 @@ import hedgehog.*
 import hedgehog.runner.*
 import kevinlee.xmas.i18n.{Greeting, Language, Languages, SiteLanguage}
 import kevinlee.xmas.message.GiftBox
-import kevinlee.xmas.model.{GiftCard, PersonName, Receiver, Route}
+import kevinlee.xmas.model.{GiftCard, LinkTest, PersonName, Receiver, Route, ShareTarget}
 import kevinlee.xmas.music.{MusicPlayer, PlayMode, Track, VolumeControl}
 import kevinlee.xmas.room.{RecordPlayerPanel, RoomLamp}
 import kevinlee.xmas.site.TrackedPage
@@ -14,6 +14,8 @@ import kevinlee.xmas.view.{Ids, Texts}
 object UpdateSpec extends Properties {
 
   override def tests: List[Test] = List(
+    example("a test of the links changes the link of the form", linkTests),
+    example("in test C, the choice of the sender changes the link and the QR code", linkChoice),
     property("the names and the greeting of the form come back from the shared link", wrapsGift),
     example("a name typed with separate accents or Korean letters gives the same link", composedNames),
     example("a gift with no receiver is for anyone", noReceiver),
@@ -550,6 +552,43 @@ object UpdateSpec extends Properties {
         Result.assert(effects(sent, Msg.RoomMounted).contains(Effect.SetTitle("A Xmas message for Emma"))),
         Result.assert(effects(sent, Msg.RouteChanged(other)).contains(Effect.SetTitle("A Xmas message for Noah"))),
         Update.titleOf(after(sent, Msg.RouteChanged(Route.Home))) ==== "Send a Christmas message",
+      )
+    )
+  }
+
+  private def sharedIn(test: Option[LinkTest], more: Msg*): Option[SharedLink] = {
+    val msgs = List(Msg.FromTyped("Kevin"), Msg.ToTyped("Emma"), Msg.WrapGift) ++ more
+    linkOf(after(home.copy(linkTest = test), msgs*))
+  }
+
+  private val inQuery: String   = base + "gift?m=24JmhswJmquZ_uZ1cdDlB57V3Go"
+  private val afterHash: String = base + "gift#/m/WyJLZXZpbiIsIkVtbWEiXQ"
+
+  def linkTests: Result =
+    (none[LinkTest] :: LinkTest.values.toList.map(_.some)).map(sharedIn(_).map(link => (link.url, link.target))) ====
+      List(
+        (base + "#/m/WyJLZXZpbiIsIkVtbWEiXQ", none[ShareTarget]).some,
+        (inQuery, none[ShareTarget]).some,
+        (afterHash, none[ShareTarget]).some,
+        (inQuery, ShareTarget.SocialMedia.some).some,
+      )
+
+  def linkChoice: Result = {
+    val sent               = after(
+      home.copy(linkTest = LinkTest.C.some),
+      Msg.FromTyped("Kevin"),
+      Msg.ToTyped("Emma"),
+      Msg.WrapGift,
+      Msg.QrDrawn(inQuery, "picture"),
+      Msg.LinkCopied(LinkCopy.Copied),
+    )
+    val (chosen, effects1) = Update(sent, Msg.ShareTargetChosen(ShareTarget.PrivateMessage))
+    Result.all(
+      List(
+        linkOf(chosen).map(link => (link.url, link.target, link.qr, link.copy)) ====
+          (afterHash, ShareTarget.PrivateMessage.some, none[String], LinkCopy.Ready).some,
+        effects1 ==== List(Effect.DrawQr(afterHash)),
+        linkOf(after(chosen, Msg.ShareTargetChosen(ShareTarget.SocialMedia))).map(_.url) ==== inQuery.some,
       )
     )
   }

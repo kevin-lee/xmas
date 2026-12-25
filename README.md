@@ -12,7 +12,7 @@ The `Built with Scala` badge on the form and on the page with the link, and the 
 
 The music starts when the link opens. When the browser blocks sound, a welcome screen with an `Enter` button shows first, and the click on it starts the music.
 
-There is no backend. The names are in the part of the link after `#`, which the browser does not send to the server. Anyone who has the link can read the names. The site can use Google Analytics, and the site never gives it the names (see [Google Analytics](#google-analytics)).
+There is no backend. The names are in the part of the link after `#`, which the browser does not send to the server (only the links of a [test](#test-of-the-links) can be different). Anyone who has the link can read the names. The site can use Google Analytics, and the site never gives it the names (see [Google Analytics](#google-analytics)).
 
 ## Languages
 
@@ -81,7 +81,7 @@ You need Java 21, sbt and Node.js 24.
 | Format and lint | `sbt scalafixAll`, then `sbt scalafmtAll` |
 | Build the site into `dist/` | `npm run build` |
 
-`npm run dev` and `npm run build` first run `sbt gen/run`, which writes `index.html`. Do not edit that file, edit `IndexHtml.scala`.
+`npm run dev` and `npm run build` first run `sbt gen/run`, which writes `index.html` and `gift.html`. Do not edit these files, edit `IndexHtml.scala`.
 
 Vite starts its own sbt. If an sbt server of this project already runs, stop it first with `sbt --client shutdown`.
 
@@ -90,12 +90,28 @@ Vite starts its own sbt. If an sbt server of this project already runs, stop it 
 - `modules/core` is the pure logic: the names, the link, the layout of the message, the way of each letter and the places in the room. Its tests run on the JVM and in Node.js.
 - `modules/languages` checks the files in `i18n` and writes the Scala code of the languages for `core`.
 - `modules/web` is the site: `app` has the state and the decisions (Tyrian), `view` has the pages, and `three` has the 3D room (three.js).
-- `modules/gen` writes `index.html` on the JVM.
+- `modules/gen` writes `index.html` and `gift.html` on the JVM.
 - The room comes from the Christmas Living Room of [Kevin's Coding Atelier](https://kevinly.dev). It is a copy, so a change in one project does not change the other.
 
 ## Links that already exist
 
 People keep the links that they received. `RouteSpec` has examples of links, and each change must keep them readable.
+
+## Test of the links
+
+The preview of a gift opens the first page in some apps, for example in LinkedIn and Discord ([#36](https://github.com/kevin-lee/xmas/issues/36)). There are 2 possible causes: `og:url` in `index.html` has the address of the first page, and an app can remove the part of the link after `#`. The site has 3 possible solutions, and an address turns each one on. With no `?test=`, the links do not change.
+
+| Address of the form | The link that it makes | The web host gets the names |
+|---|---|---|
+| `/?test=A` | `/gift?m=<code>` | Yes |
+| `/?test=B` | `/gift#/m/<code>` | No |
+| `/?test=C` | The sender chooses: the link of A for social media, or the link of B for a private message | Only with the link of A |
+
+An app does not run the script of the page, so `?test=` cannot change the tags of the page. So these links open `gift.html`, which is `index.html` with no `og:url`. It also asks search engines not to list it, and it gives the address with no query to Google Analytics.
+
+`LinkCode` makes the code in the query. A Base64 decoder cannot read it, but it is not encryption, because this repository has the code that reads it.
+
+People can keep the links of the test. After the decision, `/gift` must still open them.
 
 ## Preview of a shared link
 

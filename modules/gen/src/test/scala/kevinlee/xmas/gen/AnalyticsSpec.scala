@@ -18,6 +18,7 @@ object AnalyticsSpec extends Properties {
     example("MeasurementId(literal) compiles only when the ID is valid", measurementIdLiteral),
     example("the gtag library is loaded with the first ID", loaderSrc),
     example("the config script gives the IDs to the app and configures each ID with no page view", configScript),
+    example("the config script of a gift first gives the address with no query", giftConfigScript),
     example("the error for IDs that are not valid names the setting and each ID", invalidIdsMessage),
   )
 
@@ -126,6 +127,18 @@ object AnalyticsSpec extends Properties {
       """gtag("config", "G-ABC123", { send_page_view: false });""",
       """gtag("config", "G-XYZ789", { send_page_view: false });""",
     ).mkString("\n")
+
+  /** The Google tag can send an event by itself when it starts, so the address is before the first `config`. */
+  def giftConfigScript: Result = {
+    val address = """gtag("set", { page_location: location.origin + location.pathname });""" + "\n"
+    val config  = """gtag("config", "G-ABC123""""
+    Result.all(
+      List(
+        twoIds.giftConfigScript.replace(address, "") ==== twoIds.configScript,
+        Result.assert(twoIds.giftConfigScript.contains(address + config)).log(twoIds.giftConfigScript),
+      )
+    )
+  }
 
   def invalidIdsMessage: Result =
     GenError.message(GenError.InvalidMeasurementIds(List("UA-123", "G-abc"))) ====

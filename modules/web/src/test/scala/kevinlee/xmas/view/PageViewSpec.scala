@@ -5,7 +5,7 @@ import hedgehog.*
 import hedgehog.runner.*
 import kevinlee.xmas.app.{Model, Msg, RoomState, Update}
 import kevinlee.xmas.i18n.{Language, Languages, SiteLanguage}
-import kevinlee.xmas.model.{GiftCard, PersonName, Receiver, Route}
+import kevinlee.xmas.model.{GiftCard, LinkTest, PersonName, Receiver, Route, ShareTarget}
 import kevinlee.xmas.util.{EnterKey, ListKeys}
 
 /** Tests of the HTML of the form. */
@@ -33,6 +33,7 @@ object PageViewSpec extends Properties {
     example("the form has a button with the language of the message, outside of the search", languageButton),
     example("the pop-up has each language of a message, with its name in the language of the site", messageLanguages),
     example("the pop-up shows only the results of the search, or a text when there are none", searchResults),
+    example("only test C has the choice of the place to share, with a note for the choice", shareChoice),
     example("the search has the name of the marked language for a screen reader", searchField),
   )
 
@@ -50,6 +51,25 @@ object PageViewSpec extends Properties {
 
   private def attributes(name: String, msgs: Msg*): List[Option[String]] =
     inputsAfter(msgs*).map(attributeOf(name))
+
+  def shareChoice: Result = {
+    val texts                                              = Languages.English.texts.link
+    def pageIn(test: Option[LinkTest], more: Msg*): String = {
+      val msgs       = List(Msg.FromTyped("Kevin"), Msg.ToTyped("Emma"), Msg.WrapGift) ++ more
+      val (model, _) = Update.all(home.copy(linkTest = test), msgs)
+      PageView.view(model).toString
+    }
+    def notesIn(page: String): List[Boolean] = List(texts.socialMediaNote, texts.privateMessageNote).map(page.contains)
+    val radio                                              = "type=\"radio\""
+    Result.all(
+      List(none[LinkTest], LinkTest.A.some, LinkTest.B.some)
+        .map(test => Result.assert(!pageIn(test).contains(radio)).log(test.show)) ++ List(
+        radio.r.findAllIn(pageIn(LinkTest.C.some)).length ==== 2,
+        notesIn(pageIn(LinkTest.C.some)) ==== List(true, false),
+        notesIn(pageIn(LinkTest.C.some, Msg.ShareTargetChosen(ShareTarget.PrivateMessage))) ==== List(false, true),
+      )
+    )
+  }
 
   def inputs: Result = Result.all(
     List(
