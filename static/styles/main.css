@@ -340,13 +340,6 @@ button {
   margin-top: 16px;
 }
 
-/* The box needs this place, so that the card does not scroll in a low window. */
-.card:has(.other-link) .qr {
-  width: 176px;
-  height: 176px;
-  margin-top: 14px;
-}
-
 .main {
   width: 100%;
   margin-top: 12px;
@@ -361,11 +354,12 @@ button {
   background: #8c0f18;
 }
 
+/* The size leaves place for `.other-link`, so that the card does not scroll in a low window. */
 .qr {
   display: block;
-  width: 216px;
-  height: 216px;
-  margin: 18px auto 0;
+  width: 176px;
+  height: 176px;
+  margin: 14px auto 0;
   border: 1px solid var(--line);
   border-radius: 6px;
   background: #fffdf6;
@@ -721,8 +715,6 @@ button {
   }
 
   .qr {
-    width: 176px;
-    height: 176px;
     margin-top: 12px;
   }
 

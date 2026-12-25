@@ -24,8 +24,8 @@ enum Route derives Eq, Show {
   case BrokenGift
 }
 
-/** The site has no server, so the link itself has the names. They are after `#`, and a browser does
-  * not send that part to the web host. People keep these links, so [[Route.parse]] must read each
+/** The site has no server, so the link itself has the names. In the link of the site, they are after `#`,
+  * and a browser does not send that part to the web host. People keep these links, so [[Route.parse]] must read each
   * link that [[Route.render]] ever made.
   *
   * The code is Base64 (the kind for addresses) of a JSON list in UTF-8: `[from]` when there is no
@@ -33,8 +33,8 @@ enum Route derives Eq, Show {
   * English. In any other language, it is `[from, to, greeting, language]`, and `to` and `greeting` are empty when there
   * is no receiver.
   *
-  * The links of [[LinkTest]] can have the same list in the query, `?m=<code>`, with the code of [[LinkCode]]. A browser
-  * sends the query to the web host.
+  * A link of [[GiftAddress.InQuery]] has the same list in the query, `?m=<code>`, with the code of [[LinkCode]]. A
+  * browser sends the query to the web host.
   */
 object Route {
 
@@ -93,7 +93,7 @@ object Route {
       GiftPrefix + Base64.getUrlEncoder.withoutPadding.encodeToString(jsonOf(card).getBytes(StandardCharsets.UTF_8))
   }
 
-  /** The query with a gift, for a link of [[LinkTest]]. */
+  /** The query with a gift, for a link of [[GiftAddress.InQuery]]. */
   def renderQuery(card: GiftCard): String = "?" + GiftParameter + "=" + LinkCode.encode(jsonOf(card))
 
   /** The value of a parameter in a query, which starts with `?`. Apps add their own parameters to a link. */

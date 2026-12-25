@@ -9,16 +9,15 @@ enum GiftAddress derives Eq, Show {
   /** The link of the site: the first page, with the names after `#`. */
   case Current
 
-  /** The page [[GiftAddress.Page]], with the names in the query. The web host receives the names. */
+  /** The page [[GiftAddress.Page]], with the names in the query. It is for the apps whose preview opens the first page
+    * with the link of the site, for example LinkedIn and Discord. The web host receives the names.
+    */
   case InQuery
-
-  /** The page [[GiftAddress.Page]], with the names after `#`. */
-  case AfterHash
 }
 
 object GiftAddress {
 
-  /** The page for the links of [[LinkTest]]. It is the same as the first page, but it does not tell an app that makes a
+  /** The page of [[GiftAddress.InQuery]]. It is the same as the first page, but it does not tell an app that makes a
     * preview to open the first page (`og:url`). The web host finds `gift.html` with no extension.
     */
   val Page: String = "gift"
@@ -32,27 +31,6 @@ object GiftAddress {
     def of(base: String, card: GiftCard): String = address match {
       case GiftAddress.Current => base + Route.render(Route.Gift(card))
       case GiftAddress.InQuery => base + Page + Route.renderQuery(card)
-      case GiftAddress.AfterHash => base + Page + Route.render(Route.Gift(card))
     }
   }
-}
-
-/** A test of the links on the real site, for issue 36: which links does the preview in each app open? `?test=A` in the
-  * address of the form starts it. With no test, the site makes the links of [[GiftAddress.Current]].
-  */
-enum LinkTest(val address: GiftAddress, val other: Option[GiftAddress]) derives Eq, Show {
-  case A extends LinkTest(GiftAddress.InQuery, None)
-  case B extends LinkTest(GiftAddress.AfterHash, None)
-
-  /** The link of the site, and a button that copies the link of A for the apps whose preview opens the first page. */
-  case C extends LinkTest(GiftAddress.Current, Some(GiftAddress.InQuery))
-}
-
-object LinkTest {
-
-  val Parameter: String = "test"
-
-  /** The test in the query of an address, which starts with `?`. */
-  def fromQuery(query: String): Option[LinkTest] =
-    Route.parameterIn(Parameter, query).flatMap(name => LinkTest.values.find(_.toString.equalsIgnoreCase(name)))
 }

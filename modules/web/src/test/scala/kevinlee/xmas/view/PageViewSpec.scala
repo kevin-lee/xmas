@@ -5,7 +5,7 @@ import hedgehog.*
 import hedgehog.runner.*
 import kevinlee.xmas.app.{LinkCopy, Model, Msg, RoomState, Update}
 import kevinlee.xmas.i18n.{Language, Languages, SiteLanguage}
-import kevinlee.xmas.model.{GiftCard, LinkTest, PersonName, Receiver, Route}
+import kevinlee.xmas.model.{GiftCard, PersonName, Receiver, Route}
 import kevinlee.xmas.util.{EnterKey, ListKeys}
 
 /** Tests of the HTML of the form. */
@@ -33,10 +33,7 @@ object PageViewSpec extends Properties {
     example("the form has a button with the language of the message, outside of the search", languageButton),
     example("the pop-up has each language of a message, with its name in the language of the site", messageLanguages),
     example("the pop-up shows only the results of the search, or a text when there are none", searchResults),
-    example(
-      "only test C has the button that copies the other link, and a refused copy shows its address",
-      otherLinkButton
-    ),
+    example("the link has a button that copies the other link, and a refused copy shows its address", otherLinkButton),
     example("the search has the name of the marked language for a screen reader", searchField),
   )
 
@@ -56,24 +53,23 @@ object PageViewSpec extends Properties {
     inputsAfter(msgs*).map(attributeOf(name))
 
   def otherLinkButton: Result = {
-    val texts                                              = Languages.English.texts.link
-    def pageIn(test: Option[LinkTest], more: Msg*): String = {
+    val texts                         = Languages.English.texts.link
+    def pageAfter(more: Msg*): String = {
       val msgs       = List(Msg.FromTyped("Kevin"), Msg.ToTyped("Emma"), Msg.WrapGift) ++ more
-      val (model, _) = Update.all(home.copy(linkTest = test), msgs)
+      val (model, _) = Update.all(home, msgs)
       PageView.view(model).toString
     }
-    val button                                             = s">${texts.copyForPreview}</button>"
-    val inC                                                = pageIn(LinkTest.C.some)
-    val refused = pageIn(LinkTest.C.some, Msg.OtherLinkCopied(LinkCopy.Selected))
+    val button                        = s">${texts.copyForPreview}</button>"
+    val shared                        = pageAfter()
+    val refused                       = pageAfter(Msg.OtherLinkCopied(LinkCopy.Selected))
     Result.all(
-      List(none[LinkTest], LinkTest.A.some, LinkTest.B.some)
-        .map(test => Result.assert(!pageIn(test).contains(Ids.OtherUrl)).log(test.show)) ++ List(
-        Result.assert(inC.contains(button)).log(inC),
+      List(
+        Result.assert(shared.contains(button)).log(shared),
         // The note is in the same box as the button.
         Result
-          .assert(inC.contains(s"""$button<p id="${Ids.OtherNote}">${texts.copyForPreviewNote}</p></div>"""))
-          .log(inC),
-        Result.assert(inC.contains("class=\"sr\"")).log(inC),
+          .assert(shared.contains(s"""$button<p id="${Ids.OtherNote}">${texts.copyForPreviewNote}</p></div>"""))
+          .log(shared),
+        Result.assert(shared.contains("class=\"sr\"")).log(shared),
         Result.assert(refused.contains("class=\"other-url\"")).log(refused),
       )
     )
@@ -210,6 +206,10 @@ object PageViewSpec extends Properties {
           "Link to share",
           "Copy",
           "Save QR code",
+          // The label of the hidden address, and the button.
+          "Copy link for LinkedIn or Discord",
+          "Copy link for LinkedIn or Discord",
+          "This site's web host gets the names in this link.",
           "See what they will see",
           "Change the names",
         ) ++ badge,
@@ -250,7 +250,7 @@ object PageViewSpec extends Properties {
         hasNoEnglish(after(start, Msg.WrapGift)),
         hasNoEnglish(named, "Emma"),
         textsOf(named).slice(9, 13) ==== List("메시지의 첫 줄", "Emma에게,", "Emma께,", "Emma,"),
-        hasNoEnglish(after(named, Msg.WrapGift), "Emma"),
+        hasNoEnglish(after(named, Msg.WrapGift), "Emma", "LinkedIn", "Discord"),
         hasNoEnglish(gift, "Emma"),
         hasNoEnglish(after(gift, Msg.MusicBlocked), "Emma"),
         textsOf(after(gift, Msg.ToggleGift)) ==== List(

@@ -5,7 +5,7 @@ import cats.syntax.all.*
 import cats.{Eq, Show}
 import kevinlee.xmas.i18n.{Greeting, Language, SiteLanguage}
 import kevinlee.xmas.message.GiftBox
-import kevinlee.xmas.model.{GiftCard, LinkTest, PersonName, Receiver, Route}
+import kevinlee.xmas.model.{GiftCard, PersonName, Receiver, Route}
 import kevinlee.xmas.music.{MusicPlayer, Track, VolumeControl}
 import kevinlee.xmas.room.{RecordPlayerPanel, RoomLamps}
 
@@ -107,13 +107,13 @@ enum LinkCopy derives Eq, Show {
 /** The link for the apps whose preview opens the first page with the link of the site. */
 final case class OtherLink(url: String, copy: LinkCopy) derives Eq, Show
 
-/** A link to share: the address, and the picture of its QR code when it is ready. `other` is there only when the page has a
-  * second link.
+/** A link to share: the address, and the picture of its QR code when it is ready. `other` is the second
+  * link of the page.
   */
 final case class SharedLink(
   card: GiftCard,
   url: String,
-  other: Option[OtherLink],
+  other: OtherLink,
   qr: Option[String],
   copy: LinkCopy,
 ) derives Eq,
@@ -124,7 +124,7 @@ object SharedLink {
 
     /** The link with no result of an older copy. */
     def withNoCopy: SharedLink =
-      link.copy(copy = LinkCopy.Ready, other = link.other.map(_.copy(copy = LinkCopy.Ready)))
+      link.copy(copy = LinkCopy.Ready, other = link.other.copy(copy = LinkCopy.Ready))
   }
 }
 
@@ -164,11 +164,10 @@ enum Welcome derives Eq, Show {
 
 /** `site` is the language of the site. `titleHasName` is false until Google Analytics can no longer read the title of the
   * browser tab. `builtWithOpen` is true while the pop-up with the libraries of the site shows, and `languagePicker` is
-  * there while the pop-up with the languages of a message shows. `linkTest` is the test of the links, when one runs.
+  * there while the pop-up with the languages of a message shows.
   */
 final case class Model(
   base: String,
-  linkTest: Option[LinkTest],
   site: SiteLanguage,
   page: Page,
   sent: Option[SharedLink],
@@ -192,7 +191,6 @@ object Model {
   /** The first model. `base` is the address of the site with no query and no `#` part. */
   def initial(base: String, site: SiteLanguage, route: Route): Model = Model(
     base = base,
-    linkTest = none[LinkTest],
     site = site,
     page = pageOf(route),
     sent = none[SharedLink],

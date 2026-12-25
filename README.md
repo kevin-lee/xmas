@@ -97,25 +97,24 @@ Vite starts its own sbt. If an sbt server of this project already runs, stop it 
 
 People keep the links that they received. `RouteSpec` has examples of links, and each change must keep them readable.
 
-## Test of the links
+## The 2 links of a gift
 
-The preview of a gift opens the first page in some apps, for example in LinkedIn and Discord ([#36](https://github.com/kevin-lee/xmas/issues/36)). There are 2 possible causes: `og:url` in `index.html` has the address of the first page, and an app can remove the part of the link after `#`. The site has 3 possible solutions, and an address turns each one on. With no `?test=`, the links do not change.
-
-| Address of the form | The link that it makes | The web host gets the names |
+| Link | Address | The web host gets the names |
 |---|---|---|
-| `/?test=A` | `/gift?m=<code>` | Yes |
-| `/?test=B` | `/gift#/m/<code>` | No |
-| `/?test=C` | The link of the site, and a button that copies the link of A for LinkedIn or Discord | Only with the button |
+| The link of the site, also in the QR code and in `Share` | `/#/m/<code>` | No |
+| The button `Copy link for LinkedIn or Discord` | `/gift?m=<code>` | Yes |
 
-An app does not run the script of the page, so `?test=` cannot change the tags of the page. So the links of A and B open `gift.html`, which is `index.html` with no `og:url`. It also asks search engines not to list it, and it gives the address with no query to Google Analytics.
+With the link of the site, the preview in LinkedIn and Discord opens the first page and not the gift ([#36](https://github.com/kevin-lee/xmas/issues/36)). So the page with the link has a button that copies another link for these apps.
+
+An app does not run the script of the page, and `og:url` in `index.html` has the address of the first page. So the other link opens `gift.html`, which is `index.html` with no `og:url`. It also asks search engines not to list it, and it gives the address with no query to Google Analytics.
 
 `LinkCode` makes the code in the query. A Base64 decoder cannot read it, but it is not encryption, because this repository has the code that reads it.
 
-People can keep the links of the test. After the decision, `/gift` must still open them.
+People can also have links to `/gift#/m/<code>` from an earlier test. `GiftAddressSpec` checks that they still open.
 
 ## Preview of a shared link
 
-A message app shows `static/public/assets/link-preview.jpg` for each link to the site. It is a capture of the room with a headline, 1200 x 630 pixels. It is the same for each link, because the app cannot see the names. The build does not make it, so when the look of the room changes, capture it again. `IndexHtml.SocialPicture` has its place, its size and its description, and `IndexHtmlSpec` checks the file.
+A message app shows `static/public/assets/link-preview.jpg` for each link to the site. It is a capture of the room with a headline, 1200 x 630 pixels. It is the same for each link, because the site is only files and cannot make a picture for each gift. The build does not make it, so when the look of the room changes, capture it again. `IndexHtml.SocialPicture` has its place, its size and its description, and `IndexHtmlSpec` checks the file.
 
 Apps keep a preview that they already loaded. To make them load a new picture, give the file a new name.
 
