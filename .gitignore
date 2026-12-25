@@ -14,4 +14,3 @@ dist/
 .playwright-cli/
 .ai
 .claude/settings.local.json
-/package-lock.json

@@ -75,7 +75,7 @@ You need Java 21, sbt and Node.js 24.
 
 | Task | Command |
 |---|---|
-| Install the npm packages | `npm install` |
+| Install the npm packages | `npm ci` |
 | Start the site for development | `npm run dev` |
 | Run the tests | `sbt test` |
 | Format and lint | `sbt scalafixAll`, then `sbt scalafmtAll` |
@@ -84,6 +84,8 @@ You need Java 21, sbt and Node.js 24.
 `npm run dev` and `npm run build` first run `sbt gen/run`, which writes `index.html` and `gift.html`. Do not edit these files, edit `IndexHtml.scala`.
 
 Vite starts its own sbt. If an sbt server of this project already runs, stop it first with `sbt --client shutdown`.
+
+`npm ci` installs the versions in `package-lock.json`, and the workflows use it too. After a change of the packages in `package.json`, run `npm install` and commit both files.
 
 ## Code
 
@@ -122,7 +124,7 @@ Apps keep a preview that they already loaded. To make them load a new picture, g
 
 A pull request starts `.github/workflows/ci.yml`, which checks the format, runs the tests and builds the site.
 
-A push to `main` starts `.github/workflows/deploy.yml`, which builds the site and publishes it to the `gh-pages` branch. `static/public/CNAME` has the address of the site.
+A push to `main` starts `.github/workflows/deploy.yml`, which builds the site and publishes it to the `gh-pages` branch. The token that can write to the repository does not stay on disk while npm and the build run. Only the publish step has it in its environment (`GITHUB_TOKEN`). `static/public/CNAME` has the address of the site.
 
 To check another branch before its merge, start the same workflow by hand: `gh workflow run deploy.yml --ref <branch>`. It publishes that branch to the public site until the next deploy. GitHub allows a manual start only when `deploy.yml` is also on `main`.
 
