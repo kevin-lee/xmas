@@ -28,6 +28,8 @@ lazy val languages = project
 
 // Runs again only when a language file or the generator changes. An error in a language file stops the build.
 lazy val generateLanguages = Def.task {
+  given FileConverter = fileConverter.value
+
   val folder    = (ThisBuild / baseDirectory).value / "i18n"
   val target    = (Compile / sourceManaged).value / "kevinlee" / "xmas" / "i18n" / "Languages.scala"
   val classpath = (languages / Compile / fullClasspath).value.files
@@ -40,7 +42,7 @@ lazy val generateLanguages = Def.task {
     Set(target)
   }
   val generator = (languages / Compile / classDirectory).value
-  generate(((folder ** "*.json") +++ (generator ** "*.class")).get.toSet).toList
+  generate(((folder ** "*.json") +++ (generator ** "*.class")).get().toSet).toSeq
 }
 
 // The pure logic. The tests run on the JVM and in Node.js, because the browser runs the Scala.js build.
