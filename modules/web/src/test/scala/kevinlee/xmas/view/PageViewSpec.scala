@@ -69,7 +69,10 @@ object PageViewSpec extends Properties {
       List(none[LinkTest], LinkTest.A.some, LinkTest.B.some)
         .map(test => Result.assert(!pageIn(test).contains(Ids.OtherUrl)).log(test.show)) ++ List(
         Result.assert(inC.contains(button)).log(inC),
-        Result.assert(inC.contains(texts.copyForPreviewNote)).log(inC),
+        // The note is in the same box as the button.
+        Result
+          .assert(inC.contains(s"""$button<p id="${Ids.OtherNote}">${texts.copyForPreviewNote}</p></div>"""))
+          .log(inC),
         Result.assert(inC.contains("class=\"sr\"")).log(inC),
         Result.assert(refused.contains("class=\"other-url\"")).log(refused),
       )

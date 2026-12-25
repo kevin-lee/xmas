@@ -207,9 +207,11 @@ object PageView {
     case LinkCopy.Selected => texts.selected
   }
 
-  /** The button that copies the other link. The address shows only when the browser refused to copy it. */
-  private def otherLink(texts: SiteTexts.Link, other: OtherLink): List[Html[Msg]] = List(
-    div(cls := "row")(
+  /** The button that copies the other link, in 1 box with its note, so that nobody takes it for a button that shares the
+    * link of the site. The address shows only when the browser refused to copy it.
+    */
+  private def otherLink(texts: SiteTexts.Link, other: OtherLink): Html[Msg] =
+    div(cls := "other-link")(
       input(
         id := Ids.OtherUrl,
         cls := (other.copy match {
@@ -222,12 +224,13 @@ object PageView {
         attribute("aria-label", texts.copyForPreview),
         value := other.url,
       ),
-      button(attribute("type", "button"), attribute(LinkCopier.InputId, Ids.OtherUrl))(
-        text(copyText(texts, other.copy, texts.copyForPreview))
-      ),
-    ),
-    p(cls := "other-note")(text(texts.copyForPreviewNote)),
-  )
+      button(
+        attribute("type", "button"),
+        attribute(LinkCopier.InputId, Ids.OtherUrl),
+        attribute("aria-describedby", Ids.OtherNote),
+      )(text(copyText(texts, other.copy, texts.copyForPreview))),
+      p(id := Ids.OtherNote)(text(texts.copyForPreviewNote)),
+    )
 
   private def share(site: SiteTexts, link: SharedLink, canShare: Boolean): Html[Msg] = {
     val texts = site.link
@@ -257,7 +260,7 @@ object PageView {
           List(button(attribute("type", "button"), onClick(Msg.SaveQr))(text(texts.saveQrCode))) ++
             Option.when(canShare)(button(attribute("type", "button"), onClick(Msg.ShareLink))(text(texts.share))).toList
         ),
-      ) ++ link.other.toList.flatMap(otherLink(texts, _)) ++ List[Html[Msg]](
+      ) ++ link.other.toList.map(otherLink(texts, _)) ++ List[Html[Msg]](
         button(cls := "main", attribute("type", "button"), onClick(Msg.VisitGift))(text(texts.visit)),
         button(cls := "plain", attribute("type", "button"), onClick(Msg.ChangeNames))(text(texts.changeNames)),
       )
