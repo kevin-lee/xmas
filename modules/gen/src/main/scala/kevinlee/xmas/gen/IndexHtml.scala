@@ -20,8 +20,8 @@ object IndexHtml {
   val SocialTitle: String       = "A Christmas message is waiting under the tree"
   val SocialDescription: String = "Open the gift box in the Christmas living room to read the message."
 
-  /** The picture that a message app shows for a shared link. It is the same for each link, because the names are in the
-    * part of the link that the app does not send. `path` is its place in `static/public`, and also on the site.
+  /** The picture that a message app shows for a shared link. It is the same for each link, because the page is
+    * the same file for each gift. `path` is its place in `static/public`, and also on the site.
     */
   object SocialPicture {
     val path: String     = "assets/link-preview.jpg"
@@ -65,7 +65,7 @@ object IndexHtml {
     )
 
   /** Asks search engines not to list a gift, because its address and its title can have names. It is a script, because
-    * an app that makes a preview does not run it, so that it cannot change the result of the test of the links.
+    * an app that makes a preview does not run it, so that it cannot stop the preview.
     */
   val HideGiftScript: String =
     """const robots = document.createElement("meta");
@@ -118,9 +118,9 @@ object IndexHtml {
       )
     )
 
-  /** The page that the links of `LinkTest` open. It has no `og:url`: the page is the same file for each gift, so the tag
-    * could only have the address of 1 page, and the preview of each gift would open that page. No other site gets the
-    * query of its address.
+  /** The page that the links of `GiftAddress.InQuery` open. It has no `og:url`: the page is the same file for each
+    * gift, so the tag could only have the address of 1 page, and the preview of each gift would open that page. No other
+    * site gets the query of its address.
     */
   def renderGift(analytics: Option[Analytics]): String =
     textOf(

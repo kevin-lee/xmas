@@ -260,7 +260,7 @@ object PageView {
           List(button(attribute("type", "button"), onClick(Msg.SaveQr))(text(texts.saveQrCode))) ++
             Option.when(canShare)(button(attribute("type", "button"), onClick(Msg.ShareLink))(text(texts.share))).toList
         ),
-      ) ++ link.other.toList.map(otherLink(texts, _)) ++ List[Html[Msg]](
+        otherLink(texts, link.other),
         button(cls := "main", attribute("type", "button"), onClick(Msg.VisitGift))(text(texts.visit)),
         button(cls := "plain", attribute("type", "button"), onClick(Msg.ChangeNames))(text(texts.changeNames)),
       )

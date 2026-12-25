@@ -22,7 +22,7 @@ export default defineConfig({
   build: {
     outDir: "dist",
     minify: "esbuild",
-    // `gift.html` is the page of the links in the test of the links (see README.md).
+    // `gift.html` is the page of the links for LinkedIn and Discord (see README.md).
     rolldownOptions: { input: ["index.html", "gift.html"] },
   },
 });

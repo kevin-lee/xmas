@@ -47,8 +47,8 @@ object Update {
 
   private def linkOf(model: Model, card: GiftCard): SharedLink = SharedLink(
     card,
-    model.linkTest.fold(GiftAddress.Current)(_.address).of(model.base, card),
-    model.linkTest.flatMap(_.other).map(other => OtherLink(other.of(model.base, card), LinkCopy.Ready)),
+    GiftAddress.Current.of(model.base, card),
+    OtherLink(GiftAddress.InQuery.of(model.base, card), LinkCopy.Ready),
     none[String],
     LinkCopy.Ready,
   )
@@ -243,7 +243,7 @@ object Update {
           case LinkCopy.Copied => List(Effect.ResetOtherCopy)
           case LinkCopy.Ready | LinkCopy.Selected => Nil
         }
-        (link.copy(other = link.other.map(_.copy(copy = result))), effects)
+        (link.copy(other = link.other.copy(copy = result)), effects)
       }
 
     case Msg.SaveQr => withLink(model)(link => (link, List(Effect.SaveQr(link.url))))

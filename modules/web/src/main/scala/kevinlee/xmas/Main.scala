@@ -4,7 +4,7 @@ import cats.effect.{IO, Ref}
 import cats.syntax.all.*
 import kevinlee.xmas.app.*
 import kevinlee.xmas.message.MessageFont
-import kevinlee.xmas.model.{GiftAddress, LinkTest, Route}
+import kevinlee.xmas.model.{GiftAddress, Route}
 import kevinlee.xmas.room.{ChristmasEvent, ChristmasQuality}
 import kevinlee.xmas.three.ChristmasScene
 import kevinlee.xmas.util.{
@@ -54,7 +54,6 @@ object Main extends TyrianIOApp[Msg, Model] {
           LanguageService.siteLanguage(),
           Route.parse(location.href),
         )
-        .copy(linkTest = LinkTest.fromQuery(location.search))
     (
       model,
       Cmd.Batch[IO, Msg](
