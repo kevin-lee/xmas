@@ -34,7 +34,8 @@ enum Route derives Eq, Show {
   * is no receiver.
   *
   * A link of [[GiftAddress.InQuery]] has the same list in the query, `?m=<code>`, with the code of [[LinkCode]]. A
-  * browser sends the query to the web host.
+  * browser sends the query to the web host. Then the page moves the query after `#`, `#?m=<code>`, so that Google
+  * Analytics cannot read it.
   */
 object Route {
 
@@ -42,6 +43,9 @@ object Route {
 
   /** The part after `#` of the first page. */
   private val HomeHash: String = "#/"
+
+  /** How the part after `#` starts, when the page moved the query there. */
+  private val MovedQuery: String = "#?"
 
   /** The parameter of the query with a gift. */
   val GiftParameter: String = "m"
@@ -112,7 +116,8 @@ object Route {
     if (hash.startsWith(GiftPrefix)) giftOf(jsonIn(hash.stripPrefix(GiftPrefix)))
     else if (hash === HomeHash) Route.Home
     else {
-      parameterIn(GiftParameter, beforeHash.dropWhile(_ =!= '?'))
+      val query = if (hash.startsWith(MovedQuery)) hash.drop(1) else beforeHash.dropWhile(_ =!= '?')
+      parameterIn(GiftParameter, query)
         .fold(Route.Home)(code => giftOf(LinkCode.decode(code)))
     }
   }
