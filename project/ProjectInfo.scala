@@ -27,11 +27,11 @@ object ProjectInfo {
 
     val TyrianVersion = "0.14.0"
 
-    val ScalaJsDomVersion = "2.8.0"
+    val ScalaJsDomVersion = "2.8.1"
 
-    val HedgehogVersion = "0.15.1"
+    val HedgehogVersion = "0.16.0"
 
-    val MunitVersion = "1.3.6"
+    val MunitVersion = "1.3.7"
 
   }
 
