@@ -25,7 +25,7 @@ object ProjectInfo {
 
     val Refined4sVersion = "1.21.0"
 
-    val TyrianVersion = "0.14.0"
+    val TyrianVersion = "0.30.0-M6"
 
     val ScalaJsDomVersion = "2.8.1"
 
