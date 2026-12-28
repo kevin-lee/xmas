@@ -17,11 +17,13 @@ import kevinlee.xmas.util.{
   MusicService,
   NewTabLinks,
   QrCode,
+  ReadableAddress,
   VisibleHeight
 }
 import kevinlee.xmas.view.{Ids, PageView}
 import org.scalajs.dom as jsdom
-import tyrian.*
+import tyrian.classic.*
+import tyrian.classic.syntax.fromEvent
 
 import scala.concurrent.duration.*
 
@@ -32,6 +34,7 @@ object Main extends TyrianIOApp[Msg, Model] {
   private val scene: Ref[IO, Option[ChristmasScene]] = Ref.unsafe(none[ChristmasScene])
 
   def main(args: Array[String]): Unit = {
+    ReadableAddress.install()
     NewTabLinks.install()
     LinkCopier.install()
     EnterKey.install()
@@ -94,7 +97,7 @@ object Main extends TyrianIOApp[Msg, Model] {
   }
 
   private val sceneEvents: Sub[IO, Msg] =
-    Sub.make("scene-events", fs2.Stream.eval(scene.get).flatMap(_.fold(fs2.Stream.empty)(_.events)).map(msgOf))
+    Sub.fromStream("scene-events", fs2.Stream.eval(scene.get).flatMap(_.fold(fs2.Stream.empty)(_.events)).map(msgOf))
 
   private def msgOf(event: ChristmasEvent): Msg = event match {
     case ChristmasEvent.GiftPressed => Msg.ToggleGift
