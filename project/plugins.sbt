@@ -8,7 +8,7 @@ addSbtPlugin("org.portable-scala" % "sbt-scalajs-crossproject" % "1.4.0")
 
 addSbtPlugin("io.kevinlee.scalablytyped" % "sbt-converter" % "1.0.0-beta46")
 
-addSbtPlugin("io.kevinlee" % "sbt-github-pages" % "0.22.0")
+addSbtPlugin("io.kevinlee" % "sbt-github-pages" % "0.23.0")
 
 val SbtDevOopsVersion = "3.9.1"
 

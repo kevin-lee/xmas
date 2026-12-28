@@ -44,8 +44,9 @@ jobs:
         env:
           GA_TRACKING_ID: ${{ secrets.GA_TRACKING_ID }}
 
-      # GitHub sometimes fails one of the many API requests of the publish (502, or 422 "request timed out"),
-      # and the plugin does not retry. A failed attempt does not change the gh-pages branch, so run it again.
+      # GitHub sometimes fails one of the many API requests of the publish (502, or 422 "request timed out").
+      # The plugin sends a failed request again, but only a few times. A failed attempt does not change the
+      # gh-pages branch, so run it again.
       - name: Publish to GitHub Pages (sbt-github-pages, up to 3 attempts)
         run: |
           bash scripts/retry.sh 3 60 -- \
